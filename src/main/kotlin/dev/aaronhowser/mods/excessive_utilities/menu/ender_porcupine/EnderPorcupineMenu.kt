@@ -48,7 +48,7 @@ class EnderPorcupineMenu(
 			DECREASE_MAX_X_BUTTON_ID, DECREASE_MAX_Y_BUTTON_ID, DECREASE_MAX_Z_BUTTON_ID -> current - 1
 
 			else -> return
-		}
+		}.coerceIn(-EnderPorcupineBlockEntity.MAX_OFFSET_RANGE, EnderPorcupineBlockEntity.MAX_OFFSET_RANGE)
 
 		containerData.set(dataIndex, next)
 	}

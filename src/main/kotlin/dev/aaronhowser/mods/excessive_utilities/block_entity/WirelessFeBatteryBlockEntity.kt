@@ -23,7 +23,19 @@ class WirelessFeBatteryBlockEntity(
 	blockState: BlockState
 ) : BlockEntity(ModBlockEntityTypes.WIRELESS_FE_BATTERY.get(), pos, blockState), Clearable {
 
-	val energyStorage = EnergyStorage(15_000)
+	val energyStorage = object : EnergyStorage(15_000) {
+		override fun receiveEnergy(toReceive: Int, simulate: Boolean): Int {
+			val received = super.receiveEnergy(toReceive, simulate)
+			if (!simulate && received > 0) setChanged()
+			return received
+		}
+
+		override fun extractEnergy(toExtract: Int, simulate: Boolean): Int {
+			val extracted = super.extractEnergy(toExtract, simulate)
+			if (!simulate && extracted > 0) setChanged()
+			return extracted
+		}
+	}
 	var ownerUuid: UUID? = null
 
 	override fun clearContent() {

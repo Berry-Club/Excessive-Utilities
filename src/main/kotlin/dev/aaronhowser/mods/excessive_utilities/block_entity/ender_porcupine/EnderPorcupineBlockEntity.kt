@@ -38,14 +38,18 @@ class EnderPorcupineBlockEntity(
 
 	var minimumOffset: BlockPos = BlockPos(-2, -2, -2)
 		set(value) {
-			field = value
+			val clamped = clampOffset(value)
+			if (field == clamped) return
+			field = clamped
 			setChanged()
 			updateOffsets()
 		}
 
 	var maximumOffset: BlockPos = BlockPos(2, 2, 2)
 		set(value) {
-			field = value
+			val clamped = clampOffset(value)
+			if (field == clamped) return
+			field = clamped
 			setChanged()
 			updateOffsets()
 		}
@@ -73,9 +77,9 @@ class EnderPorcupineBlockEntity(
 		if (volume == 1) return allOffsets[0]
 
 		val level = level ?: return Vec3i.ZERO
-		val ticksPerStep = ServerConfig.CONFIG.enderPorcupineMarchTime.get()
-		val step = (level.gameTime / ticksPerStep).toInt()
-		val index = step % volume
+		val ticksPerStep = ServerConfig.CONFIG.enderPorcupineMarchTime.get().coerceAtLeast(1)
+		val step = level.gameTime / ticksPerStep.toLong()
+		val index = Math.floorMod(step, volume.toLong()).toInt()
 
 		return allOffsets[index]
 	}
@@ -85,6 +89,16 @@ class EnderPorcupineBlockEntity(
 	override fun getGpUsage(): Double {
 		val offset = getCurrentOffset()
 		return offset.x.absoluteValue + offset.y.absoluteValue + offset.z.absoluteValue.toDouble()
+	}
+
+	private fun canAccessTarget(linkedPosition: BlockPos): Boolean {
+		if (linkedPosition == blockPos) return false
+		if (isOverloaded() && getGpUsage() > 0.0) return false
+		val currentLevel = level ?: return false
+		if (!currentLevel.isLoaded(linkedPosition)) return false
+		val stateThere = currentLevel.getBlockState(linkedPosition)
+		if (stateThere.isBlock(ModBlockTagsProvider.ENDER_PORCUPINE_BLACKLIST)) return false
+		return true
 	}
 
 	fun getItemHandler(direction: Direction?): IItemHandler {
@@ -98,8 +112,7 @@ class EnderPorcupineBlockEntity(
 
 	fun findTargetItemHandler(direction: Direction?): IItemHandler? {
 		val linkedPosition = getLinkedPosition()
-		val stateThere = level?.getBlockState(linkedPosition)
-		if (stateThere?.isBlock(ModBlockTagsProvider.ENDER_PORCUPINE_BLACKLIST).isTrue()) return null
+		if (!canAccessTarget(linkedPosition)) return null
 
 		return level?.getCapability(Capabilities.ItemHandler.BLOCK, linkedPosition, direction)
 	}
@@ -115,9 +128,7 @@ class EnderPorcupineBlockEntity(
 
 	fun findTargetFluidHandler(direction: Direction?): IFluidHandler? {
 		val linkedPosition = getLinkedPosition()
-		val stateThere = level?.getBlockState(linkedPosition)
-		if (stateThere?.isBlock(ModBlockTagsProvider.ENDER_PORCUPINE_BLACKLIST).isTrue()) return null
-
+		if (!canAccessTarget(linkedPosition)) return null
 
 		return level?.getCapability(Capabilities.FluidHandler.BLOCK, linkedPosition, direction)
 	}
@@ -133,8 +144,7 @@ class EnderPorcupineBlockEntity(
 
 	fun findTargetEnergyHandler(direction: Direction?): IEnergyStorage? {
 		val linkedPosition = getLinkedPosition()
-		val stateThere = level?.getBlockState(linkedPosition)
-		if (stateThere?.isBlock(ModBlockTagsProvider.ENDER_PORCUPINE_BLACKLIST).isTrue()) return null
+		if (!canAccessTarget(linkedPosition)) return null
 
 		return level?.getCapability(Capabilities.EnergyStorage.BLOCK, linkedPosition, direction)
 	}
@@ -172,6 +182,14 @@ class EnderPorcupineBlockEntity(
 	}
 
 	companion object {
+		const val MAX_OFFSET_RANGE = 16
+
+		fun clampOffset(pos: BlockPos): BlockPos = BlockPos(
+			pos.x.coerceIn(-MAX_OFFSET_RANGE, MAX_OFFSET_RANGE),
+			pos.y.coerceIn(-MAX_OFFSET_RANGE, MAX_OFFSET_RANGE),
+			pos.z.coerceIn(-MAX_OFFSET_RANGE, MAX_OFFSET_RANGE)
+		)
+
 		const val MINIMUM_OFFSET_NBT = "MinimumOffset"
 		const val MAXIMUM_OFFSET_NBT = "MaximumOffset"
 

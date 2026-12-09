@@ -45,16 +45,19 @@ class EnergyTransferNodeBlockEntity(
 		if (amountThatCanFit <= 0) return
 
 		val maxAmountToPull = getAmountPerTick()
-		val amountToExtract = maxAmountToPull.coerceAtMost(amountThatCanFit)
+		var remainingToPull = maxAmountToPull.coerceAtMost(amountThatCanFit)
 
 		for (storage in neighborStorages) {
-			val simulated = storage.extractEnergy(amountToExtract, true)
+			if (remainingToPull <= 0) break
+
+			val simulated = storage.extractEnergy(remainingToPull, true)
 			if (simulated <= 0) continue
 
 			val actualExtracted = storage.extractEnergy(simulated, false)
 			if (actualExtracted <= 0) continue
 
 			bufferEnergyStorage.receiveEnergy(actualExtracted, false)
+			remainingToPull -= actualExtracted
 			didWorkThisTick = true
 		}
 	}
@@ -66,6 +69,8 @@ class EnergyTransferNodeBlockEntity(
 		if (energyToPush <= 0) return
 
 		val actualAmountPushed = parentEnergyStorage.receiveEnergy(energyToPush, false)
+		if (actualAmountPushed <= 0) return
+
 		if (!hasCreativeUpgrade()) {
 			bufferEnergyStorage.extractEnergy(actualAmountPushed, false)
 		}

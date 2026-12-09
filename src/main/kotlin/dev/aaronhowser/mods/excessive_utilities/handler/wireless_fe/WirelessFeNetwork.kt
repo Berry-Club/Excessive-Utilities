@@ -20,11 +20,27 @@ class WirelessFeNetwork(
 		override fun receiveEnergy(toReceive: Int, simulate: Boolean): Int = 0
 		override fun canReceive(): Boolean = false
 
-		override fun getEnergyStored(): Int = batteries.sumOf { it.energyStorage.energyStored }
-		override fun getMaxEnergyStored(): Int = batteries.sumOf { it.energyStorage.maxEnergyStored }
-		override fun canExtract(): Boolean = batteries.any { it.energyStorage.canExtract() }
+		override fun getEnergyStored(): Int {
+			batteries.removeIf { it.isRemoved }
+			return batteries.sumOf { it.energyStorage.energyStored.toLong() }
+				.coerceAtMost(Int.MAX_VALUE.toLong())
+				.toInt()
+		}
+
+		override fun getMaxEnergyStored(): Int {
+			batteries.removeIf { it.isRemoved }
+			return batteries.sumOf { it.energyStorage.maxEnergyStored.toLong() }
+				.coerceAtMost(Int.MAX_VALUE.toLong())
+				.toInt()
+		}
+
+		override fun canExtract(): Boolean {
+			batteries.removeIf { it.isRemoved }
+			return batteries.any { it.energyStorage.canExtract() }
+		}
 
 		override fun extractEnergy(toExtract: Int, simulate: Boolean): Int {
+			batteries.removeIf { it.isRemoved }
 			var amountExtracted = 0
 
 			for (battery in batteries) {

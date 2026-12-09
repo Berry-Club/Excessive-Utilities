@@ -36,6 +36,7 @@ class ItemTransferNodeMenu(
 		checkContainerSize(upgradesContainer, TransferNodeBlockEntity.UPGRADE_CONTAINER_SIZE)
 
 		addSlots(91)
+		addDataSlots(containerData)
 	}
 
 	override fun addContainerSlots() {

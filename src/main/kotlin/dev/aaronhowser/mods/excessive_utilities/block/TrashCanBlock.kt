@@ -1,11 +1,13 @@
 package dev.aaronhowser.mods.excessive_utilities.block
 
+import dev.aaronhowser.mods.aaron.container.ContainerContainer
 import dev.aaronhowser.mods.excessive_utilities.block_entity.EnergyTrashCanBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.FluidTrashCanBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.TrashCanBlockEntity
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.util.StringRepresentable
+import net.minecraft.world.Containers
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.MenuProvider
 import net.minecraft.world.entity.player.Player
@@ -82,6 +84,25 @@ class TrashCanBlock(
 		}
 
 		return InteractionResult.PASS
+	}
+
+	override fun onRemove(
+		state: BlockState,
+		level: Level,
+		pos: BlockPos,
+		newState: BlockState,
+		movedByPiston: Boolean
+	) {
+		if (!state.`is`(newState.block)) {
+			val blockEntity = level.getBlockEntity(pos)
+			if (blockEntity is ContainerContainer) {
+				for (container in blockEntity.getContainers()) {
+					Containers.dropContents(level, pos, container)
+				}
+			}
+		}
+
+		super.onRemove(state, level, pos, newState, movedByPiston)
 	}
 
 	override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {

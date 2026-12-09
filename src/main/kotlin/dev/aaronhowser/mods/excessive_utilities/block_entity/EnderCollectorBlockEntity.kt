@@ -26,10 +26,7 @@ class EnderCollectorBlockEntity(
 	override val syncImmediately: Boolean = true
 
 	var radius: Double = 0.5
-		private set(value) {
-			field = value
-			setChanged()
-		}
+		private set
 
 	fun cycleRadius(reverse: Boolean) {
 		if (reverse) {
@@ -39,6 +36,7 @@ class EnderCollectorBlockEntity(
 			val new = radius + 0.5
 			radius = if (new > MAX_RADIUS) MIN_RADIUS else new
 		}
+		setChanged()
 	}
 
 	private fun serverTick(level: ServerLevel) {
@@ -91,7 +89,9 @@ class EnderCollectorBlockEntity(
 	override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.loadAdditional(tag, registries)
 
-		radius = tag.getDouble(RADIUS_NBT)
+		if (tag.contains(RADIUS_NBT)) {
+			radius = tag.getDouble(RADIUS_NBT).coerceIn(MIN_RADIUS, MAX_RADIUS)
+		}
 	}
 
 	companion object {

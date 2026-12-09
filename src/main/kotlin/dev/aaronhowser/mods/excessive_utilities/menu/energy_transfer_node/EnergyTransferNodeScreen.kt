@@ -4,11 +4,11 @@ import dev.aaronhowser.mods.aaron.menu.textures.ScreenBackground
 import dev.aaronhowser.mods.excessive_utilities.ExcessiveUtilities
 import dev.aaronhowser.mods.excessive_utilities.menu.ExcessiveUtilitiesScreen
 import dev.aaronhowser.mods.excessive_utilities.menu.base.components.EnergyBar
+import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.player.Inventory
 
-//TODO: Render the ping XYZ
 class EnergyTransferNodeScreen(
 	menu: EnergyTransferNodeMenu,
 	playerInventory: Inventory,
@@ -31,6 +31,14 @@ class EnergyTransferNodeScreen(
 		)
 
 		addRenderableWidget(energyBar)
+	}
+
+	override fun renderLabels(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int) {
+		super.renderLabels(guiGraphics, mouseX, mouseY)
+
+		guiGraphics.drawString(font, Component.literal("Ping:"), 8, 28, LABEL_TEXT_COLOR, false)
+		val coords = "${menu.getPingX()}, ${menu.getPingY()}, ${menu.getPingZ()}"
+		guiGraphics.drawString(font, Component.literal(coords), 8, 38, LABEL_TEXT_COLOR, false)
 	}
 
 	companion object {

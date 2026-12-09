@@ -19,7 +19,7 @@ class WirelessFeTransmitterBlockEntity(
 	blockState: BlockState
 ) : GpDrainBlockEntity(ModBlockEntityTypes.WIRELESS_FE_TRANSMITTER.get(), pos, blockState) {
 
-	private val destinationCache: MutableSet<IEnergyStorage> = mutableSetOf()
+	private val destinationCache: MutableList<Pair<BlockPos, Direction?>> = mutableListOf()
 	private var destinationsUsedLastTick: Int = 0
 
 	fun getEnergyStorage(): IEnergyStorage? {
@@ -36,6 +36,11 @@ class WirelessFeTransmitterBlockEntity(
 	override fun serverTick(level: ServerLevel) {
 		super.serverTick(level)
 
+		if (isOverloaded() && getGpUsage() > 0.0) {
+			destinationsUsedLastTick = 0
+			return
+		}
+
 		if (level.gameTime % 20 == 0L) {
 			recalculateDestinationCache(level)
 		}
@@ -46,16 +51,23 @@ class WirelessFeTransmitterBlockEntity(
 		destinationsUsedLastTick = 0
 		val fePerTick = ServerConfig.CONFIG.wirelessFeTransmitterRate.get()
 
-		for (destination in destinationCache) {
+		for ((destPos, destDir) in destinationCache) {
 			if (networkEnergy.energyStored <= 0) break
+			if (!level.isLoaded(destPos)) continue
+
+			@Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
+			val destination = level.getCapability(Capabilities.EnergyStorage.BLOCK, destPos, destDir) ?: continue
+			if (!destination.canReceive()) continue
 
 			val maxAmount = minOf(fePerTick, networkEnergy.energyStored)
 			val actualAmount = destination.receiveEnergy(maxAmount, true)
 
 			if (actualAmount > 0) {
-				destination.receiveEnergy(actualAmount, false)
-				networkEnergy.extractEnergy(actualAmount, false)
-				destinationsUsedLastTick++
+				val extracted = networkEnergy.extractEnergy(actualAmount, false)
+				if (extracted > 0) {
+					destination.receiveEnergy(extracted, false)
+					destinationsUsedLastTick++
+				}
 			}
 		}
 	}
@@ -74,12 +86,14 @@ class WirelessFeTransmitterBlockEntity(
 
 		posLoop@
 		for (pos in blocks) {
+			if (pos == blockPos) continue
+			if (!level.isLoaded(pos)) continue
 
-			dirLoop@
+			val stateThere = level.getBlockState(pos)
+			if (stateThere.isAir || !stateThere.hasBlockEntity()) continue
+			if (stateThere.isBlock(ModBlockTagsProvider.FE_TRANSMITTER_BLACKLIST)) continue
+
 			for (dir in directions) {
-				val stateThere = level.getBlockState(pos)
-				if (stateThere.isBlock(ModBlockTagsProvider.FE_TRANSMITTER_BLACKLIST)) continue@dirLoop
-
 				@Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
 				val energyHandler = level.getCapability(
 					Capabilities.EnergyStorage.BLOCK,
@@ -88,7 +102,7 @@ class WirelessFeTransmitterBlockEntity(
 				)
 
 				if (energyHandler != null && energyHandler.canReceive()) {
-					destinationCache.add(energyHandler)
+					destinationCache.add(pos.immutable() to dir)
 					continue@posLoop
 				}
 			}

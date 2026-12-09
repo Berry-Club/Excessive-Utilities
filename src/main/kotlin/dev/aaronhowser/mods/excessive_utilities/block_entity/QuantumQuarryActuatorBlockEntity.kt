@@ -46,6 +46,8 @@ class QuantumQuarryActuatorBlockEntity(
 		fun getEnergyCapability(actuator: QuantumQuarryActuatorBlockEntity, direction: Direction?): IEnergyStorage? {
 			val level = actuator.level ?: return null
 			val quarryPos = actuator.quantumQuarryPos ?: return null
+			if (quarryPos == actuator.blockPos) return null
+			if (level.getBlockEntity(quarryPos) !is QuantumQuarryBlockEntity) return null
 			return level.getCapability(Capabilities.EnergyStorage.BLOCK, quarryPos, direction)
 		}
 	}

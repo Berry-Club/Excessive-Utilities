@@ -74,15 +74,19 @@ class ItemTransferNodeBlockEntity(
 		val itemHandlers = getItemHandlersAroundPing(level)
 		if (itemHandlers.isEmpty()) return
 
+		var currentStack = bufferContainer.getItem(0)
+		if (currentStack.isEmpty) return
+
 		for (handler in itemHandlers) {
-			val simulatedRemainder = ItemHandlerHelper.insertItemStacked(handler, stackInBuffer.copy(), true)
-			val amountAccepted = stackInBuffer.count - simulatedRemainder.count
+			val simulatedRemainder = ItemHandlerHelper.insertItemStacked(handler, currentStack.copy(), true)
+			val amountAccepted = currentStack.count - simulatedRemainder.count
 			if (amountAccepted <= 0) continue
 
-			val remainder = ItemHandlerHelper.insertItemStacked(handler, stackInBuffer, false)
+			val remainder = ItemHandlerHelper.insertItemStacked(handler, currentStack.copy(), false)
 
 			if (!hasCreativeUpgrade()) {
 				bufferContainer.setItem(0, remainder)
+				currentStack = remainder
 			}
 
 			didWorkThisTick = true
@@ -157,16 +161,14 @@ class ItemTransferNodeBlockEntity(
 		val stackInBuffer = bufferContainer.getItem(0)
 		if (stackInBuffer.isEmpty) return
 
-		val inserted = ItemHandlerHelper.insertItemStacked(parentHandler, stackInBuffer, true)
-		val amountInserted = stackInBuffer.count - inserted.count
+		val simulated = ItemHandlerHelper.insertItemStacked(parentHandler, stackInBuffer.copy(), true)
+		val amountInserted = stackInBuffer.count - simulated.count
 		if (amountInserted <= 0) return
 
-		ItemHandlerHelper.insertItemStacked(parentHandler, stackInBuffer, false)
+		val remainder = ItemHandlerHelper.insertItemStacked(parentHandler, stackInBuffer.copy(), false)
 
 		if (!hasCreativeUpgrade()) {
-			val newStack = stackInBuffer.copy()
-			newStack.shrink(amountInserted)
-			bufferContainer.setItem(0, newStack)
+			bufferContainer.setItem(0, remainder)
 		}
 
 		didWorkThisTick = true
@@ -251,7 +253,10 @@ class ItemTransferNodeBlockEntity(
 
 		val amountToExtract = if (hasStackUpgrade()) 64 else 1
 		val input = WorldInteractionItemRecipe.Input(onBlock, adjacentBlocks, blockBehind)
-		val output = recipe.assemble(input, level.registryAccess()).copyWithCount(amountToExtract)
+		val assembled = recipe.assemble(input, level.registryAccess())
+		if (assembled.isEmpty || !passesFilter(assembled)) return false
+
+		val output = assembled.copyWithCount(amountToExtract.coerceAtMost(assembled.maxStackSize))
 
 		val stackInBuffer = bufferContainer.getItem(0)
 		if (stackInBuffer.isEmpty) {

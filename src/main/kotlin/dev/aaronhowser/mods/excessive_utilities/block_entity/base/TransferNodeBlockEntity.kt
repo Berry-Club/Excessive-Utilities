@@ -154,9 +154,15 @@ abstract class TransferNodeBlockEntity(
 
 		cooldown -= 1 + getSpeedUpgradeCount()
 
+		var ticked = false
 		while (cooldown <= 0) {
 			activeTick(level)
 			cooldown += 20
+			ticked = true
+		}
+
+		if (ticked) {
+			spawnParticles(level)
 		}
 	}
 
@@ -235,8 +241,6 @@ abstract class TransferNodeBlockEntity(
 		} else {
 			pusherTick(level)
 		}
-
-		spawnParticles(level)
 	}
 
 	protected open fun spawnParticles(level: ServerLevel) {
