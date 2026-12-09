@@ -4,19 +4,11 @@ id:
   - excessive_utilities:rainbow_generator
   - excessive_utilities:rainbow_generator_top_slab
   - excessive_utilities:rainbow_generator_bottom_slab
-icon: excessive_utilities:item/rainbow_generator
+icon: excessive_utilities:rainbow_generator
 type: block
-infobox:
-  title: Rainbow Generator!
-  tabs:
-    - name: Rainbow Generator!
-      display:
-        - excessive_utilities:item/rainbow_generator
-        - excessive_utilities:item/rainbow_generator_top_slab
-        - excessive_utilities:item/rainbow_generator_bottom_slab
 ---
 
-The **Rainbow Generator** outputs an infinite amount of FE per tick, but **only if all other Generator types are active!**
+The **Rainbow Generator** outputs a massive **25,000,000 FE/t** by default (configurable), but **only if all other Generator types are active!**
 
 Every player has a Generator Network. Any Generator that they place is part of it.
 
@@ -26,6 +18,8 @@ Note that you can only have a single Rainbow Generator per player!
 
 ## Recipes
 
-<ProjectRecipe id="excessive_utilities:rainbow_generator" />
-<ProjectRecipe id="excessive_utilities:rainbow_generator_top_slab" />
-<ProjectRecipe id="excessive_utilities:rainbow_generator_bottom_slab" />
+<CraftingRecipe slots={['excessive_utilities:rainbow_generator_top_slab', '', '', 'excessive_utilities:rainbow_generator_bottom_slab', '', '', '', '', '']} result="excessive_utilities:rainbow_generator" count={1} />
+
+<CraftingRecipe slots={['excessive_utilities:culinary_generator', 'excessive_utilities:death_generator', 'excessive_utilities:halitosis_generator', 'excessive_utilities:disenchantment_generator', 'excessive_utilities:resonating_redstone_crystal', 'excessive_utilities:ender_generator', 'excessive_utilities:furnace_generator', 'excessive_utilities:frosty_generator', 'excessive_utilities:magmatic_generator']} result="excessive_utilities:rainbow_generator_top_slab" count={1} />
+
+<CraftingRecipe slots={['excessive_utilities:nether_star_generator', 'excessive_utilities:overclocked_generator', 'excessive_utilities:pink_generator', 'excessive_utilities:potion_generator', 'excessive_utilities:resonating_redstone_crystal', 'excessive_utilities:heated_redstone_generator', 'excessive_utilities:slimy_generator', 'excessive_utilities:survivalist_generator', 'excessive_utilities:explosive_generator']} result="excessive_utilities:rainbow_generator_bottom_slab" count={1} />

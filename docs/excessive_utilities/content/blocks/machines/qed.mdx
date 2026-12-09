@@ -5,6 +5,26 @@ related_items: [excessive_utilities:qed]
 type: block
 ---
 
-**QED** is a block.
+The **QED** (Quantum Entanglement Device) is a special 3×3 crafting machine powered passively by nearby [Ender-Flux Crystals](@excessive_utilities:ender_flux_crystal). It uses **neither FE nor Grid Power**.
 
-<PrefabObtaining/>
+## Operation
+
+- Place one or more [Ender-Flux Crystals](@excessive_utilities:ender_flux_crystal) within a **4-block radius** (a 9×9×9 cube centered on the QED). The QED scans for nearby crystals every 3 seconds (60 ticks).
+- Each nearby crystal contributes **1 crystal-tick per tick** toward the active recipe. Standard QED recipes require **300 crystal-ticks**, so 1 crystal takes 15 seconds while 15 crystals take 1 second.
+- Place ingredients manually in the 3×3 crafting grid. Finished items appear in the output slot and can be extracted with pipes or hoppers.
+
+## Notable QED Recipes
+
+- [Ender Marker](@excessive_utilities:ender_marker)
+- [Ender Quarry Upgrade Base](@excessive_utilities:ender_quarry_upgrade_base)
+- [Retrieval Nodes](@excessive_utilities:item_retrieval_node) (Item, Fluid, and Energy)
+- [Ender Transmitter and Receiver](@excessive_utilities:ender_transmitter)
+- [Magnum Torch](@excessive_utilities:magnum_torch)
+
+## Configuration
+
+The search radius for Ender-Flux Crystals can be configured on the server (default: 4 blocks).
+
+## Obtaining
+
+<CraftingRecipe slots={['minecraft:ender_eye', 'minecraft:crafting_table', 'minecraft:ender_eye', 'excessive_utilities:ender_infused_obsidian', 'excessive_utilities:diamond_etched_computational_matrix', 'excessive_utilities:ender_infused_obsidian', 'excessive_utilities:ender_infused_obsidian', 'excessive_utilities:ender_infused_obsidian', 'excessive_utilities:ender_infused_obsidian']} result="excessive_utilities:qed" count={1} />

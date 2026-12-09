@@ -5,6 +5,13 @@ related_items: [excessive_utilities:redstone_clock]
 type: block
 ---
 
-**Redstone Clock** is a block.
+The **Redstone Clock** is a compact 1-block redstone pulse generator that emits a brief strength-15 redstone pulse once every second (20 ticks).
 
-<PrefabObtaining/>
+## Behavior
+
+- Emits a **1-tick pulse** (strength 15) followed by **19 ticks off**, repeating once per second.
+- **Redstone Control:** Emits a pulse every 20 ticks by default. Applying an external redstone signal (for example, from an adjacent Lever or Redstone Torch) pauses the clock.
+
+## Obtaining
+
+<CraftingRecipe slots={['minecraft:stone', 'minecraft:redstone', 'minecraft:stone', 'minecraft:redstone', 'minecraft:redstone_torch', 'minecraft:redstone', 'minecraft:stone', 'minecraft:redstone', 'minecraft:stone']} result="excessive_utilities:redstone_clock" count={1} />

@@ -74,6 +74,7 @@ object ModMenuLang {
 	const val MECHANICAL_USER_SNEAKING_ON = "menu.excessive_utilities.mechanical_user.sneaking.on"
 	const val MECHANICAL_USER_SNEAKING_OFF = "menu.excessive_utilities.mechanical_user.sneaking.off"
 	const val REQUIRES_RAINBOW_GENERATOR = "gui.excessive_utilities.requires_rainbow_generator"
+	const val ORACLE_INDEX_TITLE = "oracle_index.title.excessive_utilities"
 
 	const val JADE_CONFIG_ENDER_QUARRY = "config.jade.plugin_excessive_utilities.ender_quarry"
 	const val JADE_CONFIG_QUANTUM_QUARRY = "config.jade.plugin_excessive_utilities.quantum_quarry"
@@ -196,6 +197,7 @@ object ModMenuLang {
 			add(MECHANICAL_USER_SNEAKING_ON, "Sneak")
 			add(MECHANICAL_USER_SNEAKING_OFF, "Sneakn't")
 			add(REQUIRES_RAINBOW_GENERATOR, "Requires active Rainbow Generator")
+			add(ORACLE_INDEX_TITLE, "Excessive Utilities")
 
 			add(JADE_CONFIG_ENDER_QUARRY, "Ender Quarry")
 			add(JADE_CONFIG_QUANTUM_QUARRY, "Quantum Quarry")

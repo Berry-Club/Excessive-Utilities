@@ -5,6 +5,16 @@ related_items: [excessive_utilities:ender_marker]
 type: block
 ---
 
-**Ender Marker** is a block.
+The **Ender Marker** defines the rectangular mining boundary for an [Ender Quarry](@excessive_utilities:ender_quarry) without having to build a full fence perimeter.
 
-<PrefabObtaining/>
+## Usage
+
+- Place at least **3 Ender Markers** at the **same Y-level** forming the corners of a rectangle, with one marker placed directly adjacent to the Ender Quarry.
+- Markers can be placed up to **1,000 blocks** apart by default (configurable via `enderQuarryMarkerSearchDistance`).
+- **Right-click** an Ender Marker with an empty hand to project red particle lines toward any aligned Ender Markers in the four cardinal directions.
+
+## Obtaining
+
+*Crafted in the [QED](@excessive_utilities:qed) (300 crystal-ticks from nearby [Ender-Flux Crystals](@excessive_utilities:ender_flux_crystal)):*
+
+<CraftingRecipe slots={['minecraft:ender_pearl', '', '', 'excessive_utilities:ender_infused_obsidian', '', '', 'excessive_utilities:ender_infused_obsidian', '', '']} result="excessive_utilities:ender_marker" count={1} />

@@ -7,19 +7,8 @@ id:
   - excessive_utilities:golden_sickle
   - excessive_utilities:diamond_sickle
   - excessive_utilities:netherite_sickle
-icon: excessive_utilities:item/iron_sickle
+icon: excessive_utilities:iron_sickle
 type: item
-infobox:
-  title: Sickles
-  tabs:
-    - name: Sickles
-      display:
-        - excessive_utilities:item/wooden_sickle
-        - excessive_utilities:item/stone_sickle
-        - excessive_utilities:item/iron_sickle
-        - excessive_utilities:item/golden_sickle
-        - excessive_utilities:item/diamond_sickle
-        - excessive_utilities:item/netherite_sickle
 ---
 
 **Sickles** are tools that break blocks like Leaves and Grass in a radius, depending on the tier.
@@ -44,9 +33,14 @@ The blocks that can be broken by Sickles are defined by the block tag `#c:mineab
 
 ## Recipes
 
-<ProjectRecipe id="excessive_utilities:wooden_sickle" />
-<ProjectRecipe id="excessive_utilities:stone_sickle" />
-<ProjectRecipe id="excessive_utilities:iron_sickle" />
-<ProjectRecipe id="excessive_utilities:golden_sickle" />
-<ProjectRecipe id="excessive_utilities:diamond_sickle" />
-<ProjectRecipe id="excessive_utilities:netherite_sickle" />
+<CraftingRecipe slots={['', 'minecraft:oak_planks', 'minecraft:oak_planks', '', '', 'minecraft:oak_planks', 'minecraft:stick', 'minecraft:oak_planks', 'minecraft:oak_planks']} result="excessive_utilities:wooden_sickle" count={1} />
+
+<CraftingRecipe slots={['', 'minecraft:stone', 'minecraft:stone', '', '', 'minecraft:stone', 'minecraft:stick', 'minecraft:stone', 'minecraft:stone']} result="excessive_utilities:stone_sickle" count={1} />
+
+<CraftingRecipe slots={['', 'minecraft:iron_ingot', 'minecraft:iron_ingot', '', '', 'minecraft:iron_ingot', 'minecraft:stick', 'minecraft:iron_ingot', 'minecraft:iron_ingot']} result="excessive_utilities:iron_sickle" count={1} />
+
+<CraftingRecipe slots={['', 'minecraft:gold_ingot', 'minecraft:gold_ingot', '', '', 'minecraft:gold_ingot', 'minecraft:stick', 'minecraft:gold_ingot', 'minecraft:gold_ingot']} result="excessive_utilities:golden_sickle" count={1} />
+
+<CraftingRecipe slots={['', 'minecraft:diamond', 'minecraft:diamond', '', '', 'minecraft:diamond', 'minecraft:stick', 'minecraft:diamond', 'minecraft:diamond']} result="excessive_utilities:diamond_sickle" count={1} />
+
+<CraftingRecipe slots={['', 'minecraft:netherite_ingot', 'minecraft:netherite_ingot', '', '', 'minecraft:netherite_ingot', 'minecraft:stick', 'minecraft:netherite_ingot', 'minecraft:netherite_ingot']} result="excessive_utilities:netherite_sickle" count={1} />

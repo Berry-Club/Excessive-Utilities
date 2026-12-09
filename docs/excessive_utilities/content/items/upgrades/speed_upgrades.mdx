@@ -4,16 +4,8 @@ id:
   - excessive_utilities:speed_upgrade
   - excessive_utilities:speed_upgrade_magical
   - excessive_utilities:speed_upgrade_ultimate
-icon: excessive_utilities:item/speed_upgrade
+icon: excessive_utilities:speed_upgrade
 type: item
-infobox:
-  title: Speed Upgrades
-  tabs:
-    - name: Speed Upgrades
-      display:
-        - excessive_utilities:item/speed_upgrade
-        - excessive_utilities:item/speed_upgrade_magical
-        - excessive_utilities:item/speed_upgrade_ultimate
 ---
 
 **Speed Upgrades** can be placed into certain machines to make them faster. Each Upgrade in the stack makes the machine run an additional time each tick.
@@ -44,6 +36,8 @@ Additionally, you can modify the formula itself with [KubeJS]($devs/kubejs).
 
 ## Recipes
 
-<ProjectRecipe id="excessive_utilities:speed_upgrade" />
-<ProjectRecipe id="excessive_utilities:speed_upgrade_magical" />
-<ProjectRecipe id="excessive_utilities:speed_upgrade_ultimate" />
+<CraftingRecipe slots={['excessive_utilities:upgrade_base', 'minecraft:gold_ingot', 'minecraft:redstone_block', '', '', '', '', '', '']} result="excessive_utilities:speed_upgrade" count={1} />
+
+<CraftingRecipe slots={['excessive_utilities:magical_apple', 'excessive_utilities:enchanted_ingot', 'excessive_utilities:magical_apple', 'excessive_utilities:enchanted_ingot', 'excessive_utilities:speed_upgrade', 'excessive_utilities:enchanted_ingot', 'excessive_utilities:magical_apple', 'excessive_utilities:enchanted_ingot', 'excessive_utilities:magical_apple']} result="excessive_utilities:speed_upgrade_magical" count={1} />
+
+<CraftingRecipe slots={['excessive_utilities:drop_of_evil', 'excessive_utilities:evil_infused_iron_ingot', 'excessive_utilities:drop_of_evil', 'excessive_utilities:evil_infused_iron_ingot', 'excessive_utilities:speed_upgrade_magical', 'excessive_utilities:evil_infused_iron_ingot', 'excessive_utilities:drop_of_evil', 'excessive_utilities:evil_infused_iron_ingot', 'excessive_utilities:drop_of_evil']} result="excessive_utilities:speed_upgrade_ultimate" count={1} />

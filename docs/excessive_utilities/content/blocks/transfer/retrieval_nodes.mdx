@@ -4,19 +4,11 @@ id:
   - excessive_utilities:item_retrieval_node
   - excessive_utilities:fluid_retrieval_node
   - excessive_utilities:energy_retrieval_node
-icon: excessive_utilities:item/item_retrieval_node
+icon: excessive_utilities:item_retrieval_node
 type: block
-infobox:
-  title: Retrieval Nodes
-  tabs:
-    - name: Retrieval Nodes
-      display:
-        - excessive_utilities:item/item_retrieval_node
-        - excessive_utilities:item/fluid_retrieval_node
-        - excessive_utilities:item/energy_retrieval_node
 ---
 
-**Retrieval Nodes** are like the opposite of [Transfer Nodes](@excessive_utilities:transfer_nodes); instead of pushing, it pulls.
+**Retrieval Nodes** are like the opposite of [Transfer Nodes](@excessive_utilities:item_transfer_node); instead of pushing, it pulls.
 
 It searches along [Transfer Pipes](@excessive_utilities:transfer_pipe), and then brings whatever it finds to its buffer, before pushing from its buffer into the block it's placed on.
 
@@ -24,6 +16,6 @@ It searches along [Transfer Pipes](@excessive_utilities:transfer_pipe), and then
 
 An [Item Filter](@excessive_utilities:item_filter) or [Fluid Filter](@excessive_utilities:fluid_filter) can be installed into the respective Retrieval Nodes to limit what is allowed to enter their buffers.
 
-[Speed Upgrades](@excessive_utilities:speed_upgrades) will increase the amount of times Retrieval Nodes do work each tick.
+[Speed Upgrades](@excessive_utilities:speed_upgrade) will increase the amount of times Retrieval Nodes do work each tick.
 
 [Stack Upgrades](@excessive_utilities:stack_upgrade) increase the amount inserted into the buffer.

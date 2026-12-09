@@ -5,6 +5,33 @@ related_items: [excessive_utilities:ender_quarry]
 type: block
 ---
 
-**Ender Quarry** is a block.
+The **Ender Quarry** is a lag-friendly automated mining machine that quarries an enclosed rectangular area from top to bottom while replacing mined blocks with Dirt by default so it leaves no exposed caves or flowing fluids.
 
-<PrefabObtaining/>
+## Setting Up the Mining Area
+
+Place the Ender Quarry on the outside edge of the area you want to mine, directly adjacent to either:
+
+1. **Ender Markers (Recommended):** Place at least 3 [Ender Markers](@excessive_utilities:ender_marker) at the same Y-level forming the corners of a rectangle (up to 1,000 blocks apart by default), with one marker directly adjacent to the Ender Quarry.
+2. **Fence Perimeter:** Build a closed rectangular loop of any vanilla/modded fences at the quarry's Y-level (up to 100,000 fence blocks total) with one fence block directly adjacent to the Ender Quarry.
+
+## Operation
+
+- **Energy:** Stores 1,000,000 FE and uses **10 FE per block** at **0.5 blocks/tick** by default.
+- **Output:** Contains a 27-slot internal buffer and automatically pushes mined items into adjacent inventories. If the internal buffer is not empty, mining pauses until items are extracted.
+- **Redstone Control:** Applying a redstone signal pauses the quarry.
+- **Status Feedback:** Right-click the Ender Quarry to check its live status, target coordinates, buffered item count, and active upgrades. Its block texture and Jade tooltip also indicate whether it is Idle, Active, Stalled (output full), or Finished.
+- **Tool Tier & Blacklist:** Mines as a Netherite Pickaxe/Shovel/Axe. Skips unbreakable blocks and blocks in `#excessive_utilities:ender_quarry_blacklist` (filler blocks, fluids, plants, logs, sand, and Bedrock by default).
+
+## Upgrades
+
+Attach Ender Quarry upgrade blocks directly to any face of the Ender Quarry (or chain them off other upgrades, including the [Ender Quarry Upgrade Base](@excessive_utilities:ender_quarry_upgrade_base)). You may combine:
+
+- **One Speed upgrade:** [Speed I](@excessive_utilities:ender_quarry_speed_upgrade), [Speed II](@excessive_utilities:ender_quarry_speed_two_upgrade), or [Speed III](@excessive_utilities:ender_quarry_speed_three_upgrade)
+- **One Drop upgrade:** [Silk Touch](@excessive_utilities:ender_quarry_silk_touch_upgrade), [Fortune I](@excessive_utilities:ender_quarry_fortune_upgrade), [Fortune II](@excessive_utilities:ender_quarry_fortune_two_upgrade), or [Fortune III](@excessive_utilities:ender_quarry_fortune_three_upgrade)
+- **World Hole:** [World Hole Upgrade](@excessive_utilities:ender_quarry_world_hole_upgrade) (replaces mined blocks with Air instead of Dirt)
+
+Upgrade FE multipliers stack multiplicatively.
+
+## Obtaining
+
+<CraftingRecipe slots={['excessive_utilities:ender_infused_obsidian', 'minecraft:oak_sapling', 'excessive_utilities:ender_infused_obsidian', 'excessive_utilities:ender_core', 'excessive_utilities:diamond_etched_computational_matrix', 'excessive_utilities:ender_core', 'excessive_utilities:ender_thermic_pump', 'minecraft:diamond_pickaxe', 'excessive_utilities:ender_thermic_pump']} result="excessive_utilities:ender_quarry" count={1} />

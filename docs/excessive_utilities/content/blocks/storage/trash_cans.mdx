@@ -5,26 +5,20 @@ id:
   - excessive_utilities:trash_can_energy
   - excessive_utilities:trash_can_fluid
   - excessive_utilities:trash_can_chest
-icon: excessive_utilities:item/trash_can
+icon: excessive_utilities:trash_can
 type: block
-infobox:
-  title: Trash Cans
-  tabs:
-    - name: Trash Cans
-      display:
-        - excessive_utilities:item/trash_can
-        - excessive_utilities:item/trash_can_energy
-        - excessive_utilities:item/trash_can_fluid
-        - excessive_utilities:item/trash_can_chest
 ---
 
 **Trash Cans** instantly delete any item, fluid, or energy put into them (depending on which is used).
 
-The Item and Fluid Trash Cans have can have an [Item Filter](@excessive_utilities:item_filter) or [Fluid Filter](@excessive_utilities:fluid_filter) inserted, which will prevent what is allowed to be inserted.
+Right-click the **Trash Can**, **Trash Chest**, or **Fluid Trash Can** to open its GUI and insert an [Item Filter](@excessive_utilities:item_filter) or [Fluid Filter](@excessive_utilities:fluid_filter) to control which items or fluids are voided.
 
 ## Recipes
 
-<ProjectRecipe id="excessive_utilities:trash_can" />
-<ProjectRecipe id="excessive_utilities:trash_can_energy" />
-<ProjectRecipe id="excessive_utilities:trash_can_fluid" />
-<ProjectRecipe id="excessive_utilities:trash_can_chest" />
+<CraftingRecipe slots={['minecraft:stone', 'minecraft:stone', 'minecraft:stone', 'minecraft:cobblestone', 'minecraft:chest', 'minecraft:cobblestone', 'minecraft:cobblestone', 'minecraft:cobblestone', 'minecraft:cobblestone']} result="excessive_utilities:trash_can" count={1} />
+
+<CraftingRecipe slots={['minecraft:stone', 'minecraft:stone', 'minecraft:stone', 'minecraft:cobblestone', 'minecraft:redstone_block', 'minecraft:cobblestone', 'minecraft:cobblestone', 'minecraft:cobblestone', 'minecraft:cobblestone']} result="excessive_utilities:trash_can_energy" count={1} />
+
+<CraftingRecipe slots={['minecraft:stone', 'minecraft:stone', 'minecraft:stone', 'minecraft:cobblestone', 'minecraft:bucket', 'minecraft:cobblestone', 'minecraft:cobblestone', 'minecraft:cobblestone', 'minecraft:cobblestone']} result="excessive_utilities:trash_can_fluid" count={1} />
+
+<CraftingRecipe slots={['excessive_utilities:trash_can', 'minecraft:chest', 'minecraft:redstone', '', '', '', '', '', '']} result="excessive_utilities:trash_can_chest" count={1} />

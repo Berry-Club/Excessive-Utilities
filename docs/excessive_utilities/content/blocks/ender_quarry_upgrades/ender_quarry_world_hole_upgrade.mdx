@@ -5,6 +5,11 @@ related_items: [excessive_utilities:ender_quarry_world_hole_upgrade]
 type: block
 ---
 
-**Ender Quarry World Hole Upgrade** is a block.
+The **Ender Quarry World Hole Upgrade** changes the [Ender Quarry](@excessive_utilities:ender_quarry) to replace mined blocks with **Air** instead of Dirt, carving an actual open quarry pit.
 
-<PrefabObtaining/>
+- **Energy Cost Multiplier:** **1.0×** FE per block (default).
+- **Blacklist Behavior:** By default, blacklisted filler blocks are still skipped. Server owners can enable `eqWorldHoleIgnoresBlacklist` to also delete blacklisted blocks without collecting their drops (blocks in `#excessive_utilities:ender_quarry_world_hole_blacklist`, such as Bedrock, are never removed).
+
+## Obtaining
+
+<CraftingRecipe slots={['', 'excessive_utilities:trash_can', '', 'minecraft:quartz_block', 'excessive_utilities:ender_quarry_upgrade_base', 'minecraft:quartz_block', '', '', '']} result="excessive_utilities:ender_quarry_world_hole_upgrade" count={1} />

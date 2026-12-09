@@ -3,24 +3,17 @@ title: Flat Transfer Nodes
 id:
   - excessive_utilities:flat_transfer_node_items
   - excessive_utilities:flat_transfer_node_fluids
-icon: excessive_utilities:item/flat_transfer_node_items
+icon: excessive_utilities:flat_transfer_node_items
 type: item
-infobox:
-  title: Flat Transfer Nodes
-  tabs:
-    - name: Flat Transfer Nodes
-      display:
-        - excessive_utilities:item/flat_transfer_node_items
-        - excessive_utilities:item/flat_transfer_node_fluids
 ---
 
-**Flat Transfer Nodes** come in two variants: one for items and one for fluids. They function similarly to regular [Transfer Nodes](@excessive_utilities:transfer_nodes), but transfer between adjacent blocks.
+**Flat Transfer Nodes** come in two variants: one for items and one for fluids. They function similarly to regular [Transfer Nodes](@excessive_utilities:item_transfer_node), but transfer between adjacent blocks.
 
 Right-click the Flat Transfer Node on a block to place it. Items/Fluids will be transferred out of the block you placed it on and into the adjacent block in the direction the Node is facing.
 
 <Callout>
 Placed Flat Transfer Nodes are actually entities (not block entities!), so keep that in mind.
-	</Callout>
+</Callout>
 
 Right-clicking a placed Flat Transfer Node (or rather, clicking the *block and face* it's on) with an item that has the item tag `#excessive_utilities:interact_with_flat_transfer_nodes` will open its GUI, where you can insert an [Item Filter](@excessive_utilities:item_filter) or a [Fluid Filter](@excessive_utilities:fluid_filter). Left-clicking instead will pop the Transfer Node off the block.
 
@@ -36,5 +29,6 @@ That item tag contains the following by default:
 
 ## Recipes
 
-<ProjectRecipe id="excessive_utilities:flat_transfer_node_items" />
-<ProjectRecipe id="excessive_utilities:flat_transfer_node_fluids" />
+<CraftingRecipe slots={['minecraft:anvil', '', '', '', '', '', 'excessive_utilities:item_transfer_node', '', '']} result="excessive_utilities:flat_transfer_node_items" count={8} />
+
+<CraftingRecipe slots={['minecraft:anvil', '', '', '', '', '', 'excessive_utilities:fluid_transfer_node', '', '']} result="excessive_utilities:flat_transfer_node_fluids" count={8} />

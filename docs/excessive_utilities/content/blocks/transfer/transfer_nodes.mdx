@@ -4,16 +4,8 @@ id:
   - excessive_utilities:item_transfer_node
   - excessive_utilities:fluid_transfer_node
   - excessive_utilities:energy_transfer_node
-icon: excessive_utilities:item/item_transfer_node
+icon: excessive_utilities:item_transfer_node
 type: block
-infobox:
-  title: Transfer Nodes
-  tabs:
-    - name: Transfer Nodes
-      display:
-        - excessive_utilities:item/item_transfer_node
-        - excessive_utilities:item/fluid_transfer_node
-        - excessive_utilities:item/energy_transfer_node
 ---
 
 **Transfer Nodes** are used to move items, fluids, and energy from one place to another. Place the Transfer Node on the block you want to pull from, and then place a line of [Transfer Pipes](@excessive_utilities:transfer_pipe) leading to the destinations.
@@ -31,7 +23,7 @@ Transfer Nodes do not work like other pipes. Items etc do not ever actually trav
 
 An [Item Filter](@excessive_utilities:item_filter) or [Fluid Filter](@excessive_utilities:fluid_filter) can be installed into the respective Transfer Nodes to limit what is allowed to enter their buffers.
 
-[Speed Upgrades](@excessive_utilities:speed_upgrades) will increase the amount of times Transfer Nodes do work each tick.
+[Speed Upgrades](@excessive_utilities:speed_upgrade) will increase the amount of times Transfer Nodes do work each tick.
 
 [Stack Upgrades](@excessive_utilities:stack_upgrade) increase the amount inserted into the buffer.
 
@@ -39,6 +31,8 @@ An [Item Filter](@excessive_utilities:item_filter) or [Fluid Filter](@excessive_
 
 ## Recipes
 
-<ProjectRecipe id="excessive_utilities:item_transfer_node" />
-<ProjectRecipe id="excessive_utilities:fluid_transfer_node" />
-<ProjectRecipe id="excessive_utilities:energy_transfer_node" />
+<CraftingRecipe slots={['minecraft:redstone', 'excessive_utilities:transfer_pipe', 'minecraft:redstone', 'minecraft:stone', 'minecraft:chest', 'minecraft:stone', '', '', '']} result="excessive_utilities:item_transfer_node" count={4} />
+
+<CraftingRecipe slots={['minecraft:redstone', 'excessive_utilities:transfer_pipe', 'minecraft:redstone', 'minecraft:stone', 'minecraft:bucket', 'minecraft:stone', '', '', '']} result="excessive_utilities:fluid_transfer_node" count={4} />
+
+<CraftingRecipe slots={['minecraft:redstone', 'excessive_utilities:transfer_pipe', 'minecraft:redstone', 'minecraft:gold_ingot', 'minecraft:redstone_block', 'minecraft:gold_ingot', '', '', '']} result="excessive_utilities:energy_transfer_node" count={4} />

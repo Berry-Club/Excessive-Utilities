@@ -5,6 +5,28 @@ related_items: [excessive_utilities:quantum_quarry]
 type: block
 ---
 
-**Quantum Quarry** is a block.
+The **Quantum Quarry** is a late-game void miner that generates and mines virtual chunks in dedicated non-saved mining dimensions (Overworld, Nether, and End), producing ores and blocks indefinitely without touching your actual world.
 
-<PrefabObtaining/>
+## Multiblock Structure
+
+Place a [Quantum Quarry Actuator](@excessive_utilities:quantum_quarry_actuator) directly on **all 6 faces** of the Quantum Quarry block (North, South, East, West, Up, and Down). The quarry will not run until all 6 actuators are in place.
+
+## Operation
+
+- **Energy:** Stores 1,000,000 FE (supplied through any Actuator) and uses **20,000 FE per block** at **2 blocks/tick** by default.
+- **Output:** Automatically pushes mined items into inventories placed adjacent to any of the 6 Actuators. Pauses if its 27-slot internal buffer is not empty.
+- **Redstone Control:** Applying a redstone signal to any Actuator pauses the quarry.
+
+## Customization Slots
+
+Open the Quantum Quarry GUI (by right-clicking the core or an Actuator) to insert up to three modifiers:
+
+- **[Biome Marker](@excessive_utilities:biome_marker):** Forces the quarry to generate and mine chunks of that specific biome. Without one, it selects a random biome from the current dimension (excluding `#excessive_utilities:quantum_quarry_random_blacklist`).
+- **[Item Filter](@excessive_utilities:item_filter):** Filters which mined drops are kept and output.
+- **Enchanted Book:** Applies its enchantments to the quarry's virtual Netherite tool — **Silk Touch** or **Fortune** modify drops, and each level of **Efficiency** increases mining speed by **+25%**.
+
+## Obtaining
+
+*Requires an activated [Magical Snow Globe](@excessive_utilities:magical_snow_globe):*
+
+<CraftingRecipe slots={['minecraft:end_stone', 'excessive_utilities:stoneburnt', 'minecraft:end_stone', 'excessive_utilities:stoneburnt', 'excessive_utilities:magical_snow_globe', 'excessive_utilities:stoneburnt', 'minecraft:end_stone', 'excessive_utilities:stoneburnt', 'minecraft:end_stone']} result="excessive_utilities:quantum_quarry" count={1} />

@@ -5,6 +5,14 @@ related_items: [excessive_utilities:redstone_lantern]
 type: block
 ---
 
-**Redstone Lantern** is a block.
+The **Redstone Lantern** is an adjustable constant redstone signal source capable of outputting any signal strength from **0 to 15**.
 
-<PrefabObtaining/>
+## Usage
+
+- **Right-click** to increase the output signal strength by 1 (wraps from 15 back to 0).
+- **Shift + Right-click** to decrease the output signal strength by 1 (wraps from 0 to 15).
+- Emits its configured redstone power level on all sides without needing redstone dust or comparators.
+
+## Obtaining
+
+<CraftingRecipe slots={['minecraft:redstone', 'excessive_utilities:polished_stone', 'minecraft:redstone', 'excessive_utilities:polished_stone', 'minecraft:coal', 'excessive_utilities:polished_stone', 'minecraft:redstone', 'minecraft:repeater', 'minecraft:redstone']} result="excessive_utilities:redstone_lantern" count={1} />

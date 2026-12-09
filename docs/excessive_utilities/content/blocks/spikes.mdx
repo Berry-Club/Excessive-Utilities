@@ -8,20 +8,8 @@ id:
   - excessive_utilities:diamond_spike
   - excessive_utilities:netherite_spike
   - excessive_utilities:creative_spike
-icon: excessive_utilities:item/iron_spike
+icon: excessive_utilities:iron_spike
 type: block
-infobox:
-  title: Spikes
-  tabs:
-    - name: Spikes
-      display:
-        - excessive_utilities:item/wooden_spike
-        - excessive_utilities:item/stone_spike
-        - excessive_utilities:item/iron_spike
-        - excessive_utilities:item/golden_spike
-        - excessive_utilities:item/diamond_spike
-        - excessive_utilities:item/netherite_spike
-        - excessive_utilities:item/creative_spike
 ---
 
 **Spikes** damage entities that touch them.
@@ -36,11 +24,20 @@ infobox:
 | Netherite | 10 | Yes | Yes | Yes |
 | Creative | ∞ | Yes | Yes | Yes |
 
+## Enchantments
+
+Spikes can be enchanted on an Anvil using sword enchantments (such as Sharpness, Smite, Bane of Arthropods, Fire Aspect, and Knockback). Enchantments are applied to entities damaged by the spike and are preserved when the spike is broken and picked up.
+
 ## Recipes
 
-<ProjectRecipe id="excessive_utilities:wooden_spike" />
-<ProjectRecipe id="excessive_utilities:stone_spike" />
-<ProjectRecipe id="excessive_utilities:iron_spike" />
-<ProjectRecipe id="excessive_utilities:golden_spike" />
-<ProjectRecipe id="excessive_utilities:diamond_spike" />
-<ProjectRecipe id="excessive_utilities:netherite_spike" />
+<CraftingRecipe slots={['', 'minecraft:wooden_sword', '', 'minecraft:wooden_sword', 'minecraft:oak_planks', 'minecraft:wooden_sword', 'minecraft:oak_planks', 'minecraft:oak_log', 'minecraft:oak_planks']} result="excessive_utilities:wooden_spike" count={4} />
+
+<CraftingRecipe slots={['', 'minecraft:stone_sword', '', 'minecraft:stone_sword', 'minecraft:cobblestone', 'minecraft:stone_sword', 'minecraft:cobblestone', 'excessive_utilities:compressed_cobblestone_1', 'minecraft:cobblestone']} result="excessive_utilities:stone_spike" count={4} />
+
+<CraftingRecipe slots={['', 'minecraft:iron_sword', '', 'minecraft:iron_sword', 'minecraft:iron_ingot', 'minecraft:iron_sword', 'minecraft:iron_ingot', 'minecraft:iron_block', 'minecraft:iron_ingot']} result="excessive_utilities:iron_spike" count={4} />
+
+<CraftingRecipe slots={['', 'minecraft:golden_sword', '', 'minecraft:golden_sword', 'minecraft:gold_ingot', 'minecraft:golden_sword', 'minecraft:gold_ingot', 'minecraft:gold_block', 'minecraft:gold_ingot']} result="excessive_utilities:golden_spike" count={4} />
+
+<CraftingRecipe slots={['', 'minecraft:diamond_sword', '', 'minecraft:diamond_sword', 'minecraft:diamond', 'minecraft:diamond_sword', 'minecraft:diamond', 'minecraft:diamond_block', 'minecraft:diamond']} result="excessive_utilities:diamond_spike" count={4} />
+
+<CraftingRecipe slots={['', 'minecraft:netherite_sword', '', 'minecraft:netherite_sword', 'minecraft:netherite_ingot', 'minecraft:netherite_sword', 'minecraft:netherite_ingot', 'minecraft:netherite_block', 'minecraft:netherite_ingot']} result="excessive_utilities:netherite_spike" count={4} />

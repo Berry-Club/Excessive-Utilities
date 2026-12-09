@@ -5,6 +5,19 @@ related_items: [excessive_utilities:wireless_fe_transmitter]
 type: block
 ---
 
-**Wireless FE Transmitter** is a block.
+The **Wireless FE Transmitter** pulls Forge Energy from its owner's [Wireless FE Batteries](@excessive_utilities:wireless_fe_battery) and sends it wirelessly to nearby machines.
 
-<PrefabObtaining/>
+## Operation
+
+- **Range:** Automatically discovers FE-accepting blocks within a **4-block radius** (9×9×9 cube, re-scanned every second).
+- **Transfer Rate:** Sends up to **80 FE/t** to each connected block by default.
+- **Grid Power Cost:** Reserves **1.0 GP** per destination that actually received FE during the last tick. Idle destinations cost 0 GP.
+- **Blacklist:** Blocks in `#excessive_utilities:fe_transmitter_blacklist` (Wireless FE Batteries and other Transmitters by default) are ignored.
+
+## Configuration
+
+The range, FE/t transfer rate, and GP cost per active connection can all be configured on the server.
+
+## Obtaining
+
+<CraftingRecipe slots={['excessive_utilities:resonating_redstone_crystal', '', '', 'excessive_utilities:stoneburnt', '', '', '', '', '']} result="excessive_utilities:wireless_fe_transmitter" count={4} />

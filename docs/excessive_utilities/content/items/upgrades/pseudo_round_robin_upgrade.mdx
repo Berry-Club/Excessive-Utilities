@@ -5,7 +5,7 @@ related_items: [excessive_utilities:pseudo_round_robin_upgrade]
 type: item
 ---
 
-The **Pseudo Round Robin Upgrade** can be placed inside [Transfer and Retrieval Nodes](@excessive_utilities:transfer_nodes) to distribute their work across a Transfer Pipe network.
+The **Pseudo Round Robin Upgrade** can be placed inside [Transfer and Retrieval Nodes](@excessive_utilities:item_transfer_node) to distribute their work across a Transfer Pipe network.
 
 Normally, a Node keeps its Ping at a destination for as long as that destination accepts items, fluid, or energy. It also resets the Ping to the Node whenever its buffer empties.
 
@@ -14,5 +14,3 @@ With this Upgrade installed, the Ping moves on after every successful transfer, 
 Emptying the buffer does not reset the search. If the source runs dry, the Transfer Node remains at its current point in the search and resumes from there when more resources become available. The Ping returns to the Node only after the entire reachable pipe network has been searched.
 
 The Node still transfers as much of its buffer as it can at each destination. Distribution is therefore not guaranteed to be perfectly even. It works best with non-stackable items, consistently sized batches from a [Stack Upgrade](@excessive_utilities:stack_upgrade), or a network whose destinations are laid out at equal distances.
-
-<PrefabObtaining/>

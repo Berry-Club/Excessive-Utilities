@@ -7,19 +7,8 @@ id:
   - excessive_utilities:demonically_gargantuan_drum
   - excessive_utilities:bedrockium_drum
   - excessive_utilities:creative_drum
-icon: excessive_utilities:item/reinforced_large_drum
+icon: excessive_utilities:reinforced_large_drum
 type: block
-infobox:
-  title: Drums
-  tabs:
-    - name: Drums
-      display:
-        - excessive_utilities:item/stone_drum
-        - excessive_utilities:item/iron_drum
-        - excessive_utilities:item/reinforced_large_drum
-        - excessive_utilities:item/demonically_gargantuan_drum
-        - excessive_utilities:item/bedrockium_drum
-        - excessive_utilities:item/creative_drum
 ---
 
 **Drums** store a large amount of a single fluid, and keep their contents when broken.
@@ -29,7 +18,7 @@ Their default capacities are:
 | Tier | Capacity (mB) |
 | ---- | ------------- |
 | Stone | 16,000 |
-| Iron | 256_000 |
+| Iron | 256,000 |
 | Reinforced Large | 4,096,000 |
 | Demonically Gargantuan | 65,536,000 |
 | Bedrockium | 1,048,576,000 |
@@ -41,8 +30,12 @@ The capacities of each tier can be configured.
 
 ## Recipes
 
-<ProjectRecipe id="excessive_utilities:stone_drum" />
-<ProjectRecipe id="excessive_utilities:iron_drum" />
-<ProjectRecipe id="excessive_utilities:reinforced_large_drum" />
-<ProjectRecipe id="excessive_utilities:demonically_gargantuan_drum" />
-<ProjectRecipe id="excessive_utilities:bedrockium_drum" />
+<CraftingRecipe slots={['minecraft:cobblestone_slab', 'minecraft:cobblestone', 'minecraft:cobblestone_slab', 'minecraft:cobblestone_slab', 'minecraft:bowl', 'minecraft:cobblestone_slab', 'minecraft:cobblestone_slab', 'minecraft:cobblestone', 'minecraft:cobblestone_slab']} result="excessive_utilities:stone_drum" count={1} />
+
+<CraftingRecipe slots={['minecraft:iron_ingot', 'minecraft:heavy_weighted_pressure_plate', 'minecraft:iron_ingot', 'minecraft:iron_ingot', 'minecraft:cauldron', 'minecraft:iron_ingot', 'minecraft:iron_ingot', 'minecraft:heavy_weighted_pressure_plate', 'minecraft:iron_ingot']} result="excessive_utilities:iron_drum" count={1} />
+
+<CraftingRecipe slots={['minecraft:diamond', 'minecraft:light_weighted_pressure_plate', 'minecraft:diamond', 'minecraft:diamond', 'excessive_utilities:iron_drum', 'minecraft:diamond', 'minecraft:diamond', 'minecraft:light_weighted_pressure_plate', 'minecraft:diamond']} result="excessive_utilities:reinforced_large_drum" count={1} />
+
+<CraftingRecipe slots={['excessive_utilities:demon_ingot', 'excessive_utilities:tesseract', 'excessive_utilities:demon_ingot', 'excessive_utilities:demon_ingot', 'excessive_utilities:reinforced_large_drum', 'excessive_utilities:demon_ingot', 'excessive_utilities:demon_ingot', 'excessive_utilities:tesseract', 'excessive_utilities:demon_ingot']} result="excessive_utilities:demonically_gargantuan_drum" count={1} />
+
+<CraftingRecipe slots={['excessive_utilities:bedrockium_ingot', 'minecraft:stone_button', 'excessive_utilities:bedrockium_ingot', 'excessive_utilities:bedrockium_ingot', 'excessive_utilities:demonically_gargantuan_drum', 'excessive_utilities:bedrockium_ingot', 'excessive_utilities:bedrockium_ingot', 'minecraft:stone_button', 'excessive_utilities:bedrockium_ingot']} result="excessive_utilities:bedrockium_drum" count={1} />

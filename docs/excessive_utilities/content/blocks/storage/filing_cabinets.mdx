@@ -3,15 +3,8 @@ title: Filing Cabinets
 id:
   - excessive_utilities:filing_cabinet
   - excessive_utilities:advanced_filing_cabinet
-icon: excessive_utilities:item/filing_cabinet
+icon: excessive_utilities:filing_cabinet
 type: block
-infobox:
-  title: Filing Cabinets
-  tabs:
-    - name: Filing Cabinets
-      display:
-        - excessive_utilities:item/filing_cabinet
-        - excessive_utilities:item/advanced_filing_cabinet
 ---
 
 Both **Filing Cabinets** work in the same way: they can store a large amount of a single unstackable item type. Additionally, they do not have a menu, and can only be interacted with via automation.
@@ -24,5 +17,6 @@ Both capacities can be configured.
 
 ## Recipes
 
-<ProjectRecipe id="excessive_utilities:filing_cabinet" />
-<ProjectRecipe id="excessive_utilities:advanced_filing_cabinet" />
+<CraftingRecipe slots={['minecraft:iron_ingot', 'minecraft:chest', 'minecraft:iron_ingot', 'minecraft:iron_ingot', 'minecraft:chest', 'minecraft:iron_ingot', 'minecraft:iron_ingot', 'minecraft:chest', 'minecraft:iron_ingot']} result="excessive_utilities:filing_cabinet" count={1} />
+
+<CraftingRecipe slots={['excessive_utilities:magical_wood', 'excessive_utilities:filing_cabinet', 'excessive_utilities:magical_wood', 'excessive_utilities:magical_wood', 'excessive_utilities:filing_cabinet', 'excessive_utilities:magical_wood', 'excessive_utilities:magical_wood', 'excessive_utilities:filing_cabinet', 'excessive_utilities:magical_wood']} result="excessive_utilities:advanced_filing_cabinet" count={1} />

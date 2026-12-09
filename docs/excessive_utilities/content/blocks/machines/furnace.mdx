@@ -5,6 +5,18 @@ related_items: [excessive_utilities:furnace]
 type: block
 ---
 
-**Furnace** is a block.
+The **Furnace** is an electric smelting machine that runs on Forge Energy (FE) instead of burnable fuel, smelting any standard Minecraft smelting recipe.
 
-<PrefabObtaining/>
+## Operation
+
+- **Default Cost:** 20 FE/t for 100 ticks (5 seconds) per item — twice as fast as a vanilla Furnace (2,000 FE per smelt).
+- **Speed Upgrades:** Accepts [Speed Upgrades](@excessive_utilities:speed_upgrade) in its upgrade slot. Each upgrade adds an extra processing step per tick (consuming [Grid Power]($players/grid_power) while active).
+- **Automation:** Supports standard item insertion/extraction on all sides.
+
+## Configuration
+
+Server owners can configure both the FE per tick cost and the tick duration per smelting recipe.
+
+## Obtaining
+
+<CraftingRecipe slots={['minecraft:brick', 'minecraft:brick', 'minecraft:brick', 'minecraft:brick', 'excessive_utilities:machine_block', 'minecraft:brick', 'minecraft:brick', 'minecraft:brick', 'minecraft:brick']} result="excessive_utilities:furnace" count={1} />
