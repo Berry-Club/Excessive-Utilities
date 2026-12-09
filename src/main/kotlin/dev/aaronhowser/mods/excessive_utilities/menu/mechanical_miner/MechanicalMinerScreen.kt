@@ -20,6 +20,7 @@ class MechanicalMinerScreen(
 
 	override val background: ScreenBackground = BACKGROUND
 	override val titleLabelSprite: ResourceLocation = RED_LABEL
+	override val maxTitleWidth: Int = 126
 
 	override fun baseInit() {
 		super.baseInit()

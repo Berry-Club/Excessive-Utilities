@@ -27,23 +27,30 @@ class ProgressArrow(
 	override fun renderWidget(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
 		if (!shouldRenderProgress()) return
 
-		guiGraphics.blitSprite(
-			texture,
-			WIDTH, HEIGHT,
-			0, 0,
-			this.x,
-			this.y,
-			Mth.ceil(this.width * percentDoneFunction()),
-			this.height,
-		)
+		val rawPercent = percentDoneFunction()
+		val percent = if (rawPercent.isFinite()) rawPercent.coerceIn(0f, 1f) else 0f
+		val filledWidth = Mth.ceil(this.width * percent).coerceIn(0, this.width)
+
+		if (filledWidth > 0) {
+			guiGraphics.blitSprite(
+				texture,
+				WIDTH, HEIGHT,
+				0, 0,
+				this.x,
+				this.y,
+				filledWidth,
+				this.height,
+			)
+		}
 
 		if (isHovered) renderTooltip(guiGraphics, mouseX, mouseY)
 	}
 
 	private fun renderTooltip(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int) {
-		if (percentDoneFunction() <= 0f) return
+		val rawPercent = percentDoneFunction()
+		if (!rawPercent.isFinite() || rawPercent <= 0f) return
 
-		val percentString = (percentDoneFunction() * 100).toInt().toString() + "%"
+		val percentString = (rawPercent.coerceIn(0f, 1f) * 100).toInt().toString() + "%"
 
 		guiGraphics.renderComponentTooltip(
 			font,

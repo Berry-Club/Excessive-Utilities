@@ -69,9 +69,69 @@
         6,
         11
       ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#latch",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            8.0
+          ]
+        },
+        "east": {
+          "texture": "#latch",
+          "uv": [
+            6.0,
+            6.0,
+            8.0,
+            10.0
+          ]
+        },
+        "north": {
+          "texture": "#latch",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "up": {
+          "texture": "#latch",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            8.0
+          ]
+        },
+        "west": {
+          "texture": "#latch",
+          "uv": [
+            6.0,
+            6.0,
+            8.0,
+            10.0
+          ]
+        }
+      },
+      "from": [
+        7.5,
+        3.0,
+        4.5
+      ],
+      "to": [
+        8.5,
+        4.5,
+        5.0
+      ]
     }
   ],
   "textures": {
+    "latch": "minecraft:block/iron_block",
     "particle": "excessive_utilities:block/mini_chest",
     "texture": "excessive_utilities:block/mini_chest"
   }

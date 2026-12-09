@@ -42,6 +42,8 @@ class DrumBlockEntity(
 
 	private val isCreative: Boolean = blockState.block == ModBlocks.CREATIVE_DRUM.get()
 
+	fun isCreativeDrum(): Boolean = isCreative
+
 	val tank: ConfigurableFluidTank =
 		object : ConfigurableFluidTank(capacityGetter) {
 			override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {

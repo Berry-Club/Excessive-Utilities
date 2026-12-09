@@ -11,6 +11,7 @@ import dev.aaronhowser.mods.excessive_utilities.packet.client_to_server.Configur
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.player.Inventory
 
 class EnderFrequencyScreen(
@@ -20,6 +21,7 @@ class EnderFrequencyScreen(
 ) : ExcessiveUtilitiesScreen<EnderFrequencyMenu>(menu, inventory, title) {
 
 	override val background: ScreenBackground = BACKGROUND
+	override val titleLabelSprite: ResourceLocation = TEAL_LABEL
 	override val showInventoryLabel: Boolean = false
 
 	private lateinit var nameBox: EditBox

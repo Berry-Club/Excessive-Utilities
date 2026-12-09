@@ -90,6 +90,8 @@ class ResonatorBlockEntity(
 			setChanged()
 		}
 
+	fun getProgress(): Int = progress
+
 	override fun serverTick(level: ServerLevel) {
 		super.serverTick(level)
 

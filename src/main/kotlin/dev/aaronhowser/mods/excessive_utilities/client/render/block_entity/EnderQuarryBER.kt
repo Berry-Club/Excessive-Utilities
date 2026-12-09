@@ -26,41 +26,50 @@ class EnderQuarryBER(
 
 		val pos = blockEntity.blockPos
 
-		val dx = pos.x - target.x
-		val dz = pos.z - target.z
-		val dy = pos.y - target.y
+		val dx = target.x - pos.x
+		val dz = target.z - pos.z
+		val minY = minOf(pos.y, target.y)
+		val maxY = maxOf(pos.y, target.y)
+		val height = (maxY - minY + 1).coerceAtLeast(1)
 
 		poseStack.withPose {
-			poseStack.translate(-dx.toDouble(), -dy.toDouble(), -dz.toDouble())
+			poseStack.translate(dx.toDouble(), (minY - pos.y).toDouble(), dz.toDouble())
 
-			for (i in 0 until dy + 1) {
-				BeaconRenderer.renderBeaconBeam(
-					poseStack,
-					bufferSource,
-					BeaconRenderer.BEAM_LOCATION,
-					partialTick,
-					1f,
-					gameTime,
-					i,
-					1,
-					0xFFFFFFFF.toInt(),
-					0.2f,
-					0.25f
-				)
-			}
+			BeaconRenderer.renderBeaconBeam(
+				poseStack,
+				bufferSource,
+				BeaconRenderer.BEAM_LOCATION,
+				partialTick,
+				1f,
+				gameTime,
+				0,
+				height,
+				0xFFFFFFFF.toInt(),
+				0.2f,
+				0.25f
+			)
 		}
 	}
 
 	override fun getRenderBoundingBox(blockEntity: EnderQuarryBlockEntity): AABB {
-		return AABB.INFINITE
+		val pos = blockEntity.blockPos
+		val target = blockEntity.targetPos ?: return AABB(pos)
+		return AABB(
+			minOf(pos.x, target.x).toDouble(),
+			minOf(pos.y, target.y).toDouble(),
+			minOf(pos.z, target.z).toDouble(),
+			(maxOf(pos.x, target.x) + 1).toDouble(),
+			(maxOf(pos.y, target.y) + 1).toDouble(),
+			(maxOf(pos.z, target.z) + 1).toDouble()
+		)
 	}
 
 	override fun shouldRenderOffScreen(blockEntity: EnderQuarryBlockEntity): Boolean {
-		return true
+		return false
 	}
 
 	override fun getViewDistance(): Int {
-		return Int.MAX_VALUE
+		return 256
 	}
 
 }

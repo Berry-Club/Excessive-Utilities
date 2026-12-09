@@ -17,6 +17,7 @@ class CrusherScreen(
 
 	override val background: ScreenBackground = BACKGROUND
 	override val titleLabelSprite: ResourceLocation = RED_LABEL
+	override val maxTitleWidth: Int = 144
 
 	override fun baseInit() {
 		super.baseInit()

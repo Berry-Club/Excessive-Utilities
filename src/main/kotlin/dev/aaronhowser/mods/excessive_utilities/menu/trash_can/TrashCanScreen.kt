@@ -15,6 +15,7 @@ class TrashCanScreen(
 
 	override val background: ScreenBackground = if (menu.isChest) CHEST_BACKGROUND else CAN_BACKGROUND
 	override val titleLabelSprite: ResourceLocation = RED_LABEL
+	override val maxTitleWidth: Int = 144
 
 	companion object {
 		val CAN_BACKGROUND = ScreenBackground(ExcessiveUtilities.modResource("textures/gui/trash_can.png"), 176, 166)

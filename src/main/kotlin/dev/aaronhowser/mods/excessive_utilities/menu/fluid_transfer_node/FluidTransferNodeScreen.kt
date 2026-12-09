@@ -17,6 +17,7 @@ class FluidTransferNodeScreen(
 
 	override val background: ScreenBackground = BACKGROUND
 	override val titleLabelSprite: ResourceLocation = BLUE_LABEL
+	override val maxTitleWidth: Int = 144
 
 	override fun baseInit() {
 		super.baseInit()

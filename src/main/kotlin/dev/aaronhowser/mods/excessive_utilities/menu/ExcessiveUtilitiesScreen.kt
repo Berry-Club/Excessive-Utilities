@@ -22,6 +22,17 @@ abstract class ExcessiveUtilitiesScreen<M : AbstractContainerMenu>(
 	override val inventoryLabelOffsetX: Int = -4
 
 	protected open val titleLabelSprite: ResourceLocation = PLAIN_LABEL
+	protected open val maxTitleWidth: Int get() = imageWidth - titleLabelOffsetX * 2
+
+	protected fun fitTitleComponent(): Component {
+		val maxTextWidth = (maxTitleWidth - 6).coerceAtLeast(16)
+		if (font.width(title) <= maxTextWidth) return title
+
+		val ellipsis = "..."
+		val available = (maxTextWidth - font.width(ellipsis)).coerceAtLeast(8)
+		val trimmed = font.plainSubstrByWidth(title.string, available)
+		return Component.literal(trimmed + ellipsis).withStyle(title.style)
+	}
 
 	override fun baseInit() {
 		super.baseInit()
@@ -31,7 +42,7 @@ abstract class ExcessiveUtilitiesScreen<M : AbstractContainerMenu>(
 				x = leftPos + titleLabelOffsetX,
 				y = topPos + titleLabelOffsetY,
 				font = font,
-				messageGetter = { title },
+				messageGetter = ::fitTitleComponent,
 				backgroundSprite = titleLabelSprite,
 				textColor = LABEL_TEXT_COLOR,
 				verticalPadding = 2,

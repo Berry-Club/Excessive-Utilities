@@ -16,6 +16,7 @@ class ItemTransferNodeScreen(
 
 	override val background: ScreenBackground = BACKGROUND
 	override val titleLabelSprite: ResourceLocation = RED_LABEL
+	override val maxTitleWidth: Int = 144
 
 	override fun renderLabels(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int) {
 		super.renderLabels(guiGraphics, mouseX, mouseY)

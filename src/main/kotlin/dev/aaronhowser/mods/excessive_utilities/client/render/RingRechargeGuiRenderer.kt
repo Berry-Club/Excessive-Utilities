@@ -21,44 +21,60 @@ object RingRechargeGuiRenderer {
 
 	fun render(guiGraphics: GuiGraphics, deltaTracker: DeltaTracker) {
 		val player = AaronClientUtil.localPlayer ?: return
+		if (!ServerConfig.CONFIG_SPEC.isLoaded) return
+
+		fun getMaxChargeForRing(stack: ItemStack): Int = when {
+			stack.isItem(ModItems.RING_OF_THE_FLYING_SQUID) -> ServerConfig.CONFIG.flyingSquidRingDurationTicks.get()
+			stack.isItem(ModItems.CHICKEN_WING_RING) -> ServerConfig.CONFIG.chickenWingRingDurationTicks.get()
+			else -> -1
+		}
 
 		var ringStack = ItemStack.EMPTY
+		var ringMaxCharge = 0
 
+		fun consider(stack: ItemStack): Boolean {
+			val maxCharge = getMaxChargeForRing(stack)
+			if (maxCharge <= 0) return false
+			val charge = stack.getOrDefault(ModDataComponents.CHARGE, 0)
+			if (charge < maxCharge) {
+				ringStack = stack
+				ringMaxCharge = maxCharge
+				return true
+			}
+			return false
+		}
+
+		var found = false
 		for (compartment in player.inventory.compartments) {
 			for (stack in compartment) {
-				if (stack.isItem(ModItems.RING_OF_THE_FLYING_SQUID) || stack.isItem(ModItems.CHICKEN_WING_RING)) {
-					ringStack = stack
+				if (consider(stack)) {
+					found = true
 					break
+				}
+			}
+			if (found) break
+		}
+
+		if (!found) {
+			val wornCurios = CuriosApi.getCuriosInventory(player).getOrNull()?.equippedCurios
+			if (wornCurios != null) {
+				for (slot in 0 until wornCurios.slots) {
+					if (consider(wornCurios.getStackInSlot(slot))) {
+						found = true
+						break
+					}
 				}
 			}
 		}
 
-		if (ringStack == ItemStack.EMPTY) {
-			val wornCurios = CuriosApi.getCuriosInventory(player).getOrNull()?.equippedCurios ?: return
-			for (slot in 0 until wornCurios.slots) {
-				val stack = wornCurios.getStackInSlot(slot)
-				if (stack.isItem(ModItems.RING_OF_THE_FLYING_SQUID) || stack.isItem(ModItems.CHICKEN_WING_RING)) {
-					ringStack = stack
-					break
-				}
-			}
+		if (!found || ringStack.isEmpty || ringMaxCharge <= 0) return
 
-			if (ringStack == ItemStack.EMPTY) return
-		}
-
-		val maxCharge = when {
-			ringStack.isItem(ModItems.RING_OF_THE_FLYING_SQUID) -> ServerConfig.CONFIG.flyingSquidRingDurationTicks.get()
-			ringStack.isItem(ModItems.CHICKEN_WING_RING) -> ServerConfig.CONFIG.chickenWingRingDurationTicks.get()
-			else -> return
-		}
-
-		val charge = ringStack.getOrDefault(ModDataComponents.CHARGE, 0)
-
-		if (charge >= maxCharge) return
+		val charge = ringStack.getOrDefault(ModDataComponents.CHARGE, 0).coerceIn(0, ringMaxCharge)
+		if (charge >= ringMaxCharge) return
 
 		val left = guiGraphics.guiWidth() / 2 - 91
 		val top = guiGraphics.guiHeight() - 49
-		val progressWidth = (charge.toFloat() / maxCharge * 183).toInt()
+		val progressWidth = (charge.toFloat() / ringMaxCharge * 182f).toInt().coerceIn(0, 182)
 
 		guiGraphics.blitSprite(JUMP_BAR_BACKGROUND, left, top, 182, 5)
 

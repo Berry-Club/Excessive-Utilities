@@ -17,6 +17,7 @@ class SimpleMachineScreen(
 
 	override val background: ScreenBackground = BACKGROUND
 	override val titleLabelSprite: ResourceLocation = YELLOW_LABEL
+	override val maxTitleWidth: Int = 144
 
 	override fun baseInit() {
 		super.baseInit()

@@ -20,6 +20,7 @@ class ResonatorScreen(
 
 	override val background: ScreenBackground = BACKGROUND
 	override val titleLabelSprite: ResourceLocation = DARK_RED_LABEL
+	override val maxTitleWidth: Int = 144
 
 	override fun baseInit() {
 		super.baseInit()

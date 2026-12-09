@@ -73,6 +73,41 @@ object ModMenuLang {
 	const val MECHANICAL_USER_SLOT_UPPER_LEFT = "menu.excessive_utilities.mechanical_user.slot.upper_left"
 	const val MECHANICAL_USER_SNEAKING_ON = "menu.excessive_utilities.mechanical_user.sneaking.on"
 	const val MECHANICAL_USER_SNEAKING_OFF = "menu.excessive_utilities.mechanical_user.sneaking.off"
+	const val REQUIRES_RAINBOW_GENERATOR = "gui.excessive_utilities.requires_rainbow_generator"
+
+	const val JADE_CONFIG_ENDER_QUARRY = "config.jade.plugin_excessive_utilities.ender_quarry"
+	const val JADE_CONFIG_QUANTUM_QUARRY = "config.jade.plugin_excessive_utilities.quantum_quarry"
+	const val JADE_CONFIG_GENERATOR = "config.jade.plugin_excessive_utilities.generator"
+	const val JADE_CONFIG_RESONATOR = "config.jade.plugin_excessive_utilities.resonator"
+	const val JADE_CONFIG_GP_SOURCE = "config.jade.plugin_excessive_utilities.gp_source"
+	const val JADE_CONFIG_FILING_CABINET = "config.jade.plugin_excessive_utilities.filing_cabinet"
+	const val JADE_CONFIG_DRUM = "config.jade.plugin_excessive_utilities.drum"
+	const val JADE_ENDER_QUARRY_STATUS_ACTIVE = "jade.excessive_utilities.ender_quarry.status.active"
+	const val JADE_ENDER_QUARRY_STATUS_STALLED = "jade.excessive_utilities.ender_quarry.status.stalled_output"
+	const val JADE_ENDER_QUARRY_STATUS_FINISHED = "jade.excessive_utilities.ender_quarry.status.finished"
+	const val JADE_ENDER_QUARRY_STATUS_REDSTONE = "jade.excessive_utilities.ender_quarry.status.redstone_paused"
+	const val JADE_ENDER_QUARRY_STATUS_LOW_ENERGY = "jade.excessive_utilities.ender_quarry.status.low_energy"
+	const val JADE_ENDER_QUARRY_STATUS_NO_BOUNDARY = "jade.excessive_utilities.ender_quarry.status.no_boundary"
+	const val JADE_ENDER_QUARRY_TARGET = "jade.excessive_utilities.ender_quarry.target"
+	const val JADE_ENDER_QUARRY_BUFFERED = "jade.excessive_utilities.ender_quarry.buffered"
+	const val JADE_ENDER_QUARRY_UPGRADES = "jade.excessive_utilities.ender_quarry.upgrades"
+	const val JADE_QUANTUM_QUARRY_STATUS_ACTIVE = "jade.excessive_utilities.quantum_quarry.status.active"
+	const val JADE_QUANTUM_QUARRY_STATUS_MISSING_ACTUATORS = "jade.excessive_utilities.quantum_quarry.status.missing_actuators"
+	const val JADE_QUANTUM_QUARRY_STATUS_STALLED = "jade.excessive_utilities.quantum_quarry.status.stalled_output"
+	const val JADE_QUANTUM_QUARRY_STATUS_REDSTONE = "jade.excessive_utilities.quantum_quarry.status.redstone_paused"
+	const val JADE_QUANTUM_QUARRY_STATUS_LOW_ENERGY = "jade.excessive_utilities.quantum_quarry.status.low_energy"
+	const val JADE_QUANTUM_QUARRY_MINED = "jade.excessive_utilities.quantum_quarry.mined"
+	const val JADE_QUANTUM_QUARRY_BIOME = "jade.excessive_utilities.quantum_quarry.biome"
+	const val JADE_GENERATOR_GENERATING = "jade.excessive_utilities.generator.generating"
+	const val JADE_GENERATOR_BURN_TIME = "jade.excessive_utilities.generator.burn_time"
+	const val JADE_GENERATOR_RAINBOW_NETWORK = "jade.excessive_utilities.generator.rainbow_network"
+	const val JADE_GP_USAGE = "jade.excessive_utilities.gp_usage"
+	const val JADE_GP_GENERATION = "jade.excessive_utilities.gp_generation"
+	const val JADE_GP_OVERLOADED = "jade.excessive_utilities.gp_overloaded"
+	const val JADE_PROGRESS = "jade.excessive_utilities.progress"
+	const val JADE_FILING_CABINET_STORED = "jade.excessive_utilities.filing_cabinet.stored"
+	const val JADE_FILING_CABINET_EMPTY = "jade.excessive_utilities.filing_cabinet.empty"
+	const val JADE_DRUM_CREATIVE_INFINITE = "jade.excessive_utilities.drum.creative_infinite"
 
 	fun add(provider: ModLanguageProvider) {
 		provider.apply {
@@ -160,6 +195,41 @@ object ModMenuLang {
 			add(MECHANICAL_USER_SLOT_UPPER_LEFT, "Top Left Slot")
 			add(MECHANICAL_USER_SNEAKING_ON, "Sneak")
 			add(MECHANICAL_USER_SNEAKING_OFF, "Sneakn't")
+			add(REQUIRES_RAINBOW_GENERATOR, "Requires active Rainbow Generator")
+
+			add(JADE_CONFIG_ENDER_QUARRY, "Ender Quarry")
+			add(JADE_CONFIG_QUANTUM_QUARRY, "Quantum Quarry")
+			add(JADE_CONFIG_GENERATOR, "Generators")
+			add(JADE_CONFIG_RESONATOR, "Resonator")
+			add(JADE_CONFIG_GP_SOURCE, "Grid Power Sources")
+			add(JADE_CONFIG_FILING_CABINET, "Filing Cabinets")
+			add(JADE_CONFIG_DRUM, "Drums")
+			add(JADE_ENDER_QUARRY_STATUS_ACTIVE, "Status: Active")
+			add(JADE_ENDER_QUARRY_STATUS_STALLED, "Status: Stalled (Output Full)")
+			add(JADE_ENDER_QUARRY_STATUS_FINISHED, "Status: Finished")
+			add(JADE_ENDER_QUARRY_STATUS_REDSTONE, "Status: Paused (Redstone)")
+			add(JADE_ENDER_QUARRY_STATUS_LOW_ENERGY, "Status: Idle (Low Energy)")
+			add(JADE_ENDER_QUARRY_STATUS_NO_BOUNDARY, "Status: Idle (No Boundary)")
+			add(JADE_ENDER_QUARRY_TARGET, "Mining: %d, %d, %d")
+			add(JADE_ENDER_QUARRY_BUFFERED, "Buffered: %s items")
+			add(JADE_ENDER_QUARRY_UPGRADES, "Upgrades: %s")
+			add(JADE_QUANTUM_QUARRY_STATUS_ACTIVE, "Status: Active")
+			add(JADE_QUANTUM_QUARRY_STATUS_MISSING_ACTUATORS, "Status: Missing Actuators (6 required)")
+			add(JADE_QUANTUM_QUARRY_STATUS_STALLED, "Status: Stalled (Output Full)")
+			add(JADE_QUANTUM_QUARRY_STATUS_REDSTONE, "Status: Paused (Redstone)")
+			add(JADE_QUANTUM_QUARRY_STATUS_LOW_ENERGY, "Status: Idle (Low Energy)")
+			add(JADE_QUANTUM_QUARRY_MINED, "Blocks Mined: %s")
+			add(JADE_QUANTUM_QUARRY_BIOME, "Biome: %s")
+			add(JADE_GENERATOR_GENERATING, "Generating: %s FE/t")
+			add(JADE_GENERATOR_BURN_TIME, "Burn Time: %ss")
+			add(JADE_GENERATOR_RAINBOW_NETWORK, "Rainbow Network: %d / %d active")
+			add(JADE_GP_USAGE, "GP Usage: %s GP")
+			add(JADE_GP_GENERATION, "Generating: %s GP")
+			add(JADE_GP_OVERLOADED, "Grid Power Overloaded!")
+			add(JADE_PROGRESS, "Progress: %d%%")
+			add(JADE_FILING_CABINET_STORED, "%s: %s / %s")
+			add(JADE_FILING_CABINET_EMPTY, "Empty (0 / %s)")
+			add(JADE_DRUM_CREATIVE_INFINITE, "Infinite Supply")
 		}
 	}
 

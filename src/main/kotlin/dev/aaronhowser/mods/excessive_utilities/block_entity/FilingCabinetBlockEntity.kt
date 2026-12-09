@@ -33,6 +33,8 @@ class FilingCabinetBlockEntity(
 	private var storedItem: Item? = null
 	private val storedEntries: MutableMap<DataComponentPatch, Int> = mutableMapOf()
 
+	fun getStoredItem(): Item? = storedItem
+
 	fun getItemCount(): Int {
 		var total = 0L
 		for (count in storedEntries.values) {

@@ -31,35 +31,40 @@ class EnergyBar(
 		mouseY: Int,
 		partialTick: Float
 	) {
-		val percentFull = currentGetter.asInt.toFloat() / maxGetter.asInt.toFloat()
+		val max = maxGetter.asInt
+		val percentFull = if (max <= 0) 0f else (currentGetter.asInt.toFloat() / max.toFloat()).let {
+			if (it.isFinite()) it.coerceIn(0f, 1f) else 0f
+		}
 
 		val energyTotalHeight = this.height
-		val energyCurrentHeight = Mth.ceil(energyTotalHeight.toDouble() * percentFull)
+		val energyCurrentHeight = Mth.ceil(energyTotalHeight.toDouble() * percentFull).coerceIn(0, energyTotalHeight)
 
-		if (isSmall) {
-			guiGraphics.blitSprite(
-				TEXTURE,
-				WIDTH_SMALL,
-				HEIGHT_SMALL,
-				0,
-				energyTotalHeight - energyCurrentHeight,
-				x,
-				y + energyTotalHeight - energyCurrentHeight,
-				WIDTH_SMALL,
-				energyCurrentHeight
-			)
-		} else {
-			guiGraphics.blitSprite(
-				TEXTURE,
-				WIDTH_BIG,
-				HEIGHT_BIG,
-				0,
-				energyTotalHeight - energyCurrentHeight,
-				x,
-				y + energyTotalHeight - energyCurrentHeight,
-				WIDTH_BIG,
-				energyCurrentHeight
-			)
+		if (energyCurrentHeight > 0) {
+			if (isSmall) {
+				guiGraphics.blitSprite(
+					TEXTURE,
+					WIDTH_SMALL,
+					HEIGHT_SMALL,
+					0,
+					energyTotalHeight - energyCurrentHeight,
+					x,
+					y + energyTotalHeight - energyCurrentHeight,
+					WIDTH_SMALL,
+					energyCurrentHeight
+				)
+			} else {
+				guiGraphics.blitSprite(
+					TEXTURE,
+					WIDTH_BIG,
+					HEIGHT_BIG,
+					0,
+					energyTotalHeight - energyCurrentHeight,
+					x,
+					y + energyTotalHeight - energyCurrentHeight,
+					WIDTH_BIG,
+					energyCurrentHeight
+				)
+			}
 		}
 
 		if (isHovered) renderTooltip(guiGraphics, mouseX, mouseY)

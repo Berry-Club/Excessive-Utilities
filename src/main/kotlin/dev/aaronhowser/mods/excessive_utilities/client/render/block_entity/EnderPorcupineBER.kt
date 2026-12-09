@@ -10,6 +10,7 @@ import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
+import net.minecraft.world.phys.AABB
 
 class EnderPorcupineBER(
 	val context: BlockEntityRendererProvider.Context
@@ -53,6 +54,29 @@ class EnderPorcupineBER(
 			searchVolumeColor
 		)
 
+	}
+
+	override fun getRenderBoundingBox(blockEntity: EnderPorcupineBlockEntity): AABB {
+		val pos = blockEntity.blockPos
+		val min = blockEntity.minimumOffset
+		val max = blockEntity.maximumOffset
+		val cur = blockEntity.getCurrentOffset()
+
+		val minX = minOf(0, min.x, max.x, cur.x)
+		val minY = minOf(0, min.y, max.y, cur.y)
+		val minZ = minOf(0, min.z, max.z, cur.z)
+		val maxX = maxOf(0, min.x, max.x, cur.x)
+		val maxY = maxOf(0, min.y, max.y, cur.y)
+		val maxZ = maxOf(0, min.z, max.z, cur.z)
+
+		return AABB(
+			(pos.x + minX).toDouble(),
+			(pos.y + minY).toDouble(),
+			(pos.z + minZ).toDouble(),
+			(pos.x + maxX + 1).toDouble(),
+			(pos.y + maxY + 1).toDouble(),
+			(pos.z + maxZ + 1).toDouble()
+		)
 	}
 
 }

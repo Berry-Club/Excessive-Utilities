@@ -115,6 +115,16 @@ abstract class GeneratorBlockEntity(
 	protected var fePerTick: Int = 0
 	protected var burnTimeRemaining: Int = 0
 
+	fun getActiveFePerTick(): Int {
+		if (burnTimeRemaining > 0 || isContributingToRainbowGen()) {
+			return fePerTick * container.getSpeed().coerceAtLeast(1)
+		}
+		return 0
+	}
+
+	fun getRemainingBurnTime(): Int = burnTimeRemaining
+	fun getSpeedMultiplier(): Int = container.getSpeed().coerceAtLeast(1)
+
 	private var addedToNetwork: Boolean = false
 
 	override fun onLoad() {

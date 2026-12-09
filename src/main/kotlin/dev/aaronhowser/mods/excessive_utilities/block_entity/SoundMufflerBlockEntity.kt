@@ -7,6 +7,7 @@ import dev.aaronhowser.mods.excessive_utilities.config.ClientConfig
 import dev.aaronhowser.mods.excessive_utilities.config.ServerConfig
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet
+import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.core.BlockPos
 import net.minecraft.tags.GameEventTags
 import net.minecraft.world.level.Level
@@ -51,6 +52,8 @@ class SoundMufflerBlockEntity(
 
 		fun handleSoundSourceEvent(event: PlaySoundEvent) {
 			val sound = event.sound ?: return
+			// Never muffle non-positional/global sounds (UI clicks, background music, ambient/boss sounds at 0,0,0)
+			if (sound.isRelative || sound.attenuation == SoundInstance.Attenuation.NONE) return
 			val level = AaronClientUtil.localLevel ?: return
 			val location = Vec3(sound.x, sound.y, sound.z)
 

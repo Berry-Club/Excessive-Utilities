@@ -42,7 +42,7 @@ abstract class GpDrainBlockEntity(
 
 	abstract fun getGpUsage(): Double
 
-	protected fun isOverloaded(): Boolean {
+	fun isOverloaded(): Boolean {
 		val level = level as? ServerLevel ?: return false
 		val owner = ownerUuid ?: return false
 

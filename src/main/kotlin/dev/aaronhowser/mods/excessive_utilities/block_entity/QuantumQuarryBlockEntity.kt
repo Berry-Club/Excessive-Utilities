@@ -98,6 +98,16 @@ class QuantumQuarryBlockEntity(
 
 	private var amountBlocksBroken: Int = 0
 
+	fun hasAllActuators(): Boolean = hasActuators()
+	fun isOutputStalled(): Boolean = !bufferContainer.isEmpty
+	fun isRedstonePaused(): Boolean = (level as? ServerLevel)?.let { lvl ->
+		actuatorPositions.any { pos -> lvl.hasNeighborSignal(pos) }
+	} == true
+	fun getBlocksBroken(): Int = amountBlocksBroken
+	fun getTargetBiomeKey(): ResourceKey<Biome>? = targetBiomeKey
+	fun getStoredEnergy(): Int = energyStorage.energyStored
+	fun getMaxEnergy(): Int = energyStorage.maxEnergyStored
+
 	private fun getItemFilter(): ItemStack = upgradesContainer.getItem(ITEM_FILTER_SLOT_INDEX)
 	private fun getEnchantedBook(): ItemStack = upgradesContainer.getItem(ENCHANTED_BOOK_SLOT_INDEX)
 	private fun getBiomeFilter(): ItemStack = upgradesContainer.getItem(BIOME_FILTER_SLOT_INDEX)

@@ -56,7 +56,7 @@ class FlatTransferNodeEntityRenderer(
 			itemRenderer.renderStatic(
 				entity.getAsItemStack(),
 				ItemDisplayContext.GROUND,
-				0xFFFFFF,
+				packedLight,
 				OverlayTexture.NO_OVERLAY,
 				poseStack,
 				bufferSource,
