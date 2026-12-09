@@ -66,35 +66,35 @@ class OtherLootTableSubProvider(
 		output.accept(
 			DIVISION_SIGIL_STRONGHOLD_CORRIDOR,
 			AaronLootTableDsl.table {
-				pool(AaronLootTableDsl.singleItemChancePool(ModItems.DIVISION_SIGIL.get(), 0.011f))
+				pool(AaronLootTableDsl.singleItemChancePool(ModItems.DIVISION_SIGIL.get(), 0.04f))
 			}
 		)
 
 		output.accept(
 			DIVISION_SIGIL_STRONGHOLD_CROSSING,
 			AaronLootTableDsl.table {
-				pool(AaronLootTableDsl.singleItemChancePool(ModItems.DIVISION_SIGIL.get(), 0.013f))
+				pool(AaronLootTableDsl.singleItemChancePool(ModItems.DIVISION_SIGIL.get(), 0.04f))
 			}
 		)
 
 		output.accept(
 			DIVISION_SIGIL_MINESHAFT,
 			AaronLootTableDsl.table {
-				pool(AaronLootTableDsl.singleItemChancePool(ModItems.DIVISION_SIGIL.get(), 0.045f))
+				pool(AaronLootTableDsl.singleItemChancePool(ModItems.DIVISION_SIGIL.get(), 0.015f))
 			}
 		)
 
 		output.accept(
 			DIVISION_SIGIL_DUNGEON,
 			AaronLootTableDsl.table {
-				pool(AaronLootTableDsl.singleItemChancePool(ModItems.DIVISION_SIGIL.get(), 0.01f))
+				pool(AaronLootTableDsl.singleItemChancePool(ModItems.DIVISION_SIGIL.get(), 0.08f))
 			}
 		)
 
 		output.accept(
 			DIVISION_SIGIL_DESERT_TEMPLE,
 			AaronLootTableDsl.table {
-				pool(AaronLootTableDsl.singleItemChancePool(ModItems.DIVISION_SIGIL.get(), 0.021f))
+				pool(AaronLootTableDsl.singleItemChancePool(ModItems.DIVISION_SIGIL.get(), 0.05f))
 			}
 		)
 	}

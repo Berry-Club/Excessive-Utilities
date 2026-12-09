@@ -39,8 +39,8 @@ class RedstoneClockBlock : Block(Properties.ofFullCopy(Blocks.STONE)) {
 	override fun shouldCheckWeakPower(state: BlockState, level: SignalGetter, pos: BlockPos, side: Direction): Boolean = false
 
 	override fun getSignal(state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction): Int {
-		val isPowered = state.getValue(POWERED)
-		if (!isPowered) return 0
+		val isDisabledByRedstone = state.getValue(POWERED)
+		if (isDisabledByRedstone) return 0
 
 		val enabled = state.getValue(ENABLED)
 		return if (enabled) 15 else 0
@@ -48,23 +48,42 @@ class RedstoneClockBlock : Block(Properties.ofFullCopy(Blocks.STONE)) {
 
 	override fun neighborChanged(state: BlockState, level: Level, pos: BlockPos, neighborBlock: Block, neighborPos: BlockPos, movedByPiston: Boolean) {
 		val wasPowered = state.getValue(POWERED)
-		val shouldBePowered = level.hasNeighborSignal(pos)
+		val shouldBePowered = hasExternalRedstoneSignal(level, pos)
 
 		if (wasPowered != shouldBePowered) {
-			level.setBlockAndUpdate(pos, state.setValue(POWERED, shouldBePowered))
-			level.scheduleTick(pos, this, 1)
+			val updated = state
+				.setValue(POWERED, shouldBePowered)
+				.setValue(ENABLED, false)
+			level.setBlockAndUpdate(pos, updated)
+			if (!shouldBePowered) {
+				level.scheduleTick(pos, this, 1)
+			}
 		}
 	}
 
+	private fun hasExternalRedstoneSignal(level: Level, pos: BlockPos): Boolean {
+		for (dir in Direction.entries) {
+			if (level.getSignal(pos.relative(dir), dir) > 0) {
+				return true
+			}
+		}
+		return false
+	}
+
 	override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
-		if (level is ServerLevel && !state.isBlock(oldState.block)) {
+		if (level is ServerLevel && !state.isBlock(oldState.block) && !state.getValue(POWERED)) {
 			level.scheduleTick(pos, this, 1)
 		}
 	}
 
 	override fun tick(state: BlockState, level: ServerLevel, pos: BlockPos, random: RandomSource) {
-		val powered = state.getValue(POWERED)
-		if (!powered) return
+		val isDisabledByRedstone = state.getValue(POWERED)
+		if (isDisabledByRedstone) {
+			if (state.getValue(ENABLED)) {
+				level.setBlockAndUpdate(pos, state.setValue(ENABLED, false))
+			}
+			return
+		}
 
 		val enabled = state.getValue(ENABLED)
 		if (enabled) {

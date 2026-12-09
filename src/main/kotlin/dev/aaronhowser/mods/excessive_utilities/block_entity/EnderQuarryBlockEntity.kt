@@ -9,6 +9,7 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.loadEnergy
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.saveEnergy
 import dev.aaronhowser.mods.aaron.misc.ItemCatcher
+import dev.aaronhowser.mods.excessive_utilities.block.EnderQuarryBlock
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.EnderQuarryUpgradeType
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.MachineWithBuffer
 import dev.aaronhowser.mods.excessive_utilities.config.ServerConfig
@@ -55,9 +56,47 @@ class EnderQuarryBlockEntity(
 
 	override val syncImmediately: Boolean = true
 
-	private val energyStorage: EnergyStorage = EnergyStorage(1_000_000)
+	private val energyStorage: EnergyStorage = object : EnergyStorage(1_000_000) {
+		override fun receiveEnergy(toReceive: Int, simulate: Boolean): Int {
+			val received = super.receiveEnergy(toReceive, simulate)
+			if (!simulate && received > 0) setChanged()
+			return received
+		}
+
+		override fun extractEnergy(toExtract: Int, simulate: Boolean): Int {
+			val extracted = super.extractEnergy(toExtract, simulate)
+			if (!simulate && extracted > 0) setChanged()
+			return extracted
+		}
+	}
 	private val bufferContainer: ImprovedSimpleContainer = ImprovedSimpleContainer(this, 27)
 	private val bufferItemHandler: ExtractOnlyInvWrapper = ExtractOnlyInvWrapper(bufferContainer)
+
+	fun getStoredEnergy(): Int = energyStorage.energyStored
+	fun getMaxEnergy(): Int = energyStorage.maxEnergyStored
+	fun getBufferedItemCount(): Int = bufferContainer.items.sumOf { it.count }
+	fun isOutputStalled(): Boolean = !bufferContainer.isEmpty
+
+	var lastStatusReason: StatusReason = StatusReason.NO_BOUNDARY
+		private set
+
+	fun getStatusSummary(): String = when (lastStatusReason) {
+		StatusReason.ACTIVE -> "Active"
+		StatusReason.STALLED_OUTPUT -> "Stalled (Output Full)"
+		StatusReason.FINISHED -> "Finished"
+		StatusReason.REDSTONE_PAUSED -> "Paused (Redstone Signal)"
+		StatusReason.LOW_ENERGY -> "Idle (Not Enough Energy)"
+		StatusReason.NO_BOUNDARY -> "Idle (No Boundary Set)"
+	}
+
+	enum class StatusReason(val id: String) {
+		ACTIVE("active"),
+		STALLED_OUTPUT("stalled_output"),
+		FINISHED("finished"),
+		REDSTONE_PAUSED("redstone_paused"),
+		LOW_ENERGY("low_energy"),
+		NO_BOUNDARY("no_boundary")
+	}
 
 	override fun getContainers(): List<ImprovedSimpleContainer> = listOf(bufferContainer)
 
@@ -143,9 +182,21 @@ class EnderQuarryBlockEntity(
 		}
 
 		pushOutItems(level, bufferContainer, bufferItemHandler)
-		if (!bufferContainer.isEmpty) return
+		if (!bufferContainer.isEmpty) {
+			lastStatusReason = StatusReason.STALLED_OUTPUT
+			updateQuarryBlockState(level, EnderQuarryBlock.QuarryState.STALLED)
+			return
+		}
 
 		progressMine(level)
+	}
+
+	private fun updateQuarryBlockState(level: ServerLevel, targetState: EnderQuarryBlock.QuarryState) {
+		if (blockState.hasProperty(EnderQuarryBlock.STATE)
+			&& blockState.getValue(EnderQuarryBlock.STATE) != targetState
+		) {
+			level.setBlockAndUpdate(blockPos, blockState.setValue(EnderQuarryBlock.STATE, targetState))
+		}
 	}
 
 	override fun collectReceivingItemHandlers(level: ServerLevel): Collection<IItemHandler> {
@@ -163,17 +214,37 @@ class EnderQuarryBlockEntity(
 	private var feProgress = 0.0
 
 	private fun progressMine(level: ServerLevel) {
-		if (level.hasNeighborSignal(blockPos)) return
+		if (level.hasNeighborSignal(blockPos)) {
+			lastStatusReason = StatusReason.REDSTONE_PAUSED
+			updateQuarryBlockState(level, EnderQuarryBlock.QuarryState.IDLE)
+			return
+		}
 
 		val hasTarget = confirmTarget(level) != null
-		if (!hasTarget) return
+		if (!hasTarget) {
+			if (minBoundary != null && maxBoundary != null) {
+				lastStatusReason = StatusReason.FINISHED
+				updateQuarryBlockState(level, EnderQuarryBlock.QuarryState.FINISHED)
+			} else {
+				lastStatusReason = StatusReason.NO_BOUNDARY
+				updateQuarryBlockState(level, EnderQuarryBlock.QuarryState.IDLE)
+			}
+			return
+		}
 
 		var fePerBlock = ServerConfig.CONFIG.enderQuarryFePerBlock.get()
 		for (upgrade in getUpgrades()) {
 			fePerBlock *= upgrade.feMultiplierGetter.asDouble
 		}
 
-		if (energyStorage.energyStored < fePerBlock) return
+		if (energyStorage.energyStored < fePerBlock) {
+			lastStatusReason = StatusReason.LOW_ENERGY
+			updateQuarryBlockState(level, EnderQuarryBlock.QuarryState.IDLE)
+			return
+		}
+
+		lastStatusReason = StatusReason.ACTIVE
+		updateQuarryBlockState(level, EnderQuarryBlock.QuarryState.ACTIVE)
 
 		var blocksPerTick = ServerConfig.CONFIG.enderQuarryBlocksPerTick.get()
 

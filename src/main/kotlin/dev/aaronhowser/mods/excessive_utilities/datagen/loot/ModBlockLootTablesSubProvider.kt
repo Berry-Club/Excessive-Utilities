@@ -49,12 +49,23 @@ class ModBlockLootTablesSubProvider(
 			ModBlocks.CREATIVE_DRUM.get()
 		)
 
+		val spikes = listOf(
+			ModBlocks.WOODEN_SPIKE.get(),
+			ModBlocks.STONE_SPIKE.get(),
+			ModBlocks.IRON_SPIKE.get(),
+			ModBlocks.GOLDEN_SPIKE.get(),
+			ModBlocks.DIAMOND_SPIKE.get(),
+			ModBlocks.NETHERITE_SPIKE.get(),
+			ModBlocks.CREATIVE_SPIKE.get()
+		)
+
 		val noDropSelfBlocks = setOf(
 			ModBlocks.MOON_STONE_ORE.get(),
 			ModBlocks.DEEPSLATE_MOON_STONE_ORE.get(),
 			ModBlocks.CURSED_EARTH.get(),
 			ModBlocks.MAGICAL_SNOW_GLOBE.get(),
 			*drums.toTypedArray(),
+			*spikes.toTypedArray(),
 			ModBlocks.ENDER_LILY.get(),
 			ModBlocks.RED_ORCHID.get(),
 			ModBlocks.RESTURBED_MOB_SPAWNER.get()
@@ -147,6 +158,25 @@ class ModBlockLootTablesSubProvider(
 									CopyComponentsFunction.Source.BLOCK_ENTITY
 								)
 									.include(ModDataComponents.TANK.get())
+							)
+						}
+					}
+				}
+			)
+		}
+
+		for (spike in spikes) {
+			add(
+				spike,
+				AaronLootTableDsl.table {
+					pool {
+						rolls(1f)
+						item(spike) {
+							apply(
+								CopyComponentsFunction.copyComponents(
+									CopyComponentsFunction.Source.BLOCK_ENTITY
+								)
+									.include(DataComponents.ENCHANTMENTS)
 							)
 						}
 					}

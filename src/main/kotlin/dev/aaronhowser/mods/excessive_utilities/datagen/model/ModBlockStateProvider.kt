@@ -3006,20 +3006,32 @@ class ModBlockStateProvider(
 		simpleBlockWithItem(block, model)
 	}
 
-	//TODO: Block state for active and finished
 	private fun enderQuarry() {
 		val block = ModBlocks.ENDER_QUARRY.get()
 
 		val side = modLoc("block/ender_quarry/side")
-		modLoc("block/ender_quarry/side_on")
-		modLoc("block/ender_quarry/side_finished")
+		val sideOn = modLoc("block/ender_quarry/side_on")
+		val sideFinished = modLoc("block/ender_quarry/side_finished")
 		val top = modLoc("block/ender_quarry/top")
+		val topOn = modLoc("block/ender_quarry/top_on")
 		val bottom = modLoc("block/ender_quarry/bottom")
 
-		val model = models()
-			.orientableWithBottom(name(block), side, side, bottom, top)
+		val idleModel = models().orientableWithBottom(name(block), side, side, bottom, top)
+		val activeModel = models().orientableWithBottom("${name(block)}_on", sideOn, sideOn, bottom, topOn)
+		val stalledModel = models().orientableWithBottom("${name(block)}_stalled", sideOn, sideOn, bottom, top)
+		val finishedModel = models().orientableWithBottom("${name(block)}_finished", sideFinished, sideFinished, bottom, top)
 
-		simpleBlockWithItem(block, model)
+		getVariantBuilder(block)
+			.partialState().with(EnderQuarryBlock.STATE, EnderQuarryBlock.QuarryState.IDLE)
+			.modelForState().modelFile(idleModel).addModel()
+			.partialState().with(EnderQuarryBlock.STATE, EnderQuarryBlock.QuarryState.ACTIVE)
+			.modelForState().modelFile(activeModel).addModel()
+			.partialState().with(EnderQuarryBlock.STATE, EnderQuarryBlock.QuarryState.STALLED)
+			.modelForState().modelFile(stalledModel).addModel()
+			.partialState().with(EnderQuarryBlock.STATE, EnderQuarryBlock.QuarryState.FINISHED)
+			.modelForState().modelFile(finishedModel).addModel()
+
+		simpleBlockItem(block, idleModel)
 	}
 
 	private fun machineBlock() {

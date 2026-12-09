@@ -57,7 +57,7 @@ class HeatingCoilItem(properties: Properties) : Item(properties) {
 		tooltipFlag: TooltipFlag
 	) {
 		val energy = stack.getOrDefault(ModDataComponents.ENERGY, 0)
-		val maxEnergy = ServerConfig.CONFIG.heatingCoilMaxEnergy.get()
+		val maxEnergy = getMaxDamage(stack)
 
 		val formattedEnergy = "%,d".format(energy)
 		val formattedMaxEnergy = "%,d".format(maxEnergy)
@@ -74,10 +74,15 @@ class HeatingCoilItem(properties: Properties) : Item(properties) {
 			}
 
 		fun getEnergyCapability(stack: ItemStack, unusedContext: Any?): IEnergyStorage {
+			val maxEnergy = if (ServerConfig.CONFIG_SPEC.isLoaded) {
+				ServerConfig.CONFIG.heatingCoilMaxEnergy.get()
+			} else {
+				1_500_000
+			}
 			return ComponentEnergyStorage(
 				stack,
 				ModDataComponents.ENERGY.get(),
-				ServerConfig.CONFIG.heatingCoilMaxEnergy.get(),
+				maxEnergy,
 				100_000,
 				0
 			)
@@ -85,10 +90,10 @@ class HeatingCoilItem(properties: Properties) : Item(properties) {
 
 		@JvmStatic
 		fun burnInFuelSlot(stack: ItemStack) {
-			val capability = stack.getCapability(Capabilities.EnergyStorage.ITEM, null) ?: return
 			val requiredEnergy = ServerConfig.CONFIG.heatingCoilBurnCost.get()
-			if (capability.energyStored >= requiredEnergy) {
-				capability.extractEnergy(requiredEnergy, false)
+			val currentEnergy = stack.getOrDefault(ModDataComponents.ENERGY, 0)
+			if (currentEnergy >= requiredEnergy) {
+				stack.set(ModDataComponents.ENERGY, (currentEnergy - requiredEnergy).coerceAtLeast(0))
 			}
 		}
 
@@ -96,13 +101,13 @@ class HeatingCoilItem(properties: Properties) : Item(properties) {
 			if (tintIndex != 1) return 0xFFFFFFFF.toInt()
 
 			val energy = stack.getOrDefault(ModDataComponents.ENERGY, 0)
-			val maxEnergy = try {
-				ServerConfig.CONFIG.heatingCoilMaxEnergy.get()
-			} catch (e: IllegalStateException) {
+			val maxEnergy = if (ServerConfig.CONFIG_SPEC.isLoaded) {
+				ServerConfig.CONFIG.heatingCoilMaxEnergy.get().coerceAtLeast(1)
+			} else {
 				1_500_000
 			}
 
-			val percent = energy.toFloat() / maxEnergy.toFloat()
+			val percent = (energy.toFloat() / maxEnergy.toFloat()).coerceIn(0f, 1f)
 
 			val startR = 0x1E
 			val endR = 0xD5

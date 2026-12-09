@@ -2,12 +2,17 @@
   "type": "neoforge:add_table",
   "conditions": [
     {
-      "block": "minecraft:redstone_ore",
-      "condition": "minecraft:block_state_property"
-    },
-    {
-      "block": "minecraft:deepslate_redstone_ore",
-      "condition": "minecraft:block_state_property"
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "block": "minecraft:redstone_ore",
+          "condition": "minecraft:block_state_property"
+        },
+        {
+          "block": "minecraft:deepslate_redstone_ore",
+          "condition": "minecraft:block_state_property"
+        }
+      ]
     }
   ],
   "table": "excessive_utilities:block/resonating_redstone_crystal"

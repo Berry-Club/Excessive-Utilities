@@ -3,7 +3,7 @@
   "conditions": [
     {
       "condition": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:chests/stronghold_crossing"
+      "loot_table_id": "minecraft:chests/stronghold_corridor"
     }
   ],
   "table": "excessive_utilities:structure/division_sigils/stronghold_corridor"

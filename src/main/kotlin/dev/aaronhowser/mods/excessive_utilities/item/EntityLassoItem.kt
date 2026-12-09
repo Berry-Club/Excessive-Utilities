@@ -98,6 +98,7 @@ class EntityLassoItem(
 		if (!stack.has(ModDataComponents.ENTITY_DATA)) return InteractionResult.PASS
 
 		val level = context.level
+		if (level.isClientSide) return InteractionResult.SUCCESS
 
 		val clickedPos = context.clickedPos
 		val clickedFace = context.clickedFace
@@ -190,9 +191,10 @@ class EntityLassoItem(
 			val entityData = stack.get(ModDataComponents.ENTITY_DATA) ?: return null
 			val entityTypeString = entityData.copyTag().getString("id")
 
+			val entityTypeId = ResourceLocation.tryParse(entityTypeString) ?: return null
 			val entityType = level.registryAccess()
 				.registryOrThrow(Registries.ENTITY_TYPE)
-				.get(ResourceLocation.parse(entityTypeString))
+				.get(entityTypeId)
 				?: return null
 
 			val entity = entityType.create(level) ?: return null

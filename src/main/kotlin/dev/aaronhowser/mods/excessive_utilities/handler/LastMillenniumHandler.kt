@@ -15,12 +15,18 @@ import net.minecraft.nbt.Tag
 import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.ai.memory.MemoryModuleType
+import net.minecraft.world.entity.npc.Villager
+import net.minecraft.world.entity.npc.VillagerProfession
+import net.minecraft.world.item.Items
 import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings
 import net.minecraft.world.level.saveddata.SavedData
+import net.minecraft.world.phys.AABB
 import java.util.*
 
 class LastMillenniumHandler : SavedData() {
@@ -71,6 +77,11 @@ class LastMillenniumHandler : SavedData() {
 			tlmLevel.random,
 			Block.UPDATE_ALL_IMMEDIATE
 		)
+
+		val searchArea = AABB(minPos.offset(-2, -2, -2).center, minPos.offset(18, 16, 18).center)
+		for (villager in tlmLevel.getEntitiesOfClass(Villager::class.java, searchArea)) {
+			configureLastVillager(villager)
+		}
 	}
 
 	fun returnFromDimension(entity: Entity) {
@@ -207,6 +218,40 @@ class LastMillenniumHandler : SavedData() {
 		const val PLAYER_RETURN_INFO = "eu_tlm_return_info"
 		const val FROM_DIM = "from_dimension"
 		const val FROM_POS = "from_pos"
+		const val LAST_VILLAGER_TAG = "eu_last_villager"
+		const val LAST_VILLAGER_EMERALD_INTERVAL_TICKS = 20 * 60 * 5
+
+		fun configureLastVillager(villager: Villager) {
+			villager.setPersistenceRequired()
+			villager.persistentData.putBoolean(LAST_VILLAGER_TAG, true)
+			if (villager.villagerData.profession != VillagerProfession.NITWIT) {
+				villager.villagerData = villager.villagerData.setProfession(VillagerProfession.NITWIT)
+			}
+			villager.brain.eraseMemory(MemoryModuleType.JOB_SITE)
+			villager.brain.eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE)
+		}
+
+		fun tickLastVillager(entity: Entity) {
+			if (entity !is Villager) return
+			val level = entity.level() as? ServerLevel ?: return
+			if (level.dimension() != LEVEL_KEY) return
+
+			val isLastVillager = entity.persistentData.getBoolean(LAST_VILLAGER_TAG)
+					|| entity.customName?.string == "The Last Villager"
+			if (!isLastVillager) return
+
+			if (!entity.persistentData.getBoolean(LAST_VILLAGER_TAG)
+				|| entity.villagerData.profession != VillagerProfession.NITWIT
+				|| entity.brain.hasMemoryValue(MemoryModuleType.JOB_SITE)
+			) {
+				configureLastVillager(entity)
+			}
+
+			if (entity.tickCount > 0 && entity.tickCount % LAST_VILLAGER_EMERALD_INTERVAL_TICKS == 0) {
+				entity.spawnAtLocation(Items.EMERALD)
+				entity.playSound(SoundEvents.VILLAGER_CELEBRATE, 0.7f, 1.0f)
+			}
+		}
 
 		val STRUCTURE = ExcessiveUtilities.modResource("the_last_millennium")
 

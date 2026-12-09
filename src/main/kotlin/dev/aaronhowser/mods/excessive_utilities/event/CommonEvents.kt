@@ -23,6 +23,7 @@ import dev.aaronhowser.mods.excessive_utilities.effect.SecondChanceEffect
 import dev.aaronhowser.mods.excessive_utilities.entity.FlatTransferNodeEntity
 import dev.aaronhowser.mods.excessive_utilities.handler.CurseHandler
 import dev.aaronhowser.mods.excessive_utilities.handler.DepthsHandler
+import dev.aaronhowser.mods.excessive_utilities.handler.LastMillenniumHandler
 import dev.aaronhowser.mods.excessive_utilities.handler.SoulRendHandler
 import dev.aaronhowser.mods.excessive_utilities.handler.division_sigil.DivisionSigilActivation
 import dev.aaronhowser.mods.excessive_utilities.handler.division_sigil.DivisionSigilInversion
@@ -371,6 +372,7 @@ object CommonEvents {
 
 		CurseHandler.spawnParticles(entity)
 		SoulRendHandler.lowerSoulRend(entity)
+		LastMillenniumHandler.tickLastVillager(entity)
 	}
 
 	@SubscribeEvent
@@ -379,8 +381,10 @@ object CommonEvents {
 		val rightStack = event.right
 
 		if (leftStack.isItem(ModItemTagsProvider.INFINITE_ENCHANT_STACKING) && rightStack.isItem(Items.ENCHANTED_BOOK)) {
-			val currentEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(leftStack)
 			val bookEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(rightStack)
+			if (bookEnchantments.isEmpty) return
+
+			val currentEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(leftStack)
 
 			val newEnchantments = ItemEnchantments.Mutable(currentEnchantments)
 			var operationCost = leftStack.getOrDefault(DataComponents.REPAIR_COST, 0).toLong()
@@ -396,8 +400,8 @@ object CommonEvents {
 					}
 				} else {
 					val combinedLevel = currentLevel.toLong() + level
-					combinedLevel.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-				}
+					combinedLevel.coerceAtMost(255L).toInt()
+				}.coerceAtMost(255)
 
 				newEnchantments.set(enchantment, newLevel)
 
@@ -408,6 +412,17 @@ object CommonEvents {
 
 			val output = leftStack.copy()
 			EnchantmentHelper.setEnchantments(output, newEnchantments.toImmutable())
+
+			val name = event.name
+			if (!name.isNullOrBlank()) {
+				if (name != leftStack.hoverName.string) {
+					output.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal(name))
+					operationCost++
+				}
+			} else if (leftStack.has(DataComponents.CUSTOM_NAME)) {
+				output.remove(DataComponents.CUSTOM_NAME)
+				operationCost++
+			}
 
 			val previousRepairCost = maxOf(
 				leftStack.getOrDefault(DataComponents.REPAIR_COST, 0),

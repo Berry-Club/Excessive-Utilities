@@ -1,15 +1,24 @@
 package dev.aaronhowser.mods.excessive_utilities.block
 
 import com.mojang.authlib.GameProfile
+import dev.aaronhowser.mods.excessive_utilities.block_entity.SpikeBlockEntity
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.core.component.DataComponents
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.BlockPlaceContext
+import net.minecraft.world.item.enchantment.EnchantmentHelper
+import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.EntityBlock
+import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
@@ -26,7 +35,11 @@ class SpikeBlock(
 	val dropsExperience: Boolean = false,
 	val killsAsPlayer: Boolean = false,
 	properties: Properties
-) : Block(properties) {
+) : Block(properties), EntityBlock {
+
+	override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity {
+		return SpikeBlockEntity(pos, state)
+	}
 
 	init {
 		registerDefaultState(
@@ -58,23 +71,61 @@ class SpikeBlock(
 	override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity) {
 		if (entity !is LivingEntity || level !is ServerLevel || level.gameTime % 10 != 0L) return
 
-		if (!canKill && entity.health <= damagePerHit) {
-			return
+		val spikeBe = level.getBlockEntity(pos) as? SpikeBlockEntity
+		val enchantments = spikeBe?.enchantments ?: ItemEnchantments.EMPTY
+		val hasEnchantments = !enchantments.isEmpty
+
+		val dummyWeapon = if (hasEnchantments) {
+			ItemStack(Items.NETHERITE_SWORD).also {
+				it.set(DataComponents.ENCHANTMENTS, enchantments)
+			}
+		} else {
+			ItemStack.EMPTY
+		}
+
+		val fakePlayer = if (killsAsPlayer || hasEnchantments) {
+			FakePlayerFactory.get(
+				level,
+				GameProfile(UUID.fromString("21b80106-00e9-4bf0-b903-3a1caf2da923"), "EU_SpikeBlock_Killer")
+			)
+		} else {
+			null
+		}
+
+		val damageSource = if (killsAsPlayer && fakePlayer != null) {
+			level.damageSources().playerAttack(fakePlayer)
+		} else {
+			level.damageSources().cactus()
+		}
+
+		var effectiveDamage = if (hasEnchantments) {
+			EnchantmentHelper.modifyDamage(level, dummyWeapon, entity, damageSource, damagePerHit)
+		} else {
+			damagePerHit
+		}
+
+		if (!canKill) {
+			if (entity.health <= 1.0f) return
+			effectiveDamage = effectiveDamage.coerceAtMost(entity.health - 1.0f)
+			if (effectiveDamage <= 0f) return
 		}
 
 		if (dropsExperience) {
 			entity.lastHurtByPlayerTime = 100
 		}
 
-		if (killsAsPlayer) {
-			val fakePlayer = FakePlayerFactory.get(
-				level,
-				GameProfile(UUID.fromString("21b80106-00e9-4bf0-b903-3a1caf2da923"), "EU_SpikeBlock_Killer")
-			)
+		if (fakePlayer != null) {
+			fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, dummyWeapon)
+		}
 
-			entity.hurt(level.damageSources().playerAttack(fakePlayer), damagePerHit)
-		} else {
-			entity.hurt(level.damageSources().cactus(), damagePerHit)
+		try {
+			val hurt = entity.hurt(damageSource, effectiveDamage)
+			if (hurt && hasEnchantments && fakePlayer != null) {
+				val postSource = if (killsAsPlayer) damageSource else level.damageSources().playerAttack(fakePlayer)
+				EnchantmentHelper.doPostAttackEffectsWithItemSource(level, entity, postSource, dummyWeapon)
+			}
+		} finally {
+			fakePlayer?.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)
 		}
 	}
 

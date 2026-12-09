@@ -12,6 +12,7 @@ import net.minecraft.world.entity.EntityType
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.storage.loot.BuiltInLootTables
 import net.minecraft.world.level.storage.loot.LootContext
+import net.minecraft.world.level.storage.loot.predicates.AnyOfCondition
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition
 import net.neoforged.neoforge.common.data.GlobalLootModifierProvider
@@ -30,12 +31,10 @@ class ModGlobalLootModifierProvider(
 			"resonating_crystal_from_redstone_ore",
 			AddTableLootModifier(
 				arrayOf(
-					LootItemBlockStatePropertyCondition
-						.hasBlockStateProperties(Blocks.REDSTONE_ORE)
-						.build(),
-					LootItemBlockStatePropertyCondition
-						.hasBlockStateProperties(Blocks.DEEPSLATE_REDSTONE_ORE)
-						.build()
+					AnyOfCondition.anyOf(
+						LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.REDSTONE_ORE),
+						LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.DEEPSLATE_REDSTONE_ORE)
+					).build()
 				),
 				OtherLootTableSubProvider.RESONATING_REDSTONE_CRYSTAL
 			)
@@ -101,7 +100,7 @@ class ModGlobalLootModifierProvider(
 			"division_sigil_stronghold_crossing",
 			AddTableLootModifier(
 				arrayOf(
-					LootTableIdCondition.Builder(BuiltInLootTables.STRONGHOLD_CORRIDOR.location()).build()
+					LootTableIdCondition.Builder(BuiltInLootTables.STRONGHOLD_CROSSING.location()).build()
 				),
 				OtherLootTableSubProvider.DIVISION_SIGIL_STRONGHOLD_CROSSING
 			)
@@ -111,7 +110,7 @@ class ModGlobalLootModifierProvider(
 			"division_sigil_stronghold_corridor",
 			AddTableLootModifier(
 				arrayOf(
-					LootTableIdCondition.Builder(BuiltInLootTables.STRONGHOLD_CROSSING.location()).build()
+					LootTableIdCondition.Builder(BuiltInLootTables.STRONGHOLD_CORRIDOR.location()).build()
 				),
 				OtherLootTableSubProvider.DIVISION_SIGIL_STRONGHOLD_CORRIDOR
 			)

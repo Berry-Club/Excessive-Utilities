@@ -79,6 +79,19 @@ object ModBlockEntityTypes : AaronBlockEntityTypeRegistry() {
 	val LAST_MILLENNIUM_PORTAL: DeferredHolder<BlockEntityType<*>, BlockEntityType<LastMillenniumPortalBlockEntity>> =
 		register("last_millennium_portal", ::LastMillenniumPortalBlockEntity, ModBlocks.LAST_MILLENNIUM_PORTAL)
 
+	val SPIKE: DeferredHolder<BlockEntityType<*>, BlockEntityType<SpikeBlockEntity>> =
+		register(
+			"spike",
+			::SpikeBlockEntity,
+			ModBlocks.WOODEN_SPIKE,
+			ModBlocks.STONE_SPIKE,
+			ModBlocks.IRON_SPIKE,
+			ModBlocks.GOLDEN_SPIKE,
+			ModBlocks.DIAMOND_SPIKE,
+			ModBlocks.NETHERITE_SPIKE,
+			ModBlocks.CREATIVE_SPIKE
+		)
+
 	val ENDER_QUARRY_UPGRADE: DeferredHolder<BlockEntityType<*>, BlockEntityType<EnderQuarryUpgradeBlockEntity>> =
 		register(
 			"ender_quarry_upgrade",

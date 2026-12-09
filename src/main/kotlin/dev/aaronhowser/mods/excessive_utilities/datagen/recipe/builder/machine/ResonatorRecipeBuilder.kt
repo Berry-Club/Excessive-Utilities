@@ -16,7 +16,8 @@ import net.minecraft.world.item.crafting.Ingredient
 class ResonatorRecipeBuilder(
 	val ingredient: Ingredient,
 	val result: ItemStack,
-	val gpCost: Double
+	val gpCost: Double,
+	val requiresRainbowGenerator: Boolean = false
 ) : RecipeBuilder {
 
 	private val criteria: MutableMap<String, Criterion<*>> = mutableMapOf()
@@ -52,7 +53,7 @@ class ResonatorRecipeBuilder(
 			advancement.addCriterion(criterion.key, criterion.value)
 		}
 
-		val recipe = ResonatorRecipe(ingredient, result, gpCost)
+		val recipe = ResonatorRecipe(ingredient, result, gpCost, requiresRainbowGenerator)
 
 		recipeOutput.accept(id, recipe, advancement.build(id.withPrefix("recipes/")))
 	}
