@@ -20,13 +20,15 @@ class QuantumQuarryBiomeSource(
 	private val fallbackBiome: Holder<Biome>
 ) : BiomeSource() {
 
+	private val dimensionAssignments: ConcurrentHashMap<Long, Assignment> = assignments.getValue(dimension)
+
 	override fun codec(): MapCodec<out BiomeSource> = ModBiomeSources.QUANTUM_QUARRY.get()
 
 	override fun collectPossibleBiomes(): Stream<Holder<Biome>> = allowedBiomes.stream()
 
 	override fun getNoiseBiome(x: Int, y: Int, z: Int, sampler: Climate.Sampler): Holder<Biome> {
 		val chunkPosLong = ChunkPos.asLong(x shr 2, z shr 2)
-		val assignment = assignments.getValue(dimension)[chunkPosLong]
+		val assignment = dimensionAssignments[chunkPosLong]
 
 		return assignment?.biome ?: fallbackBiome
 	}
