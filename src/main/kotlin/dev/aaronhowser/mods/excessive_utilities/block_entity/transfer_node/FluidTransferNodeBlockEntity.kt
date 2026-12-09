@@ -6,7 +6,6 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.loadItems
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.saveItems
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.TransferNodeBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.item.FluidFilterItem
-import dev.aaronhowser.mods.excessive_utilities.item.ItemFilterItem
 import dev.aaronhowser.mods.excessive_utilities.menu.fluid_transfer_node.FluidTransferNodeMenu
 import dev.aaronhowser.mods.excessive_utilities.recipe.machine.WorldInteractionFluidRecipe
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
@@ -50,11 +49,11 @@ class FluidTransferNodeBlockEntity(
 		bufferTank.drain(Int.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE)
 	}
 
-	private fun passesFilter(stack: ItemStack): Boolean {
+	private fun passesFilter(stack: FluidStack): Boolean {
 		val filterStack = filterContainer.getItem(0)
-		if (filterStack.isEmpty) return true
+		if (filterStack.isEmpty || !filterStack.isItem(ModItems.FLUID_FILTER)) return true
 
-		return ItemFilterItem.passesFilter(filterStack, stack)
+		return FluidFilterItem.passesFilter(filterStack, stack)
 	}
 
 	private fun getParentFluidHandler(level: ServerLevel): IFluidHandler? {
@@ -80,7 +79,10 @@ class FluidTransferNodeBlockEntity(
 		if (fluidHandlers.isEmpty()) return
 
 		for (handler in fluidHandlers) {
-			val amountInserted = handler.fill(fluidInBuffer, IFluidHandler.FluidAction.EXECUTE)
+			val currentFluid = bufferTank.fluid
+			if (currentFluid.isEmpty) break
+
+			val amountInserted = handler.fill(currentFluid.copy(), IFluidHandler.FluidAction.EXECUTE)
 			if (amountInserted <= 0) continue
 
 			if (!hasCreativeUpgrade()) {
@@ -104,24 +106,12 @@ class FluidTransferNodeBlockEntity(
 		val maxAmount = if (hasStackUpgrade()) 1_000 else 200
 		val amountToExtract = amountThatCanFit.coerceAtMost(maxAmount)
 
-		val filterStack = filterContainer.getItem(0)
-
 		for (handler in fluidHandlers) {
 			val simulated = handler.drain(amountToExtract, IFluidHandler.FluidAction.SIMULATE)
-			if (simulated.isEmpty) continue
-
-			if (filterStack.isItem(ModItems.FLUID_FILTER)) {
-				val passesFilter = FluidFilterItem.passesFilter(filterStack, simulated)
-				if (!passesFilter) continue
-			}
+			if (simulated.isEmpty || !passesFilter(simulated)) continue
 
 			val actualExtracted = handler.drain(amountToExtract, IFluidHandler.FluidAction.EXECUTE)
-			if (actualExtracted.isEmpty) continue
-
-			if (filterStack.isItem(ModItems.FLUID_FILTER)) {
-				val passesFilter = FluidFilterItem.passesFilter(filterStack, actualExtracted)
-				if (!passesFilter) continue
-			}
+			if (actualExtracted.isEmpty || !passesFilter(actualExtracted)) continue
 
 			bufferTank.fill(actualExtracted, IFluidHandler.FluidAction.EXECUTE)
 			didWorkThisTick = true
@@ -136,8 +126,7 @@ class FluidTransferNodeBlockEntity(
 	}
 
 	fun receiveEnderTransfer(stack: FluidStack): Int {
-		val filterStack = filterContainer.getItem(0)
-		if (filterStack.isItem(ModItems.FLUID_FILTER) && !FluidFilterItem.passesFilter(filterStack, stack)) return 0
+		if (!passesFilter(stack)) return 0
 		return bufferTank.fill(stack, IFluidHandler.FluidAction.EXECUTE)
 	}
 
@@ -194,17 +183,18 @@ class FluidTransferNodeBlockEntity(
 		val fluidInBuffer = bufferTank.fluid
 
 		for (tankIndex in 0 until parentHandler.tanks) {
-			val simulated = parentHandler.drain(amountToExtract, IFluidHandler.FluidAction.SIMULATE)
+			val fluidInTank = parentHandler.getFluidInTank(tankIndex)
+			if (fluidInTank.isEmpty) continue
+
+			val canExtract = fluidInBuffer.isEmpty || FluidStack.isSameFluidSameComponents(fluidInBuffer, fluidInTank)
+			if (!canExtract || !passesFilter(fluidInTank)) continue
+
+			val toDrain = fluidInTank.copyWithAmount(amountToExtract)
+			val simulated = parentHandler.drain(toDrain, IFluidHandler.FluidAction.SIMULATE)
 			if (simulated.isEmpty) continue
 
-			val canExtract = fluidInBuffer.isEmpty || FluidStack.isSameFluidSameComponents(fluidInBuffer, simulated)
-			if (!canExtract) continue
-
-			val actualExtracted = parentHandler.drain(amountToExtract, IFluidHandler.FluidAction.EXECUTE)
+			val actualExtracted = parentHandler.drain(toDrain, IFluidHandler.FluidAction.EXECUTE)
 			if (actualExtracted.isEmpty) continue
-
-			val canDefinitelyExtract = fluidInBuffer.isEmpty || FluidStack.isSameFluidSameComponents(fluidInBuffer, actualExtracted)
-			if (!canDefinitelyExtract) continue
 
 			bufferTank.fill(actualExtracted, IFluidHandler.FluidAction.EXECUTE)
 			didWorkThisTick = true
@@ -234,6 +224,7 @@ class FluidTransferNodeBlockEntity(
 
 		val amountToExtract = if (hasStackUpgrade()) 1_000 else 25
 		val output = recipe.output.copyWithAmount(amountToExtract)
+		if (output.isEmpty || !passesFilter(output)) return false
 
 		val fluidInBuffer = bufferTank.fluid
 		if (fluidInBuffer.isEmpty) {
@@ -248,9 +239,7 @@ class FluidTransferNodeBlockEntity(
 		val amountToAdd = output.amount.coerceAtMost(amountThatFits)
 		if (amountToAdd <= 0) return false
 
-		val newStack = fluidInBuffer.copy()
-		newStack.grow(amountToAdd)
-		bufferTank.fill(newStack, IFluidHandler.FluidAction.EXECUTE)
+		bufferTank.fill(output.copyWithAmount(amountToAdd), IFluidHandler.FluidAction.EXECUTE)
 		didWorkThisTick = true
 		return true
 	}

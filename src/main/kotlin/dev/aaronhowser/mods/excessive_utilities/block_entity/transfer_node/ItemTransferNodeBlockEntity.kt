@@ -55,7 +55,7 @@ class ItemTransferNodeBlockEntity(
 	override fun getBufferAmount(): Int = bufferContainer.getItem(0).count
 
 	override fun pushIntoPingPos(level: ServerLevel) {
-		val stackInBuffer = bufferContainer.getItem(0)
+		var stackInBuffer = bufferContainer.getItem(0)
 		if (stackInBuffer.isEmpty) return
 
 		if (hasConfiguredTransmitter()) {
@@ -66,9 +66,10 @@ class ItemTransferNodeBlockEntity(
 
 			if (!hasCreativeUpgrade()) {
 				bufferContainer.setItem(0, remaining)
+				stackInBuffer = remaining
 			}
 
-			if (bufferContainer.getItem(0).isEmpty) return
+			if (stackInBuffer.isEmpty) return
 		}
 
 		val itemHandlers = getItemHandlersAroundPing(level)
@@ -79,15 +80,16 @@ class ItemTransferNodeBlockEntity(
 			val amountAccepted = stackInBuffer.count - simulatedRemainder.count
 			if (amountAccepted <= 0) continue
 
-			val remainder = ItemHandlerHelper.insertItemStacked(handler, stackInBuffer, false)
+			val remainder = ItemHandlerHelper.insertItemStacked(handler, stackInBuffer.copy(), false)
 
 			if (!hasCreativeUpgrade()) {
 				bufferContainer.setItem(0, remainder)
+				stackInBuffer = remainder
 			}
 
 			didWorkThisTick = true
 
-			if (remainder.isEmpty) break
+			if (stackInBuffer.isEmpty) break
 		}
 	}
 
@@ -157,16 +159,15 @@ class ItemTransferNodeBlockEntity(
 		val stackInBuffer = bufferContainer.getItem(0)
 		if (stackInBuffer.isEmpty) return
 
-		val inserted = ItemHandlerHelper.insertItemStacked(parentHandler, stackInBuffer, true)
-		val amountInserted = stackInBuffer.count - inserted.count
+		val simulatedRemainder = ItemHandlerHelper.insertItemStacked(parentHandler, stackInBuffer.copy(), true)
+		val amountInserted = stackInBuffer.count - simulatedRemainder.count
 		if (amountInserted <= 0) return
 
-		ItemHandlerHelper.insertItemStacked(parentHandler, stackInBuffer, false)
+		val remainder = ItemHandlerHelper.insertItemStacked(parentHandler, stackInBuffer.copy(), false)
+		if (remainder.count >= stackInBuffer.count) return
 
 		if (!hasCreativeUpgrade()) {
-			val newStack = stackInBuffer.copy()
-			newStack.shrink(amountInserted)
-			bufferContainer.setItem(0, newStack)
+			bufferContainer.setItem(0, remainder)
 		}
 
 		didWorkThisTick = true
@@ -249,9 +250,13 @@ class ItemTransferNodeBlockEntity(
 
 		val recipe = WorldInteractionItemRecipe.getRecipe(level, onBlock, adjacentBlocks, blockBehind) ?: return false
 
-		val amountToExtract = if (hasStackUpgrade()) 64 else 1
 		val input = WorldInteractionItemRecipe.Input(onBlock, adjacentBlocks, blockBehind)
-		val output = recipe.assemble(input, level.registryAccess()).copyWithCount(amountToExtract)
+		val assembled = recipe.assemble(input, level.registryAccess())
+		if (assembled.isEmpty) return false
+
+		val amountToExtract = (if (hasStackUpgrade()) 64 else 1).coerceAtMost(assembled.maxStackSize)
+		val output = assembled.copyWithCount(amountToExtract)
+		if (!passesFilter(output)) return false
 
 		val stackInBuffer = bufferContainer.getItem(0)
 		if (stackInBuffer.isEmpty) {

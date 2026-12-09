@@ -83,7 +83,8 @@ data class ItemFilterComponent(
 			// If it passes the nested Filter, return true (unless the outer Filter is inverted)
 			if (stackInFilter.isItem(ModItems.ITEM_FILTER)) {
 				val passesNestedFilter = ItemFilterItem.passesFilter(stackInFilter, checkedStack)
-				return passesNestedFilter != isInverted
+				if (passesNestedFilter) return !isInverted
+				continue
 			}
 
 			// If using tags it ignores item + components and just checks if
@@ -99,17 +100,20 @@ data class ItemFilterComponent(
 			// Everything after this is just comparing components
 			// If we're ignoring components, none of that matters
 			if (ignoreAllComponents) {
-				return isInverted
+				return !isInverted
 			}
 
 			// If we're ignoring damage, remove the damage component and compare the rest
 			if (ignoreDamage) {
-				val matchesNonDamageComponents = isSameComponentsWithoutDamage(stackInFilter, checkedStack)
-				return matchesNonDamageComponents != isInverted
+				if (isSameComponentsWithoutDamage(stackInFilter, checkedStack)) {
+					return !isInverted
+				}
+				continue
 			}
 
-			val matchesAllComponents = stackInFilter.isSameItemSameComponents(checkedStack)
-			return matchesAllComponents != isInverted
+			if (stackInFilter.isSameItemSameComponents(checkedStack)) {
+				return !isInverted
+			}
 		}
 
 		// To reach here, checkedStack has to match with none of the stacks in the filter,

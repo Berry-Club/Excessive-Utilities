@@ -230,13 +230,17 @@ abstract class TransferNodeBlockEntity(
 	}
 
 	protected open fun activeTick(level: ServerLevel) {
+		val previousPingPos = ping.currentPingPos
+
 		if (isRetrieval) {
 			pullerTick(level)
 		} else {
 			pusherTick(level)
 		}
 
-		spawnParticles(level)
+		if (didWorkThisTick || ping.currentPingPos != blockPos || ping.currentPingPos != previousPingPos) {
+			spawnParticles(level)
+		}
 	}
 
 	protected open fun spawnParticles(level: ServerLevel) {
@@ -313,6 +317,7 @@ abstract class TransferNodeBlockEntity(
 		val capabilities = mutableListOf<T>()
 		for (direction in ping.getNextDirections(level)) {
 			val neighborPos = ping.currentPingPos.relative(direction)
+			if (!level.isLoaded(neighborPos)) continue
 			val capability = getCapability(neighborPos, direction.opposite) ?: continue
 			capabilities.add(capability)
 		}

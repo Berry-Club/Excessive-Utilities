@@ -7,6 +7,7 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toGrayComponent
 import dev.aaronhowser.mods.aaron.serialization.AaronExtraStreamCodecs
 import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMenuLang
+import dev.aaronhowser.mods.excessive_utilities.item.FluidFilterItem
 import dev.aaronhowser.mods.excessive_utilities.registry.ModItems
 import io.netty.buffer.ByteBuf
 import net.minecraft.core.NonNullList
@@ -76,8 +77,9 @@ data class FluidFilterComponent(
 			if (stackInFilter.isEmpty) continue
 
 			if (stackInFilter.isItem(ModItems.FLUID_FILTER)) {
-				val passesNestedFilter = passesFilter(checkedStack)
-				return passesNestedFilter != isInverted
+				val passesNestedFilter = FluidFilterItem.passesFilter(stackInFilter, checkedStack)
+				if (passesNestedFilter) return !isInverted
+				continue
 			}
 
 			val filterFluid = FluidUtil.getFluidContained(stackInFilter).orElse(FluidStack.EMPTY)
