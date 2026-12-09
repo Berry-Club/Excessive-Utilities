@@ -114,10 +114,23 @@ class MechanicalMinerBlockEntity(
 			blockDestroyed = fakePlayer.gameMode.destroyBlock(targetPos)
 		}
 
+		fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)
+
 		if (!blockDestroyed) return
 
+		val internalHandler = super.getItemHandler(null)
+		for (slot in 0 until fakePlayer.inventory.containerSize) {
+			val held = fakePlayer.inventory.getItem(slot)
+			if (held.isEmpty) continue
+			val remainder = ItemHandlerHelper.insertItemStacked(internalHandler, held.copy(), false)
+			fakePlayer.inventory.setItem(slot, ItemStack.EMPTY)
+			if (!remainder.isEmpty) {
+				fakePlayer.drop(remainder, false)
+			}
+		}
+
 		for (itemEntity in droppedItems) {
-			val remainder = ItemHandlerHelper.insertItemStacked(super.getItemHandler(null), itemEntity.item.copy(), false)
+			val remainder = ItemHandlerHelper.insertItemStacked(internalHandler, itemEntity.item.copy(), false)
 			if (remainder.isEmpty) {
 				itemEntity.discard()
 			} else {

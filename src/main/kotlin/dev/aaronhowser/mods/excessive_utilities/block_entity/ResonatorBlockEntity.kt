@@ -104,37 +104,48 @@ class ResonatorBlockEntity(
 		progress += 1 + getSpeedUpgrades()
 
 		while (progress >= CRAFT_TIME) {
+			if (container.getItem(INPUT_SLOT).isEmpty || !canOutputFit(level, recipe)) {
+				progress = CRAFT_TIME
+				break
+			}
 			craftItem(level, recipe)
 			progress -= CRAFT_TIME
 		}
 	}
 
+	private fun canOutputFit(level: Level, recipe: ResonatorRecipe): Boolean {
+		val stackInOutput = container.getItem(OUTPUT_SLOT)
+		if (stackInOutput.isEmpty) return true
+
+		val recipeOutput = recipe.getResultItem(level.registryAccess())
+		return stackInOutput.isSameItemSameComponents(recipeOutput)
+				&& stackInOutput.count + recipeOutput.count <= stackInOutput.maxStackSize
+	}
+
 	private fun craftItem(level: ServerLevel, recipe: ResonatorRecipe) {
 		val inputStack = container.getItem(INPUT_SLOT)
+		if (inputStack.isEmpty) return
 
 		val recipeOutput = recipe.getResultItem(level.registryAccess()).copy()
 		val stackInOutput = container.getItem(OUTPUT_SLOT)
 		if (stackInOutput.isNotEmpty()) {
+			if (!stackInOutput.isSameItemSameComponents(recipeOutput)) return
+			if (stackInOutput.count + recipeOutput.count > stackInOutput.maxStackSize) return
 			stackInOutput.grow(recipeOutput.count)
 		} else {
 			container.setItem(OUTPUT_SLOT, recipeOutput)
 		}
 
 		inputStack.shrink(1)
+		setChanged()
 	}
 
 	fun getRecipe(level: Level): ResonatorRecipe? {
 		val inputStack = container.getItem(INPUT_SLOT)
+		if (inputStack.isEmpty) return null
 		val recipe = ResonatorRecipe.getRecipe(level, inputStack) ?: return null
 
-		val stackInOutput = container.getItem(OUTPUT_SLOT)
-		if (stackInOutput.isEmpty) return recipe
-
-		val recipeOutput = recipe.getResultItem(level.registryAccess()).copy()
-		val outputCanFit = stackInOutput.isSameItemSameComponents(recipeOutput)
-				&& stackInOutput.count + recipeOutput.count <= stackInOutput.maxStackSize
-
-		return if (outputCanFit) recipe else null
+		return if (canOutputFit(level, recipe)) recipe else null
 	}
 
 	override fun getDisplayName(): Component = blockState.block.name

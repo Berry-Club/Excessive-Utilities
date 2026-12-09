@@ -87,17 +87,29 @@ class PeacefulTableBlockEntity(
 
 		val fakePlayer = this.fakePlayer?.get() ?: return
 
-		val adjacentInventories = Direction.entries
+		val adjacentPairs = Direction.entries
 			.mapNotNull { direction ->
-				level.getCapability(Capabilities.ItemHandler.BLOCK, blockPos.relative(direction), direction.opposite)
+				val adjPos = blockPos.relative(direction)
+				val handler = level.getCapability(Capabilities.ItemHandler.BLOCK, adjPos, direction.opposite)
+					?: return@mapNotNull null
+				adjPos to handler
 			}
 
-		val sword = adjacentInventories
-			.asSequence()
-			.flatMap { inventory ->
-				(0 until inventory.slots).asSequence().map { inventory.getStackInSlot(it) }
+		val adjacentInventories = adjacentPairs.map { it.second }
+
+		var swordPos: BlockPos? = null
+		var sword: ItemStack? = null
+		for ((adjPos, inventory) in adjacentPairs) {
+			for (slot in 0 until inventory.slots) {
+				val stack = inventory.getStackInSlot(slot)
+				if (stack.item is SwordItem) {
+					swordPos = adjPos
+					sword = stack
+					break
+				}
 			}
-			.firstOrNull { it.item is SwordItem }
+			if (sword != null) break
+		}
 
 		fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, sword ?: ItemStack.EMPTY)
 
@@ -126,6 +138,7 @@ class PeacefulTableBlockEntity(
 
 		if (dropsInserted) {
 			damageSword(sword, fakePlayer, mob)
+			swordPos?.let { level.getBlockEntity(it)?.setChanged() }
 		}
 
 	}
@@ -207,15 +220,15 @@ class PeacefulTableBlockEntity(
 			val toughness = mob.getAttributeValue(Attributes.ARMOR_TOUGHNESS)
 
 			val damageReduction = min(
-				8.0,
+				80.0,
 				max(
 					(4.0 / 5.0) * armor,
 					4.0 * armor - ((16.0 * damage) / (toughness + 8.0))
 				)
-			) / 100.0
+			).coerceIn(0.0, 80.0) / 100.0
 
-			val effectiveDamage = damage * (1.0 - damageReduction)
-			val hitsToKill = (mob.health / effectiveDamage).toInt()
+			val effectiveDamage = (damage * (1.0 - damageReduction)).coerceAtLeast(1.0)
+			val hitsToKill = kotlin.math.ceil(mob.health / effectiveDamage).toInt().coerceIn(1, 1000)
 
 			val unbreaking = mob.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.UNBREAKING)
 			val unbreakingLevel = swordStack.getEnchantmentLevel(unbreaking)

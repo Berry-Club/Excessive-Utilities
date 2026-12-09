@@ -46,7 +46,19 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 	blockState: BlockState
 ) : GpDrainBlockEntity(type, pos, blockState), ContainerContainer, MenuProvider {
 
-	protected val energyStorage = EnergyStorage(MAX_ENERGY)
+	protected val energyStorage = object : EnergyStorage(MAX_ENERGY) {
+		override fun receiveEnergy(toReceive: Int, simulate: Boolean): Int {
+			val received = super.receiveEnergy(toReceive, simulate)
+			if (!simulate && received > 0) setChanged()
+			return received
+		}
+
+		override fun extractEnergy(toExtract: Int, simulate: Boolean): Int {
+			val extracted = super.extractEnergy(toExtract, simulate)
+			if (!simulate && extracted > 0) setChanged()
+			return extracted
+		}
+	}
 
 	protected open val container: ImprovedSimpleContainer = SimpleMachineContainer()
 
@@ -94,32 +106,32 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 	protected abstract fun getRecipeDuration(recipe: RecipeHolder<T>): Int
 
 	protected var progress = 0
-		set(value) {
-			if (field != value) {
-				field = value
-				setChanged()
-			}
-		}
-
 	protected var maxProgress: Int = 0
-		set(value) {
-			if (field != value) {
-				field = value
-				setChanged()
-			}
-		}
 
 	override fun serverTick(level: ServerLevel) {
 		super.serverTick(level)
-		if (isOverloaded()) {
+		if (isOverloaded() && getGpUsage() > 0.0) {
 			didWorkLastTick = false
 			updateBlockState(level)
 			return
 		}
 
 		val amountSpeedUpgrades = container.getItem(UPGRADE_SLOT).count
+		val prevProgress = progress
+		val prevMaxProgress = maxProgress
+		var anyWork = false
+
 		for (i in 0..amountSpeedUpgrades) {
-			stepCraft(level)
+			if (stepCraft(level)) {
+				anyWork = true
+			} else {
+				break
+			}
+		}
+
+		didWorkLastTick = anyWork
+		if (progress != prevProgress || maxProgress != prevMaxProgress) {
+			setChanged()
 		}
 
 		updateBlockState(level)
@@ -127,57 +139,61 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 
 	protected var didWorkLastTick = false
 
-	protected open fun stepCraft(level: ServerLevel) {
-		didWorkLastTick = false
-
+	protected open fun stepCraft(level: ServerLevel): Boolean {
 		val recipe = getRecipe(level)
 		if (recipe == null) {
 			progress = 0
 			maxProgress = 0
-			return
+			return false
 		}
 
 		val feRequired = getFePerTick(recipe)
 		if (energyStorage.energyStored < feRequired) {
-			return
+			return false
 		}
 
 		val canFit = canOutputFit(level, recipe)
-		if (!canFit) return
+		if (!canFit) return false
 
-		didWorkLastTick = true
-
-		val recipeDuration = getRecipeDuration(recipe)
+		val recipeDuration = getRecipeDuration(recipe).coerceAtLeast(1)
 		maxProgress = recipeDuration
 
+		energyStorage.extractEnergy(feRequired, false)
 		progress++
 
 		while (progress >= recipeDuration) {
-			progress -= recipeDuration
-
 			val stackInInput = container.getItem(INPUT_SLOT)
-			val newOutput = recipe.value.assemble(SingleRecipeInput(stackInInput), level.registryAccess())
+			if (stackInInput.isEmpty || !canOutputFit(level, recipe)) {
+				progress = recipeDuration
+				break
+			}
 
+			val newOutput = recipe.value.assemble(SingleRecipeInput(stackInInput), level.registryAccess()).copy()
 			val stackInOutput = container.getItem(OUTPUT_SLOT)
+
 			if (stackInOutput.isEmpty) {
 				container.setItem(OUTPUT_SLOT, newOutput)
 			} else {
 				if (!stackInOutput.isSameItemSameComponents(newOutput)) {
+					progress = recipeDuration
 					break
 				}
 
 				val amountCanBeAdded = stackInOutput.maxStackSize - stackInOutput.count
-				if (amountCanBeAdded <= 0) {
+				if (amountCanBeAdded < newOutput.count) {
+					progress = recipeDuration
 					break
 				}
 
-				val toAdd = newOutput.count.coerceAtMost(amountCanBeAdded)
-				stackInOutput.grow(toAdd)
+				stackInOutput.grow(newOutput.count)
 			}
 
 			stackInInput.shrink(1)
-			energyStorage.extractEnergy(feRequired, false)
+			progress -= recipeDuration
+			setChanged()
 		}
+
+		return true
 	}
 
 	protected fun canOutputFit(level: ServerLevel, recipe: RecipeHolder<T>): Boolean {

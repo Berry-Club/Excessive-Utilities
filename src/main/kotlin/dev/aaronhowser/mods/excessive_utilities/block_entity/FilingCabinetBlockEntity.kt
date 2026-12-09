@@ -169,10 +169,10 @@ class FilingCabinetBlockEntity(
 
 	private inner class FilingCabinetItemHandler : IItemHandler {
 
-		override fun getSlots(): Int = getMaxAmount()
+		override fun getSlots(): Int = (storedEntries.size + 1).coerceAtMost(getMaxAmount())
 
 		override fun getStackInSlot(slot: Int): ItemStack {
-			if (slot !in 0 until slots) return ItemStack.EMPTY
+			if (slot !in 0 until storedEntries.size) return ItemStack.EMPTY
 
 			val item = storedItem ?: return ItemStack.EMPTY
 

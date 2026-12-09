@@ -45,7 +45,13 @@ abstract class GeneratorBlockEntity(
 	protected open val publicEnergyCapability: IEnergyStorage =
 		object : IEnergyStorage {
 			override fun receiveEnergy(amount: Int, simulate: Boolean): Int = 0
-			override fun extractEnergy(amount: Int, simulate: Boolean): Int = energyStorage.extractEnergy(amount, simulate)
+			override fun extractEnergy(amount: Int, simulate: Boolean): Int {
+				val extracted = energyStorage.extractEnergy(amount, simulate)
+				if (!simulate && extracted > 0) {
+					setChanged()
+				}
+				return extracted
+			}
 			override fun getEnergyStored(): Int = energyStorage.energyStored
 			override fun getMaxEnergyStored(): Int = energyStorage.maxEnergyStored
 			override fun canReceive(): Boolean = false
@@ -107,35 +113,85 @@ abstract class GeneratorBlockEntity(
 	}
 
 	protected var fePerTick: Int = 0
-		set(value) {
-			if (field == value) return
-			field = value
-			setChanged()
-		}
-
 	protected var burnTimeRemaining: Int = 0
-		set(value) {
-			if (field == value) return
-			field = value
-			setChanged()
-		}
+
+	private var addedToNetwork: Boolean = false
+
+	override fun onLoad() {
+		super.onLoad()
+		val serverLevel = level as? ServerLevel ?: return
+		addToNetwork(serverLevel)
+		addedToNetwork = true
+	}
+
+	override fun setRemoved() {
+		addedToNetwork = false
+		super.setRemoved()
+	}
 
 	override fun serverTick(level: ServerLevel) {
 		super.serverTick(level)
 
-		addToNetwork(level)
+		if (!addedToNetwork || level.gameTime % 20 == 0L) {
+			addToNetwork(level)
+			addedToNetwork = true
+		}
+
 		pushOutEnergy(level)
 
-		if (isOverloaded()) {
-			val wasLit = blockState.getValue(GeneratorBlock.LIT)
+		val wasLit = blockState.getValue(GeneratorBlock.LIT)
+
+		if (isOverloaded() && getGpUsage() > 0.0) {
 			changeLitState(level, wasLit, false)
 			return
 		}
 
-		val speed = container.getSpeed()
+		var ticksLeft = container.getSpeed().coerceAtLeast(1)
 		var success = false
-		for (i in 0 until speed) {
-			if (generatorTick(level)) success = true
+		var dirty = false
+
+		while (ticksLeft > 0) {
+			val remainingCapacity = energyStorage.maxEnergyStored - energyStorage.energyStored
+			if (remainingCapacity <= 0) break
+
+			if (burnTimeRemaining <= 0) {
+				if (fePerTick != 0) {
+					fePerTick = 0
+					dirty = true
+				}
+				if (!tryStartBurning(level)) break
+				dirty = true
+			}
+
+			if (burnTimeRemaining <= 0) break
+
+			val batchTicks = if (fePerTick <= 0) {
+				minOf(ticksLeft, burnTimeRemaining)
+			} else {
+				val maxTicksToFill = (remainingCapacity.toLong() + fePerTick - 1L) / fePerTick
+				minOf(ticksLeft.toLong(), burnTimeRemaining.toLong(), maxTicksToFill)
+					.toInt()
+					.coerceAtLeast(1)
+			}
+
+			val energyToGenerate = (fePerTick.toLong() * batchTicks)
+				.coerceAtMost(remainingCapacity.toLong())
+				.toInt()
+
+			if (energyToGenerate > 0) {
+				energyStorage.receiveEnergy(energyToGenerate, false)
+			}
+
+			burnTimeRemaining -= batchTicks
+			ticksLeft -= batchTicks
+			success = true
+			dirty = true
+		}
+
+		changeLitState(level, wasLit, success)
+
+		if (dirty) {
+			setChanged()
 		}
 
 		if (success) {
@@ -145,7 +201,13 @@ abstract class GeneratorBlockEntity(
 	}
 
 	protected fun pushOutEnergy(level: ServerLevel) {
+		if (energyStorage.energyStored <= 0) return
+
+		var pushedAny = false
 		for (dir in Direction.entries) {
+			val energyToPush = energyStorage.energyStored
+			if (energyToPush <= 0) break
+
 			val energyCap = level.getCapability(
 				Capabilities.EnergyStorage.BLOCK,
 				blockPos.relative(dir),
@@ -154,15 +216,16 @@ abstract class GeneratorBlockEntity(
 
 			if (!energyCap.canReceive()) continue
 
-			val energyToPush = energyStorage.energyStored
-			if (energyToPush <= 0) continue
-
 			val pushed = energyCap.receiveEnergy(energyToPush, false)
 			if (pushed > 0) {
 				energyStorage.extractEnergy(pushed, false)
-				setChanged()
+				pushedAny = true
 				if (pushed >= energyToPush) break
 			}
+		}
+
+		if (pushedAny) {
+			setChanged()
 		}
 	}
 

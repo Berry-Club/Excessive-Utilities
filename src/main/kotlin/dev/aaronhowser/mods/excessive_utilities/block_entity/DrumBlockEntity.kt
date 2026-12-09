@@ -16,6 +16,7 @@ import net.minecraft.world.Clearable
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockAndTintGetter
 import net.minecraft.world.level.block.state.BlockState
+import net.neoforged.neoforge.fluids.FluidStack
 import net.neoforged.neoforge.fluids.SimpleFluidContent
 import net.neoforged.neoforge.fluids.capability.IFluidHandler
 import java.util.function.IntSupplier
@@ -39,15 +40,45 @@ class DrumBlockEntity(
 			else -> IntSupplier { 0 }
 		}
 
+	private val isCreative: Boolean = blockState.block == ModBlocks.CREATIVE_DRUM.get()
+
 	val tank: ConfigurableFluidTank =
 		object : ConfigurableFluidTank(capacityGetter) {
+			override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {
+				if (isCreative) {
+					if (resource.isEmpty) return 0
+					if (fluid.isEmpty) {
+						if (action.execute()) {
+							setFromFluidContent(SimpleFluidContent.copyOf(resource.copyWithAmount(Int.MAX_VALUE / 2)))
+						}
+						return resource.amount
+					}
+					return if (FluidStack.isSameFluidSameComponents(fluid, resource)) resource.amount else 0
+				}
+
+				return super.fill(resource, action)
+			}
+
+			override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack {
+				if (isCreative) {
+					if (fluid.isEmpty || maxDrain <= 0) return FluidStack.EMPTY
+					return fluid.copyWithAmount(maxDrain)
+				}
+
+				return super.drain(maxDrain, action)
+			}
+
 			override fun onContentsChanged() {
 				setChanged()
 			}
 		}
 
 	override fun clearContent() {
-		tank.drain(Int.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE)
+		if (isCreative) {
+			tank.setFromFluidContent(SimpleFluidContent.EMPTY)
+		} else {
+			tank.drain(Int.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE)
+		}
 	}
 
 	override fun applyImplicitComponents(componentInput: DataComponentInput) {
@@ -96,6 +127,7 @@ class DrumBlockEntity(
 			itemStack: ItemStack,
 			tintIndex: Int
 		): Int {
+			if (tintIndex != 1) return 0xFFFFFFFF.toInt()
 			val content = itemStack.get(ModDataComponents.TANK) ?: return 0xFFFFFFFF.toInt()
 			if (content.isEmpty) return 0xFFFFFFFF.toInt()
 

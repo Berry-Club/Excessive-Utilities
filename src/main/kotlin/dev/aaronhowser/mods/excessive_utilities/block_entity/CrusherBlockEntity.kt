@@ -43,7 +43,19 @@ class CrusherBlockEntity(
 	blockState: BlockState
 ) : GpDrainBlockEntity(ModBlockEntityTypes.CRUSHER.get(), pos, blockState), ContainerContainer, MenuProvider {
 
-	private val energyStorage = EnergyStorage(100_000)
+	private val energyStorage = object : EnergyStorage(100_000) {
+		override fun receiveEnergy(toReceive: Int, simulate: Boolean): Int {
+			val received = super.receiveEnergy(toReceive, simulate)
+			if (!simulate && received > 0) setChanged()
+			return received
+		}
+
+		override fun extractEnergy(toExtract: Int, simulate: Boolean): Int {
+			val extracted = super.extractEnergy(toExtract, simulate)
+			if (!simulate && extracted > 0) setChanged()
+			return extracted
+		}
+	}
 	fun getEnergyCapability(direction: Direction?): IEnergyStorage = energyStorage
 
 	private val container = CrusherContainer()
@@ -67,24 +79,22 @@ class CrusherBlockEntity(
 	}
 
 	private var progress: Int = 0
-		set(value) {
-			if (field == value) return
-			field = value
-			setChanged()
-		}
-
 	private var maxProgress: Int = 0
 
 	override fun serverTick(level: ServerLevel) {
 		super.serverTick(level)
-		if (isOverloaded()) {
+		if (isOverloaded() && getGpUsage() > 0.0) {
 			updateBlockState(isCrafting = false)
 			return
 		}
 
-		val recipe = getRecipe()?.value
+		val recipeHolder = getRecipe()
+		val recipe = recipeHolder?.value
 		if (recipe == null) {
-			progress = 0
+			if (progress != 0) {
+				progress = 0
+				setChanged()
+			}
 			updateBlockState(isCrafting = false)
 			return
 		}
@@ -92,25 +102,48 @@ class CrusherBlockEntity(
 		val fePerTick = recipe.fePerTick
 		val speedUpgrades = container.getItem(UPGRADE_SLOT).count
 
-		maxProgress = recipe.ticks
+		maxProgress = recipe.ticks.coerceAtLeast(1)
 
 		var success = false
+		var dirty = false
 
 		for (i in 0 until speedUpgrades + 1) {
+			if (!canContinueCrafting(level, recipe)) break
 			if (energyStorage.energyStored < fePerTick) break
 
 			progress++
 			energyStorage.extractEnergy(fePerTick, false)
+			dirty = true
+			success = true
 
 			while (progress >= maxProgress) {
+				if (!canContinueCrafting(level, recipe)) {
+					progress = maxProgress
+					break
+				}
 				craftRecipe(level, recipe)
 				progress -= maxProgress
 			}
-
-			success = true
 		}
 
+		if (dirty) setChanged()
 		updateBlockState(isCrafting = success)
+	}
+
+	private fun canContinueCrafting(level: ServerLevel, recipe: CrusherRecipe): Boolean {
+		val input = container.getItem(INPUT_SLOT)
+		if (input.isEmpty) return false
+		if (!recipe.matches(SingleRecipeInput(input), level)) return false
+		return canOutputFit(recipe)
+	}
+
+	private fun canOutputFit(recipe: CrusherRecipe): Boolean {
+		val stackInPrimaryOutput = container.getItem(PRIMARY_OUTPUT_SLOT)
+		if (stackInPrimaryOutput.isEmpty) return true
+
+		val recipeOutput = recipe.getPrimaryOutput()
+		return stackInPrimaryOutput.isSameItemSameComponents(recipeOutput)
+				&& stackInPrimaryOutput.count + recipeOutput.count <= stackInPrimaryOutput.maxStackSize
 	}
 
 	private fun updateBlockState(isCrafting: Boolean) {
@@ -123,18 +156,22 @@ class CrusherBlockEntity(
 
 	private fun craftRecipe(level: ServerLevel, recipe: CrusherRecipe) {
 		val inputStack = container.getItem(INPUT_SLOT)
-		inputStack.shrink(1)
+		if (inputStack.isEmpty) return
 
-		val primaryOutputStack = recipe.getPrimaryOutput()
+		val primaryOutputStack = recipe.getPrimaryOutput().copy()
 		val stackInOutput = container.getItem(PRIMARY_OUTPUT_SLOT)
 
 		if (stackInOutput.isNotEmpty()) {
+			if (!stackInOutput.isSameItemSameComponents(primaryOutputStack)) return
+			if (stackInOutput.count + primaryOutputStack.count > stackInOutput.maxStackSize) return
 			stackInOutput.grow(primaryOutputStack.count)
 		} else {
 			container.setItem(PRIMARY_OUTPUT_SLOT, primaryOutputStack)
 		}
 
-		val secondaryOutputStack = recipe.getSecondaryOutput()
+		inputStack.shrink(1)
+
+		val secondaryOutputStack = recipe.getSecondaryOutput().copy()
 		if (secondaryOutputStack.isNotEmpty() && level.random.chance(recipe.secondaryChance)) {
 			val stackInSecondaryOutput = container.getItem(SECONDARY_OUTPUT_SLOT)
 
@@ -157,30 +194,23 @@ class CrusherBlockEntity(
 		val level = level ?: return null
 
 		val input = container.getItem(INPUT_SLOT)
+		if (input.isEmpty) {
+			recipeCache = null
+			return null
+		}
 
 		val cache = recipeCache
 		if (cache != null) {
 			val recipeInput = SingleRecipeInput(input)
 			if (cache.value.matches(recipeInput, level)) {
-				return cache
+				return if (canOutputFit(cache.value)) cache else null
 			} else {
 				recipeCache = null
 			}
 		}
 
-		var recipe = CrusherRecipe.getRecipe(level, input)
-
-		if (recipe != null) {
-			val stackInPrimaryOutput = container.getItem(PRIMARY_OUTPUT_SLOT)
-			val recipeOutput = recipe.value.getPrimaryOutput()
-
-			if (stackInPrimaryOutput.isNotEmpty() && stackInPrimaryOutput.isSameItemSameComponents(recipeOutput)) {
-				val canFit = stackInPrimaryOutput.count + recipeOutput.count <= stackInPrimaryOutput.maxStackSize
-				if (!canFit) recipe = null
-			}
-		}
-
-		if (recipe == null) {
+		val recipe = CrusherRecipe.getRecipe(level, input)
+		if (recipe == null || !canOutputFit(recipe.value)) {
 			recipeCache = null
 			return null
 		}
@@ -188,6 +218,7 @@ class CrusherBlockEntity(
 		if (recipe.id != recipeCache?.id) {
 			recipeCache = recipe
 			progress = 0
+			setChanged()
 		}
 
 		return recipe

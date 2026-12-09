@@ -18,8 +18,8 @@ class CulinaryGeneratorBlockEntity(
 	override val generatorType: GeneratorType = GeneratorType.CULINARY
 
 	override fun isValidInput(itemStack: ItemStack): Boolean {
-		val foodValue = itemStack.getFoodProperties(null)
-		return foodValue != null && (foodValue.nutrition > 0 || foodValue.saturation > 0f)
+		val (fePerTick, duration) = getFeValues(itemStack)
+		return fePerTick > 0 && duration > 0
 	}
 
 	override fun tryStartBurning(level: ServerLevel): Boolean {
@@ -46,6 +46,7 @@ class CulinaryGeneratorBlockEntity(
 
 			val nutrition = foodProperties.nutrition
 			val saturation = foodProperties.saturation
+			if (nutrition <= 0 || saturation <= 0f) return 0 to 0
 
 			var feTotal = nutrition * saturation * 8000
 			var fePerTick = nutrition * 8

@@ -68,7 +68,10 @@ class PotionGeneratorBlockEntity(
 		}
 
 		fun getPowerFromSteps(steps: Int): Int {
-			return 100 * Mth.ceil(4.0.pow(steps))
+			val clampedSteps = steps.coerceIn(0, 12)
+			return (100L * Mth.ceil(4.0.pow(clampedSteps)).toLong())
+				.coerceAtMost(Int.MAX_VALUE.toLong())
+				.toInt()
 		}
 
 		fun getBrewingSteps(level: Level, itemStack: ItemStack): Int {
@@ -80,19 +83,20 @@ class PotionGeneratorBlockEntity(
 			return calculateBrewingSteps(level, potion)
 		}
 
-		tailrec fun calculateBrewingSteps(
+		fun calculateBrewingSteps(
 			level: Level,
 			potion: Holder<Potion>,
-			runningTotal: Int = 0
+			runningTotal: Int = 0,
+			visited: MutableSet<Holder<Potion>> = mutableSetOf()
 		): Int {
-			if (runningTotal >= 100) return runningTotal
+			if (runningTotal >= 12 || !visited.add(potion)) return runningTotal
 
 			val brewing = level.potionBrewing()
 			val potMixes = brewing.potionMixes
 
 			for (potMix in potMixes) {
 				if (potMix.to.isHolder(potion)) {
-					return calculateBrewingSteps(level, potMix.from, runningTotal + 1)
+					return calculateBrewingSteps(level, potMix.from, runningTotal + 1, visited)
 				}
 			}
 

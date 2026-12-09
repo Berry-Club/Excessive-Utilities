@@ -39,7 +39,9 @@ class FurnaceFuelGeneratorBlockEntity(
 		if (burnTime <= 0) return false
 
 		if (furnaceFuelGeneratorType == FurnaceFuelGeneratorType.OVERCLOCKED) {
-			fePerTick = furnaceFuelGeneratorType.fePerTick * burnTime
+			fePerTick = (furnaceFuelGeneratorType.fePerTick.toLong() * burnTime.toLong())
+				.coerceIn(1L, Int.MAX_VALUE.toLong())
+				.toInt()
 			burnTimeRemaining = 1
 		} else {
 			fePerTick = furnaceFuelGeneratorType.fePerTick
