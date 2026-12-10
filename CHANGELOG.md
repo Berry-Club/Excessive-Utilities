@@ -1,3 +1,45 @@
+# 1.13.0
+
+Most of these changes were from AI-powered PRs, but I've manually reviewed them and made changes as necessary
+
+### Added
+
+- Added filter menus to the Trash Can, Trash Chest, and Fluid Trash Can (#106)
+- Added optional Jade tooltips for machines, Grid Power sources, and storage (#80)
+- Added JEI recipe click areas and input transfers for machine menus, including counted inputs for the Enchanter
+- Added mining status to the Ender Quarry (#79)
+
+### Changed
+
+- The Quantum Quarry waits for the target chunk and its neighbors to finish generating before mining. It uses a smaller chunk ticket, skips empty sections, and caches mining tools and output inventory lookups to reduce server tick work (#108)
+- The Ender Quarry pauses mining when its output backs up (#79)
+- The Redstone Clock runs by default and pauses while powered by redstone
+- Rainbow Stone requires an active Rainbow Generator (#2)
+- Spikes can now be enchanted and retain their tier-specific damage (#32)
+- Creative Drums provide an inexhaustible supply of their stored fluid
+- Rebalanced Division Sigil chest loot (#68)
+- Reduced the work needed to scan Filing Cabinet inventories
+- Batched processing for generators with Speed Upgrades to reduce server tick work (#103)
+
+### Fixed
+
+- Fixed spikes sometimes failing to damage entities on contact (#109)
+- Fixed Transfer Pipe connections blocked with a wrench so node searches respect the block from either side (#107)
+- Fixed item, fluid, and energy transfer handling, and synced node status with the client
+- Fixed wireless FE delivery to respect grid demand and refresh targets, and fixed wireless batteries losing stored energy on reload
+- Fixed machine outputs that could exceed stack limits (#105)
+- Fixed the EU Furnace to charge energy per processing tick and save inventory transfers. The Heating Coil now uses energy when the furnace starts a burn
+- Fixed edge cases in Culinary, Potion, Disenchantment, and Overclocked Generators
+- Fixed Mechanical Miner drop collection and allowed Mechanical Miners and Mechanical Users that cost no Grid Power to operate during an overload
+- Fixed Peaceful Table damage calculations and sword wear persistence
+- Fixed Ender Collector range, Ender Porcupine offsets and Grid Power usage, and Quantum Quarry Actuator target validation
+- Fixed crystals failing to drop from regular and deepslate redstone ore
+- Fixed failed lasso releases consuming the captured entity, Watering Can refills and water use, and infinite enchantment stacking in anvils
+- Fixed The Last Millennium's chunk distance config so it accepts the default value, and corrected several block and item tags
+- Fixed quarry beams and range rendering, Transfer Node lighting, and wing transitions
+- Fixed the Sound Muffler affecting non-positional audio and the ring HUD overlooking rings that still need charging
+- Fixed filter and machine screen alignment, Quantum Quarry counter precision, and several block models, including Transfer Pipes, spikes, and the Mini Chest
+
 # 1.12.0
 
 ### Added
