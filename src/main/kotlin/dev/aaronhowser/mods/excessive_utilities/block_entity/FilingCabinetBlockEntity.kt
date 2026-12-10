@@ -46,6 +46,8 @@ class FilingCabinetBlockEntity(
 		return components[slot]
 	}
 
+	fun getStoredItem(): Item? = storedItem
+
 	fun getItemCount(): Int = storedItemCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 
 	fun getMaxAmount(): Int {

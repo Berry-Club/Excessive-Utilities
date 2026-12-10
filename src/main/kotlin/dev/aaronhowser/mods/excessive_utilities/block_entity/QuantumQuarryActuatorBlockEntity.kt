@@ -38,15 +38,19 @@ class QuantumQuarryActuatorBlockEntity(
 		}
 	}
 
+	fun getLinkedQuarry(): QuantumQuarryBlockEntity? {
+		val currentLevel = level ?: return null
+		val quarryPos = quantumQuarryPos ?: return null
+		if (quarryPos == blockPos || !currentLevel.isLoaded(quarryPos)) return null
+
+		return currentLevel.getBlockEntity(quarryPos) as? QuantumQuarryBlockEntity
+	}
+
 	companion object {
 		const val QUANTUM_QUARRY_POS_NBT = "QuantumQuarryPos"
 
 		fun getEnergyCapability(actuator: QuantumQuarryActuatorBlockEntity, direction: Direction?): IEnergyStorage? {
-			val level = actuator.level ?: return null
-			val quarryPos = actuator.quantumQuarryPos ?: return null
-			if (quarryPos == actuator.blockPos || !level.isLoaded(quarryPos)) return null
-			val quarry = level.getBlockEntity(quarryPos) as? QuantumQuarryBlockEntity ?: return null
-			return quarry.getEnergyCapability(direction)
+			return actuator.getLinkedQuarry()?.getEnergyCapability(direction)
 		}
 	}
 

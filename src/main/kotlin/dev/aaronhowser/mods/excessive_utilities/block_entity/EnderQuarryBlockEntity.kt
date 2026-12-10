@@ -156,18 +156,19 @@ class EnderQuarryBlockEntity(
 			setChanged()
 		}
 
-	fun getUpgrades(): Set<EnderQuarryUpgradeType> {
+	fun getUpgrades(removeInvalid: Boolean = true): Set<EnderQuarryUpgradeType> {
 		val level = level ?: return emptySet()
 		val upgrades = mutableSetOf<EnderQuarryUpgradeType>()
 
 		val iterator = upgradePositions.iterator()
 		while (iterator.hasNext()) {
 			val pos = iterator.next()
+			if (!level.isLoaded(pos)) continue
 
 			val be = level.getBlockEntity(pos)
 			if (be is EnderQuarryUpgradeBlockEntity && be.getQuarryPos() == blockPos) {
 				upgrades.add(be.upgradeType)
-			} else {
+			} else if (removeInvalid) {
 				iterator.remove()
 				setChanged()
 			}

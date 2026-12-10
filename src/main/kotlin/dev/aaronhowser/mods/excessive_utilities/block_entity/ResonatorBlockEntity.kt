@@ -154,6 +154,10 @@ class ResonatorBlockEntity(
 		return if (canOutputFit(level, recipe)) recipe else null
 	}
 
+	fun getProgress(): Int = progress
+
+	fun isGridOverloaded(): Boolean = isOverloaded()
+
 	override fun getDisplayName(): Component = blockState.block.name
 
 	override fun createMenu(containerId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {

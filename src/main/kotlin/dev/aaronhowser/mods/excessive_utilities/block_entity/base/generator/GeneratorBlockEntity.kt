@@ -115,6 +115,11 @@ abstract class GeneratorBlockEntity(
 	protected var fePerTick: Int = 0
 	protected var burnTimeRemaining: Int = 0
 
+	var generatedEnergyLastTick: Int = 0
+		private set
+
+	val remainingBurnTime: Int get() = burnTimeRemaining
+
 	private var addedToNetwork: Boolean = false
 
 	override fun onLoad() {
@@ -131,6 +136,7 @@ abstract class GeneratorBlockEntity(
 
 	override fun serverTick(level: ServerLevel) {
 		super.serverTick(level)
+		generatedEnergyLastTick = 0
 
 		if (!addedToNetwork || level.gameTime % 20 == 0L) {
 			addToNetwork(level)
@@ -180,7 +186,7 @@ abstract class GeneratorBlockEntity(
 				.toInt()
 
 			if (energyToGenerate > 0) {
-				energyStorage.receiveEnergy(energyToGenerate, false)
+				generatedEnergyLastTick += energyStorage.receiveEnergy(energyToGenerate, false)
 			}
 
 			burnTimeRemaining -= batchTicks

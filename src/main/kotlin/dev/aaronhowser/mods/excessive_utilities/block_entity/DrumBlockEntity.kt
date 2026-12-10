@@ -40,26 +40,26 @@ class DrumBlockEntity(
 			else -> IntSupplier { 0 }
 		}
 
-	private val isCreative = blockState.block == ModBlocks.CREATIVE_DRUM.get()
+	val isCreativeDrum = blockState.block == ModBlocks.CREATIVE_DRUM.get()
 
 	val tank: ConfigurableFluidTank =
 		object : ConfigurableFluidTank(capacityGetter) {
 			override fun getFluid(): FluidStack {
 				val storedFluid = super.getFluid()
-				if (!isCreative || storedFluid.isEmpty || storedFluid.amount == capacity) return storedFluid
+				if (!isCreativeDrum || storedFluid.isEmpty || storedFluid.amount == capacity) return storedFluid
 
 				return storedFluid.copyWithAmount(capacity)
 			}
 
 			override fun getFluidAmount(): Int {
 				val storedAmount = super.getFluidAmount()
-				return if (isCreative && storedAmount > 0) capacity else storedAmount
+				return if (isCreativeDrum && storedAmount > 0) capacity else storedAmount
 			}
 
 			override fun getFluidInTank(tank: Int): FluidStack = fluid
 
 			override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {
-				if (!isCreative) return super.fill(resource, action)
+				if (!isCreativeDrum) return super.fill(resource, action)
 				if (resource.isEmpty) return 0
 
 				val storedFluid = super.getFluid()
@@ -73,7 +73,7 @@ class DrumBlockEntity(
 			}
 
 			override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack {
-				if (!isCreative) return super.drain(maxDrain, action)
+				if (!isCreativeDrum) return super.drain(maxDrain, action)
 				if (maxDrain <= 0) return FluidStack.EMPTY
 
 				return super.getFluid().copyWithAmount(maxDrain)
@@ -85,7 +85,7 @@ class DrumBlockEntity(
 		}
 
 	override fun clearContent() {
-		if (isCreative) {
+		if (isCreativeDrum) {
 			tank.setFromFluidContent(SimpleFluidContent.EMPTY)
 		} else {
 			tank.drain(Int.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE)

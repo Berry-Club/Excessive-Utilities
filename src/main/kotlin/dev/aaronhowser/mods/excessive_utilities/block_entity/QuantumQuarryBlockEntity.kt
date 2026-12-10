@@ -98,6 +98,22 @@ class QuantumQuarryBlockEntity(
 
 	private var amountBlocksBroken: Int = 0
 
+	fun hasAllActuators(): Boolean = hasActuators()
+	fun isOutputStalled(): Boolean = !bufferContainer.isEmpty
+	fun isRedstonePaused(): Boolean {
+		val currentLevel = level ?: return false
+		for (position in actuatorPositions) {
+			if (currentLevel.isLoaded(position) && currentLevel.hasNeighborSignal(position)) return true
+		}
+
+		return false
+	}
+
+	fun getBlocksBroken(): Int = amountBlocksBroken
+	fun getTargetBiomeKey(): ResourceKey<Biome>? = targetBiomeKey
+	fun getStoredEnergy(): Int = energyStorage.energyStored
+	fun hasMiningTarget(): Boolean = targetBlockPos != null
+
 	private fun getItemFilter(): ItemStack = upgradesContainer.getItem(ITEM_FILTER_SLOT_INDEX)
 	private fun getEnchantedBook(): ItemStack = upgradesContainer.getItem(ENCHANTED_BOOK_SLOT_INDEX)
 	private fun getBiomeFilter(): ItemStack = upgradesContainer.getItem(BIOME_FILTER_SLOT_INDEX)
@@ -118,8 +134,7 @@ class QuantumQuarryBlockEntity(
 		pushOutItems(quarryLevel, bufferContainer, bufferItemHandler)
 		if (!bufferContainer.isEmpty) return
 
-		val hasSignal = actuatorPositions.any { pos -> quarryLevel.hasNeighborSignal(pos) }
-		if (hasSignal) return
+		if (isRedstonePaused()) return
 
 		if (biomeFilterChanged) {
 			biomeFilterChanged = false
@@ -137,6 +152,8 @@ class QuantumQuarryBlockEntity(
 	private fun hasActuators(): Boolean {
 		val level = level ?: return false
 		for (pos in actuatorPositions) {
+			if (!level.isLoaded(pos)) return false
+
 			val stateThere = level.getBlockState(pos)
 			if (!stateThere.isBlock(ModBlocks.QUANTUM_QUARRY_ACTUATOR)) return false
 		}
