@@ -16,9 +16,14 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
 import top.theillusivec4.curios.api.SlotContext
 import top.theillusivec4.curios.api.client.ICurioRenderer
+import java.util.WeakHashMap
+import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.exp
 
 class AngelWingRenderer : ICurioRenderer {
+
+	private val flapStates = WeakHashMap<LivingEntity, WingFlapState>()
 
 	override fun <T : LivingEntity, M : EntityModel<T?>> render(
 		stack: ItemStack,
@@ -44,9 +49,26 @@ class AngelWingRenderer : ICurioRenderer {
 		val consumer = renderTypeBuffer.getBuffer(RenderType.entityCutoutNoCull(texture))
 
 		val flying = !entity.onGround()
+		val targetSpeed = if (flying) 0.25f else 0.0625f
+		val targetAmplitude = if (flying) 20f else 8f
+		val previousState = flapStates[entity]
+		val state = if (previousState == null) {
+			val initialState = WingFlapState(ageInTicks, ageInTicks * targetSpeed, targetAmplitude, targetSpeed)
+			flapStates[entity] = initialState
+			initialState
+		} else {
+			previousState
+		}
 
-		val angleAmplitude = cos(ageInTicks / if (flying) 4 else 16) + 1
-		val angle = 25f + angleAmplitude * if (flying) 20 else 8
+		val elapsedTicks = (ageInTicks - state.lastAge).coerceIn(0f, 5f)
+		state.lastAge = ageInTicks
+
+		val blend = 1f - exp(-elapsedTicks * 0.25f)
+		state.speed += (targetSpeed - state.speed) * blend
+		state.amplitude += (targetAmplitude - state.amplitude) * blend
+		state.phase = ((state.phase + elapsedTicks * state.speed) % (2.0 * PI)).toFloat()
+		val angle = 25f + (cos(state.phase) + 1f) * state.amplitude
+
 
 		poseStack.withPose {
 			parentModel.body.translateAndRotate(poseStack)
@@ -110,5 +132,12 @@ class AngelWingRenderer : ICurioRenderer {
 			.setLight(packedLight)
 			.setNormal(pose, 0f, 0f, 1f)
 	}
+
+	private class WingFlapState(
+		var lastAge: Float,
+		var phase: Float,
+		var amplitude: Float,
+		var speed: Float
+	)
 
 }

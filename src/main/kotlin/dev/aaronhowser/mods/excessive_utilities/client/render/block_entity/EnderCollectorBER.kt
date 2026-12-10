@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.world.entity.ai.attributes.Attributes
+import net.minecraft.world.phys.AABB
 
 class EnderCollectorBER(
 	val context: BlockEntityRendererProvider.Context
@@ -37,6 +38,10 @@ class EnderCollectorBER(
 			0xFFFFFFFF.toInt()
 		)
 
+	}
+
+	override fun getRenderBoundingBox(blockEntity: EnderCollectorBlockEntity): AABB {
+		return AABB(blockEntity.blockPos).inflate(blockEntity.radius)
 	}
 
 }
