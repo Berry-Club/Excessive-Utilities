@@ -29,6 +29,8 @@
 - Fixed spikes sometimes failing to damage entities on contact (#109)
 - Fixed Transfer Pipe connections blocked with a wrench so node searches respect the block from either side (#107)
 - Fixed item, fluid, and energy transfer handling, and synced node status with the client
+- Fixed Item and Fluid Filters skipping later entries after a mismatch, incorrect item matches when ignoring components, and crashes with nested Fluid Filters (#110)
+- Fixed idle Transfer Nodes sending unnecessary particle packets (#110)
 - Fixed wireless FE delivery to respect grid demand and refresh targets, and fixed wireless batteries losing stored energy on reload
 - Fixed machine outputs that could exceed stack limits (#105)
 - Fixed the EU Furnace to charge energy per processing tick and save inventory transfers. The Heating Coil now uses energy when the furnace starts a burn
