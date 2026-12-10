@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "state=active": {
+      "model": "excessive_utilities:block/ender_quarry_on"
+    },
+    "state=finished": {
+      "model": "excessive_utilities:block/ender_quarry_finished"
+    },
+    "state=idle": {
       "model": "excessive_utilities:block/ender_quarry"
+    },
+    "state=stalled": {
+      "model": "excessive_utilities:block/ender_quarry_stalled"
     }
   }
 }
