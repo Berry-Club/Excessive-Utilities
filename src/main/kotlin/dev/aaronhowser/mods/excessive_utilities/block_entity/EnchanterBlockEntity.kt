@@ -299,6 +299,8 @@ class EnchanterBlockEntity(
 
 	private inner class EnchanterContainer : ImprovedSimpleContainer(this, CONTAINER_SIZE) {
 
+		override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(this@EnchanterBlockEntity, player)
+
 		override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
 			return when (slot) {
 				LEFT_INPUT_SLOT -> true

@@ -15,6 +15,16 @@ import dev.aaronhowser.mods.excessive_utilities.compatibility.jei.subtype.AngelR
 import dev.aaronhowser.mods.excessive_utilities.compatibility.jei.subtype.DivisionSigilSubtypeInterpreter
 import dev.aaronhowser.mods.excessive_utilities.compatibility.jei.subtype.LassoSubtypeInterpreter
 import dev.aaronhowser.mods.excessive_utilities.compatibility.jei.subtype.OpiniumCoreSubtypeInterpreter
+import dev.aaronhowser.mods.excessive_utilities.menu.base.components.ProgressArrow
+import dev.aaronhowser.mods.excessive_utilities.menu.crusher.CrusherMenu
+import dev.aaronhowser.mods.excessive_utilities.menu.crusher.CrusherScreen
+import dev.aaronhowser.mods.excessive_utilities.menu.enchanter.EnchanterScreen
+import dev.aaronhowser.mods.excessive_utilities.menu.qed.QedMenu
+import dev.aaronhowser.mods.excessive_utilities.menu.qed.QedScreen
+import dev.aaronhowser.mods.excessive_utilities.menu.resonator.ResonatorMenu
+import dev.aaronhowser.mods.excessive_utilities.menu.resonator.ResonatorScreen
+import dev.aaronhowser.mods.excessive_utilities.menu.simple_machine.SimpleMachineMenu
+import dev.aaronhowser.mods.excessive_utilities.menu.simple_machine.SimpleMachineScreen
 import dev.aaronhowser.mods.excessive_utilities.recipe.crafting.*
 import dev.aaronhowser.mods.excessive_utilities.recipe.machine.CrusherRecipe
 import dev.aaronhowser.mods.excessive_utilities.recipe.machine.EnchanterRecipe
@@ -25,6 +35,7 @@ import dev.aaronhowser.mods.excessive_utilities.recipe.machine.generator_fuel.Ma
 import dev.aaronhowser.mods.excessive_utilities.recipe.machine.generator_fuel.SingleItemFuelRecipe
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlocks
 import dev.aaronhowser.mods.excessive_utilities.registry.ModItems
+import dev.aaronhowser.mods.excessive_utilities.registry.ModMenuTypes
 import mezz.jei.api.IModPlugin
 import mezz.jei.api.JeiPlugin
 import mezz.jei.api.constants.RecipeTypes
@@ -125,6 +136,23 @@ class ModJeiPlugin : IModPlugin {
 		registration.registerSubtypeInterpreter(ModItems.ANGEL_RING.get(), AngelRingSubtypeInterpreter)
 		registration.registerSubtypeInterpreter(ModItems.GOLDEN_LASSO.get(), LassoSubtypeInterpreter)
 		registration.registerSubtypeInterpreter(ModItems.CURSED_LASSO.get(), LassoSubtypeInterpreter)
+	}
+
+	override fun registerGuiHandlers(registration: IGuiHandlerRegistration) {
+		registration.addRecipeClickArea(EnchanterScreen::class.java, 95, 41, ProgressArrow.WIDTH, ProgressArrow.HEIGHT, ENCHANTER)
+		registration.addRecipeClickArea(CrusherScreen::class.java, 69, 41, ProgressArrow.WIDTH, ProgressArrow.HEIGHT, CRUSHER)
+		registration.addRecipeClickArea(SimpleMachineScreen::class.java, 84, 41, ProgressArrow.WIDTH, ProgressArrow.HEIGHT, RecipeTypes.SMELTING)
+		registration.addRecipeClickArea(ResonatorScreen::class.java, 73, 37, ProgressArrow.WIDTH, ProgressArrow.HEIGHT, RESONATOR)
+		registration.addRecipeClickArea(QedScreen::class.java, 90, 41, ProgressArrow.WIDTH, ProgressArrow.HEIGHT, QED)
+	}
+
+	override fun registerRecipeTransferHandlers(registration: IRecipeTransferRegistration) {
+		// MenuWithInventory registers player inventory slots first (0..35) and machine slots starting at 36.
+		registration.addRecipeTransferHandler(QedMenu::class.java, ModMenuTypes.QED.get(), QED, 37, 9, 0, 36)
+		registration.addRecipeTransferHandler(EnchanterRecipeTransferHandler(registration.transferHelper), ENCHANTER)
+		registration.addRecipeTransferHandler(CrusherMenu::class.java, ModMenuTypes.CRUSHER.get(), CRUSHER, 36, 1, 0, 36)
+		registration.addRecipeTransferHandler(ResonatorMenu::class.java, ModMenuTypes.RESONATOR.get(), RESONATOR, 36, 1, 0, 36)
+		registration.addRecipeTransferHandler(SimpleMachineMenu::class.java, ModMenuTypes.SIMPLE_MACHINE.get(), RecipeTypes.SMELTING, 37, 1, 0, 36)
 	}
 
 	companion object {
