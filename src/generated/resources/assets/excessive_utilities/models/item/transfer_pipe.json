@@ -1,5 +1,5 @@
 {
-  "parent": "excessive_utilities:item/transfer_pipe",
+  "parent": "minecraft:block/block",
   "display": {
     "firstperson_lefthand": {
       "rotation": [

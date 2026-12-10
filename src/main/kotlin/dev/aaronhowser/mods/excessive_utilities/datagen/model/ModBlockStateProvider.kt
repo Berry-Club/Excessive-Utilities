@@ -953,7 +953,7 @@ class ModBlockStateProvider(
 			addArms(TransferPipeBlock.ConnectionType.BLOCKED, armBlockedModel)
 		}
 
-		val itemModel = itemModels()
+		itemModels()
 			.withExistingParent(name(block), mcLoc("block/block"))
 			.texture("pipe", texture)
 			.renderType(RenderType.cutout().name)
@@ -1030,8 +1030,6 @@ class ModBlockStateProvider(
 					fb.uvs(6f, 6f, 10f, 16f)
 				}
 			}
-
-		simpleBlockItem(block, itemModel)
 	}
 
 	private fun transferPipes() {
@@ -3182,7 +3180,6 @@ class ModBlockStateProvider(
 		simpleBlockItem(generatorBlock, modelOn)
 	}
 
-	//TODO: Texture needs a latch on the front
 	private fun miniChest() {
 		val block = ModBlocks.MINI_CHEST.get()
 
@@ -3192,6 +3189,7 @@ class ModBlockStateProvider(
 		val model = models()
 			.withExistingParent(name, mcLoc("block/block"))
 			.texture("texture", texture)
+			.texture("latch", mcLoc("block/iron_block"))
 			.particle(texture)
 
 			.element {
@@ -3220,6 +3218,31 @@ class ModBlockStateProvider(
 							fb.uvs(0f, 8f, 8f, 16f)
 						}
 					}
+				}
+			}
+
+			.element {
+				from(7.5f, 3.0f, 4.5f)
+				to(8.5f, 4.5f, 5.0f)
+				face(Direction.NORTH) {
+					texture("#latch")
+					uvs(6f, 6f, 10f, 10f)
+				}
+				face(Direction.EAST) {
+					texture("#latch")
+					uvs(6f, 6f, 8f, 10f)
+				}
+				face(Direction.WEST) {
+					texture("#latch")
+					uvs(6f, 6f, 8f, 10f)
+				}
+				face(Direction.UP) {
+					texture("#latch")
+					uvs(6f, 6f, 10f, 8f)
+				}
+				face(Direction.DOWN) {
+					texture("#latch")
+					uvs(6f, 6f, 10f, 8f)
 				}
 			}
 
