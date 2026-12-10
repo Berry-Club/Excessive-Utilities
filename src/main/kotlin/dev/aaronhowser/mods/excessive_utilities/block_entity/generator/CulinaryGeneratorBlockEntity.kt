@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.Mth
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
+import kotlin.math.floor
 
 class CulinaryGeneratorBlockEntity(
 	pos: BlockPos,
@@ -18,8 +19,8 @@ class CulinaryGeneratorBlockEntity(
 	override val generatorType: GeneratorType = GeneratorType.CULINARY
 
 	override fun isValidInput(itemStack: ItemStack): Boolean {
-		val foodValue = itemStack.getFoodProperties(null)
-		return foodValue != null && (foodValue.nutrition > 0 || foodValue.saturation > 0f)
+		val (fePerTick, duration) = getFeValues(itemStack)
+		return fePerTick > 0 && duration > 0
 	}
 
 	override fun tryStartBurning(level: ServerLevel): Boolean {
@@ -45,12 +46,13 @@ class CulinaryGeneratorBlockEntity(
 
 			val nutrition = foodProperties.nutrition
 			val saturation = foodProperties.saturation
+			if (nutrition <= 0 || saturation <= 0f || !saturation.isFinite()) return 0 to 0
 
-			var feTotal = nutrition * saturation * 8000
-			var fePerTick = nutrition * 8
+			var feTotal = nutrition * saturation.toDouble() * 8000
+			var fePerTick = nutrition * 8L
 
 			if (feTotal > 64_000) {
-				val tier = Mth.floor((feTotal - 1) / 64_000)
+				val tier = floor((feTotal - 1) / 64_000)
 				feTotal /= (tier + 1)
 			}
 
@@ -59,9 +61,9 @@ class CulinaryGeneratorBlockEntity(
 				fePerTick /= (tier + 1)
 			}
 
-			val duration = Mth.ceil(feTotal.toDouble() / fePerTick)
+			val duration = Mth.ceil(feTotal / fePerTick)
 
-			return fePerTick to duration
+			return fePerTick.toInt() to duration
 		}
 	}
 

@@ -16,7 +16,6 @@ import net.minecraft.world.item.alchemy.Potions
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import kotlin.jvm.optionals.getOrNull
-import kotlin.math.pow
 
 class PotionGeneratorBlockEntity(
 	pos: BlockPos,
@@ -66,8 +65,11 @@ class PotionGeneratorBlockEntity(
 			return getPowerFromSteps(steps)
 		}
 
+		private const val MAX_BREWING_STEPS = 12
+
 		fun getPowerFromSteps(steps: Int): Int {
-			return 100 * Mth.ceil(4.0.pow(steps))
+			val boundedSteps = steps.coerceIn(0, MAX_BREWING_STEPS)
+			return 100 * (1 shl (boundedSteps * 2))
 		}
 
 		fun getBrewingSteps(level: Level, itemStack: ItemStack): Int {
@@ -79,23 +81,25 @@ class PotionGeneratorBlockEntity(
 			return calculateBrewingSteps(level, potion)
 		}
 
-		tailrec fun calculateBrewingSteps(
-			level: Level,
-			potion: Holder<Potion>,
-			runningTotal: Int = 0
-		): Int {
-			if (runningTotal >= 100) return runningTotal
+		fun calculateBrewingSteps(level: Level, potion: Holder<Potion>, runningTotal: Int = 0): Int {
+			val potionMixes = level.potionBrewing().potionMixes
+			val visitedPotions = mutableSetOf<Holder<Potion>>()
+			var currentPotion = potion
+			var steps = runningTotal
 
-			val brewing = level.potionBrewing()
-			val potMixes = brewing.potionMixes
+			brewingChain@ while (steps < MAX_BREWING_STEPS && visitedPotions.add(currentPotion)) {
+				for (potionMix in potionMixes) {
+					if (!potionMix.to.isHolder(currentPotion)) continue
 
-			for (potMix in potMixes) {
-				if (potMix.to.isHolder(potion)) {
-					return calculateBrewingSteps(level, potMix.from, runningTotal + 1)
+					currentPotion = potionMix.from
+					steps++
+					continue@brewingChain
 				}
+
+				break
 			}
 
-			return runningTotal
+			return steps
 		}
 
 	}

@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.level.block.state.BlockState
+import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.sqrt
 
@@ -47,25 +48,30 @@ class DisenchantmentGeneratorBlockEntity(
 		fun getPowerFromStack(itemStack: ItemStack): Int {
 			val enchantments = EnchantmentHelper.getEnchantmentsForCrafting(itemStack)
 
-			var totalPower = 0
+			var totalPower = 0L
 
 			for ((enchantment, enchantLevel) in enchantments.entrySet()) {
-				totalPower += getPowerFromEnchantment(enchantment.value(), enchantLevel)
+				totalPower += getPowerFromEnchantment(enchantment.value(), enchantLevel).toLong()
 			}
 
-			return totalPower
+			return totalPower.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
 		}
 
 		fun getPowerFromEnchantment(enchantment: Enchantment, level: Int): Int {
-			val minLevel = enchantment.minLevel
-			val maxLevel = enchantment.maxLevel
-			val weight = enchantment.weight
+			val minLevel = enchantment.minLevel.coerceAtLeast(1)
+			val maxLevel = enchantment.maxLevel.coerceAtLeast(1)
+			val weight = enchantment.weight.coerceAtLeast(1)
 
-			val a = sqrt(min(level + 1, maxLevel) / maxLevel.toDouble())
-			val b = (maxLevel * maxLevel) * (level + 1)
-			val c = minLevel / sqrt(weight.toDouble())
+			val levelsUsed = level.toLong() + 1
+			if (levelsUsed <= 0) return 0
 
-			return Mth.ceil(a * b * c) * 400
+			val levelFactor = sqrt(min(levelsUsed, maxLevel.toLong()) / maxLevel.toDouble())
+			val basePower = maxLevel.toDouble() * maxLevel * levelsUsed
+			val rarityFactor = minLevel / sqrt(weight.toDouble())
+
+			return (ceil(levelFactor * basePower * rarityFactor) * 400)
+				.coerceAtMost(Int.MAX_VALUE.toDouble())
+				.toInt()
 		}
 	}
 
