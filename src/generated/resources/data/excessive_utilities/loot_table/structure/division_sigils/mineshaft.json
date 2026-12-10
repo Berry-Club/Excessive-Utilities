@@ -6,12 +6,12 @@
       "entries": [
         {
           "type": "minecraft:empty",
-          "weight": 9549
+          "weight": 9850
         },
         {
           "type": "minecraft:item",
           "name": "excessive_utilities:division_sigil",
-          "weight": 451
+          "weight": 150
         }
       ],
       "rolls": 1.0
