@@ -77,7 +77,7 @@ abstract class MechanicalInteractorBlockEntity(
 
 	override fun serverTick(level: ServerLevel) {
 		super.serverTick(level)
-		if (isOverloaded()) return
+		if (getGpUsage() > 0.0 && isOverloaded()) return
 		if (!shouldOperate()) return
 
 		cooldown -= 1 + container.getItem(UPGRADE_SLOT).count

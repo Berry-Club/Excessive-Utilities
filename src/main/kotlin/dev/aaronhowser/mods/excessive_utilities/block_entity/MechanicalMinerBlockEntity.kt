@@ -25,6 +25,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.Unbreakable
 import net.minecraft.world.item.enchantment.EnchantmentHelper
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
 import net.neoforged.neoforge.common.util.FakePlayer
@@ -104,20 +105,34 @@ class MechanicalMinerBlockEntity(
 		if (targetState.getDestroySpeed(level, targetPos) < 0f) return
 
 		val fakePlayer = getFakePlayer(level)
-		fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, createMiningTool(level))
+		val miningTool = createMiningTool(level)
+		fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, miningTool)
 
 		val facingVector = Vec3(facing.stepX.toDouble(), facing.stepY.toDouble(), facing.stepZ.toDouble())
 		fakePlayer.setPos(targetPos.center.subtract(facingVector).subtract(0.0, fakePlayer.eyeHeight.toDouble(), 0.0))
 
-		var blockDestroyed = false
-		val droppedItems = ItemCatcher.catchEntitiesDuring {
-			blockDestroyed = fakePlayer.gameMode.destroyBlock(targetPos)
+		val internalItemHandler = super.getItemHandler(null)
+		val droppedItems = try {
+			ItemCatcher.catchEntitiesDuring {
+				fakePlayer.gameMode.destroyBlock(targetPos)
+			}
+		} finally {
+			if (fakePlayer.getItemInHand(InteractionHand.MAIN_HAND) === miningTool) {
+				fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)
+			}
+
+			for (slot in 0 until fakePlayer.inventory.containerSize) {
+				val pickedUpStack = fakePlayer.inventory.getItem(slot)
+				if (pickedUpStack.isEmpty) continue
+
+				val remainder = ItemHandlerHelper.insertItemStacked(internalItemHandler, pickedUpStack.copy(), false)
+				fakePlayer.inventory.setItem(slot, ItemStack.EMPTY)
+				if (!remainder.isEmpty) Block.popResource(level, blockPos, remainder)
+			}
 		}
 
-		if (!blockDestroyed) return
-
 		for (itemEntity in droppedItems) {
-			val remainder = ItemHandlerHelper.insertItemStacked(super.getItemHandler(null), itemEntity.item.copy(), false)
+			val remainder = ItemHandlerHelper.insertItemStacked(internalItemHandler, itemEntity.item.copy(), false)
 			if (remainder.isEmpty) {
 				itemEntity.discard()
 			} else {
