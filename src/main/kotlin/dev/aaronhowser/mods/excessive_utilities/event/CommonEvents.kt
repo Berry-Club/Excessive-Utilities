@@ -33,6 +33,7 @@ import dev.aaronhowser.mods.excessive_utilities.item.*
 import dev.aaronhowser.mods.excessive_utilities.packet.ModPacketHandler
 import dev.aaronhowser.mods.excessive_utilities.registry.*
 import net.minecraft.core.component.DataComponents
+import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.inventory.AnvilMenu
@@ -381,11 +382,13 @@ object CommonEvents {
 		if (leftStack.isItem(ModItemTagsProvider.INFINITE_ENCHANT_STACKING) && rightStack.isItem(Items.ENCHANTED_BOOK)) {
 			val currentEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(leftStack)
 			val bookEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(rightStack)
+			if (bookEnchantments.isEmpty) return
 
 			val newEnchantments = ItemEnchantments.Mutable(currentEnchantments)
 			var operationCost = leftStack.getOrDefault(DataComponents.REPAIR_COST, 0).toLong()
 			operationCost += rightStack.getOrDefault(DataComponents.REPAIR_COST, 0).toLong()
 
+			var hasChanges = false
 			for ((enchantment, level) in bookEnchantments.entrySet()) {
 				val currentLevel = newEnchantments.getLevel(enchantment)
 				val newLevel = if (currentLevel < enchantment.value().maxLevel) {
@@ -396,18 +399,40 @@ object CommonEvents {
 					}
 				} else {
 					val combinedLevel = currentLevel.toLong() + level
-					combinedLevel.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+					combinedLevel.coerceAtMost(255L).toInt()
 				}
 
-				newEnchantments.set(enchantment, newLevel)
+				val cappedLevel = newLevel.coerceAtMost(255)
+				if (cappedLevel == currentLevel) continue
+
+				newEnchantments.set(enchantment, cappedLevel)
+				hasChanges = true
 
 				val costPerLevel = maxOf(1, enchantment.value().anvilCost / 2)
-				val enchantmentCost = costPerLevel.toLong() * newLevel
+				val enchantmentCost = costPerLevel.toLong() * cappedLevel
 				operationCost += enchantmentCost.coerceAtMost(Long.MAX_VALUE - operationCost)
 			}
 
 			val output = leftStack.copy()
 			EnchantmentHelper.setEnchantments(output, newEnchantments.toImmutable())
+
+			val requestedName = event.name
+			if (requestedName.isNullOrBlank()) {
+				if (leftStack.has(DataComponents.CUSTOM_NAME)) {
+					output.remove(DataComponents.CUSTOM_NAME)
+					operationCost += 1L.coerceAtMost(Long.MAX_VALUE - operationCost)
+					hasChanges = true
+				}
+			} else if (requestedName != leftStack.hoverName.string) {
+				output.set(DataComponents.CUSTOM_NAME, Component.literal(requestedName))
+				operationCost += 1L.coerceAtMost(Long.MAX_VALUE - operationCost)
+				hasChanges = true
+			}
+
+			if (!hasChanges) {
+				event.isCanceled = true
+				return
+			}
 
 			val previousRepairCost = maxOf(
 				leftStack.getOrDefault(DataComponents.REPAIR_COST, 0),

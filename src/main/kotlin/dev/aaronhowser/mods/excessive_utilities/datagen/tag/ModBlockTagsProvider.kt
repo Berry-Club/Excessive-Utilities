@@ -151,6 +151,7 @@ class ModBlockTagsProvider(
 				ModBlocks.RAINBOW_STONE,
 				ModBlocks.CARVED_GLASS,
 				ModBlocks.EDGED_GLASS,
+				ModBlocks.GLASS_BRICKS,
 				ModBlocks.GOLDEN_EDGED_GLASS,
 				ModBlocks.GLOWING_GLASS,
 				ModBlocks.HEART_GLASS,
@@ -185,6 +186,7 @@ class ModBlockTagsProvider(
 			.add(
 				ModBlocks.CARVED_GLASS,
 				ModBlocks.EDGED_GLASS,
+				ModBlocks.GLASS_BRICKS,
 				ModBlocks.GOLDEN_EDGED_GLASS,
 				ModBlocks.GLOWING_GLASS,
 				ModBlocks.HEART_GLASS,
@@ -258,6 +260,11 @@ class ModBlockTagsProvider(
 				ModBlocks.CREATIVE_MILL,
 				ModBlocks.RESONATOR,
 				ModBlocks.WIRELESS_FE_TRANSMITTER,
+				ModBlocks.ENDER_PORCUPINE,
+				ModBlocks.MECHANICAL_MINER,
+				ModBlocks.MECHANICAL_USER,
+				ModBlocks.CRUSHER,
+				ModBlocks.FURNACE,
 				ModBlocks.ENCHANTER
 			)
 
@@ -545,26 +552,6 @@ class ModBlockTagsProvider(
 		tag(PAINTBRUSH_BLACKLIST)
 
 		tag(MECHANICAL_MINER_BLACKLIST)
-
-		tag(PAINTBRUSH_WOOLS)
-			.add(
-				Blocks.WHITE_WOOL,
-				Blocks.ORANGE_WOOL,
-				Blocks.MAGENTA_WOOL,
-				Blocks.LIGHT_BLUE_WOOL,
-				Blocks.YELLOW_WOOL,
-				Blocks.LIME_WOOL,
-				Blocks.PINK_WOOL,
-				Blocks.GRAY_WOOL,
-				Blocks.LIGHT_GRAY_WOOL,
-				Blocks.CYAN_WOOL,
-				Blocks.PURPLE_WOOL,
-				Blocks.BLUE_WOOL,
-				Blocks.BROWN_WOOL,
-				Blocks.GREEN_WOOL,
-				Blocks.RED_WOOL,
-				Blocks.BLACK_WOOL
-			)
 	}
 
 	companion object {

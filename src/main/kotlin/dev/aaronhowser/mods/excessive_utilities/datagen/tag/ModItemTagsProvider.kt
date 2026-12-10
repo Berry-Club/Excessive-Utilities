@@ -207,7 +207,7 @@ class ModItemTagsProvider(
 			.add(ModBlocks.MAGICAL_WOOD.asItem())
 
 		tag(ItemTags.PLANKS)
-			.add(ModBlocks.MAGICAL_WOOD.asItem())
+			.add(ModBlocks.MAGICAL_PLANKS.asItem())
 			.add(*ModBlocks.COLORED_PLANKS.map { it.value.asItem() }.toTypedArray())
 
 		val enchantableSpikes = arrayOf(
@@ -466,7 +466,7 @@ class ModItemTagsProvider(
 		val SPICES_OF_AIR = create("spices_of_air")
 
 		val RING_CURIO = curio("ring")
-		val ATHENA_COMPATIBLE = curio("athena_compatible")
+		val ATHENA_COMPATIBLE = create("athena_compatible")
 
 		val GP_PRODUCER = create("gp_producer")
 		val ENDER_QUARRY_UPGRADE = create("ender_quarry_upgrade")

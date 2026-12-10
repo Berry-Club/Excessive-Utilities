@@ -122,7 +122,9 @@ class WateringCanItem(
 
 			val stateThere = level.getBlockState(pos)
 
-			stateThere.randomTick(level, pos, level.random)
+			if (stateThere.isRandomlyTicking) {
+				stateThere.randomTick(level, pos, level.random)
+			}
 
 			if (stateThere.isBlock(Blocks.FIRE)) {
 				level.removeBlock(pos, false)
@@ -149,6 +151,7 @@ class WateringCanItem(
 	}
 
 	private fun getWaterPerTick(): Int {
+		if (!ServerConfig.CONFIG_SPEC.isLoaded) return 10
 		return if (isReinforced) {
 			ServerConfig.CONFIG.reinforcedWateringCanWaterUsagePerTick.get()
 		} else {
@@ -162,7 +165,7 @@ class WateringCanItem(
 		if (!usesWater()) return false
 
 		val heldWater = stack.get(ModDataComponents.TANK) ?: return true
-		return heldWater.amount <= getWaterPerTick()
+		return heldWater.amount < getWaterPerTick()
 	}
 
 	private fun isFull(stack: ItemStack): Boolean {
@@ -184,8 +187,8 @@ class WateringCanItem(
 
 		if (!level.getFluidState(pos).isFluid(FluidTags.WATER)) return false
 
-		val heldWater = stack.get(ModDataComponents.TANK) ?: return false
-		val newAmount = minOf(heldWater.amount + 1000, MAX_WATER)
+		val heldAmount = stack.get(ModDataComponents.TANK)?.amount ?: 0
+		val newAmount = heldAmount.coerceIn(0, MAX_WATER - 1000) + 1000
 		val newFluidStack = FluidStack(Fluids.WATER, newAmount)
 		stack.set(ModDataComponents.TANK, SimpleFluidContent.copyOf(newFluidStack))
 

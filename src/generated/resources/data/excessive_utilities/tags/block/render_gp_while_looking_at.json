@@ -11,6 +11,11 @@
     "excessive_utilities:creative_mill",
     "excessive_utilities:resonator",
     "excessive_utilities:wireless_fe_transmitter",
+    "excessive_utilities:ender_porcupine",
+    "excessive_utilities:mechanical_miner",
+    "excessive_utilities:mechanical_user",
+    "excessive_utilities:crusher",
+    "excessive_utilities:furnace",
     "excessive_utilities:enchanter"
   ]
 }

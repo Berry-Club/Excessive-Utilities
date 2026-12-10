@@ -487,7 +487,7 @@ class ServerConfig(
 
 			tlmChunkDistance = builder
 				.comment("How many chunks are between each player's \"home location\" in The Last Millennium")
-				.defineInRange("tlmChunkDistance", 1024, 2, 100)
+				.defineInRange("tlmChunkDistance", 1024, 2, 4096)
 
 			oilyFireDamageFactor = builder
 				.comment("How much to multiply incoming fire damage when you have the Oily potion applied")
