@@ -7,6 +7,7 @@ import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.Tag
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
@@ -25,11 +26,8 @@ class EnderCollectorBlockEntity(
 
 	override val syncImmediately: Boolean = true
 
-	var radius: Double = 0.5
-		private set(value) {
-			field = value
-			setChanged()
-		}
+	var radius: Double = MIN_RADIUS
+		private set
 
 	fun cycleRadius(reverse: Boolean) {
 		if (reverse) {
@@ -39,6 +37,7 @@ class EnderCollectorBlockEntity(
 			val new = radius + 0.5
 			radius = if (new > MAX_RADIUS) MIN_RADIUS else new
 		}
+		setChanged()
 	}
 
 	private fun serverTick(level: ServerLevel) {
@@ -91,7 +90,12 @@ class EnderCollectorBlockEntity(
 	override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.loadAdditional(tag, registries)
 
-		radius = tag.getDouble(RADIUS_NBT)
+		val savedRadius = if (tag.contains(RADIUS_NBT, Tag.TAG_ANY_NUMERIC.toInt())) {
+			tag.getDouble(RADIUS_NBT)
+		} else {
+			MIN_RADIUS
+		}
+		radius = if (savedRadius.isFinite()) savedRadius.coerceIn(MIN_RADIUS, MAX_RADIUS) else MIN_RADIUS
 	}
 
 	companion object {

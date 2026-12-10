@@ -7,7 +7,6 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
-import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.energy.IEnergyStorage
 
 class QuantumQuarryActuatorBlockEntity(
@@ -42,11 +41,12 @@ class QuantumQuarryActuatorBlockEntity(
 	companion object {
 		const val QUANTUM_QUARRY_POS_NBT = "QuantumQuarryPos"
 
-		@Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
 		fun getEnergyCapability(actuator: QuantumQuarryActuatorBlockEntity, direction: Direction?): IEnergyStorage? {
 			val level = actuator.level ?: return null
 			val quarryPos = actuator.quantumQuarryPos ?: return null
-			return level.getCapability(Capabilities.EnergyStorage.BLOCK, quarryPos, direction)
+			if (quarryPos == actuator.blockPos || !level.isLoaded(quarryPos)) return null
+			val quarry = level.getBlockEntity(quarryPos) as? QuantumQuarryBlockEntity ?: return null
+			return quarry.getEnergyCapability(direction)
 		}
 	}
 
