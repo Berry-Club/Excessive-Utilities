@@ -52,7 +52,6 @@ class FurnaceFuelGeneratorBlockEntity(
 			inputStack.shrink(1)
 		}
 
-		setChanged()
 
 		return true
 	}

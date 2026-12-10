@@ -38,7 +38,6 @@ class RainbowGeneratorBlockEntity(
 			fePerTick = ServerConfig.CONFIG.rainbowGeneratorFePerTick.get()
 			burnTimeRemaining = 1
 			network.rainbowGeneratedThisTick = true
-			setChanged()
 		}
 
 		return shouldGenerate

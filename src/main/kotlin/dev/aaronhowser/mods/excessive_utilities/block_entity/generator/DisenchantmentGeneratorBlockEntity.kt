@@ -39,7 +39,6 @@ class DisenchantmentGeneratorBlockEntity(
 		burnTimeRemaining = Mth.ceil(totalPower / fePerTick.toDouble())
 
 		inputStack.shrink(1)
-		setChanged()
 
 		return true
 	}

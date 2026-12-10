@@ -68,7 +68,6 @@ class MagmaticGeneratorBlockEntity(
 		burnTimeRemaining = recipe.duration
 
 		tank.drain(recipe.fluidIngredient.amount(), IFluidHandler.FluidAction.EXECUTE)
-		setChanged()
 
 		return true
 	}

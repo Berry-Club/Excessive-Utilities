@@ -35,7 +35,6 @@ class CulinaryGeneratorBlockEntity(
 		this.burnTimeRemaining = duration
 
 		inputStack.shrink(1)
-		setChanged()
 
 		return true
 	}

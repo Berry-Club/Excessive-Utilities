@@ -41,7 +41,6 @@ open class SingleInputDataDrivenGeneratorBlockEntity(
 		burnTimeRemaining = recipe.duration
 
 		inputStack.shrink(1)
-		setChanged()
 
 		return true
 	}

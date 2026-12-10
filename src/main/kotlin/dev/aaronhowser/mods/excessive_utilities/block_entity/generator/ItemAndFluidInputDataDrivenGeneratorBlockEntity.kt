@@ -78,7 +78,6 @@ open class ItemAndFluidInputDataDrivenGeneratorBlockEntity(
 
 		inputItemStack.shrink(1)
 		tank.drain(recipe.fluidIngredient.amount(), IFluidHandler.FluidAction.EXECUTE)
-		setChanged()
 
 		return true
 	}
