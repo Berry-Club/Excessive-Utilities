@@ -2,6 +2,7 @@ package dev.aaronhowser.mods.excessive_utilities.block
 
 import com.mojang.authlib.GameProfile
 import dev.aaronhowser.mods.excessive_utilities.block_entity.SpikeBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.datagen.datapack.ModDamageTypeProvider
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
@@ -100,7 +101,11 @@ class SpikeBlock(
 			null
 		}
 		val playerAttack = if (fakePlayer != null) level.damageSources().playerAttack(fakePlayer) else null
-		val damageSource = if (killsAsPlayer && playerAttack != null) playerAttack else level.damageSources().cactus()
+		val damageSource = if (killsAsPlayer && playerAttack != null) {
+			playerAttack
+		} else {
+			level.damageSources().source(ModDamageTypeProvider.SPIKE)
+		}
 
 		var damage = damagePerHit
 		if (hasEnchantments) {

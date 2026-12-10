@@ -6,6 +6,7 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.data.PackOutput
 import net.minecraft.data.tags.DamageTypeTagsProvider
 import net.minecraft.tags.DamageTypeTags
+import net.neoforged.neoforge.common.Tags
 import net.neoforged.neoforge.common.data.ExistingFileHelper
 import java.util.concurrent.CompletableFuture
 
@@ -23,7 +24,16 @@ class ModDamageTypeTagsProvider(
 			.add(ModDamageTypeProvider.DOOM, ModDamageTypeProvider.DARKNESS)
 
 		tag(DamageTypeTags.NO_KNOCKBACK)
-			.add(ModDamageTypeProvider.DOOM, ModDamageTypeProvider.DARKNESS)
+			.add(ModDamageTypeProvider.DOOM, ModDamageTypeProvider.DARKNESS, ModDamageTypeProvider.SPIKE)
+
+		tag(DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES)
+			.add(ModDamageTypeProvider.SPIKE)
+
+		tag(Tags.DamageTypes.IS_ENVIRONMENT)
+			.add(ModDamageTypeProvider.SPIKE)
+
+		tag(Tags.DamageTypes.IS_PHYSICAL)
+			.add(ModDamageTypeProvider.SPIKE)
 
 		tag(DamageTypeTags.BYPASSES_ARMOR)
 			.add(ModDamageTypeProvider.DOOM, ModDamageTypeProvider.DARKNESS)

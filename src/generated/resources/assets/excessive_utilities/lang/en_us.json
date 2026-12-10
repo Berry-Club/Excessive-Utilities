@@ -526,6 +526,8 @@
   "container.excessive_utilities.demon_crafting": "Get by throwing the Golden form into Lava while in the Nether!",
   "death.attack.eu_darkness": "%s was eaten by a Grue.",
   "death.attack.eu_doom": "%s met their doom.",
+  "death.attack.eu_spike": "%s was impaled on a spike.",
+  "death.attack.eu_spike.player": "%s was impaled on a spike while trying to escape %s.",
   "effect.excessive_utilities.doom": "Doom",
   "effect.excessive_utilities.gravity": "Gravity",
   "effect.excessive_utilities.greek_fire": "Greek Fire",

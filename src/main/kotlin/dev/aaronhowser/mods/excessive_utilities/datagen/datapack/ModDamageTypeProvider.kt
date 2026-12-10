@@ -13,6 +13,7 @@ object ModDamageTypeProvider {
 
 	val DOOM = createRk("doom")
 	val DARKNESS = createRk("darkness")
+	val SPIKE = createRk("spike")
 
 	fun bootstrap(context: BootstrapContext<DamageType>) {
 		context.register(
@@ -28,6 +29,14 @@ object ModDamageTypeProvider {
 			DamageType(
 				"eu_darkness",
 				0f
+			)
+		)
+
+		context.register(
+			SPIKE,
+			DamageType(
+				"eu_spike",
+				0.1f
 			)
 		)
 	}
