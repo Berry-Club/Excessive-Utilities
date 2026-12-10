@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.Holder
 import net.minecraft.core.HolderLookup
-import net.minecraft.core.registries.Registries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.Difficulty
@@ -25,8 +24,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.SwordItem
-import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.storage.loot.LootParams
@@ -37,10 +36,13 @@ import net.neoforged.neoforge.common.CommonHooks
 import net.neoforged.neoforge.common.extensions.IOwnedSpawner
 import net.neoforged.neoforge.common.util.FakePlayer
 import net.neoforged.neoforge.event.EventHooks
+import net.neoforged.neoforge.items.IItemHandler
+import net.neoforged.neoforge.items.IItemHandlerModifiable
 import net.neoforged.neoforge.items.ItemHandlerHelper
 import java.lang.ref.WeakReference
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
@@ -87,48 +89,76 @@ class PeacefulTableBlockEntity(
 
 		val fakePlayer = this.fakePlayer?.get() ?: return
 
-		val adjacentInventories = Direction.entries
-			.mapNotNull { direction ->
-				level.getCapability(Capabilities.ItemHandler.BLOCK, blockPos.relative(direction), direction.opposite)
+		val adjacentInventories = mutableListOf<IItemHandler>()
+		var swordInventory: IItemHandler? = null
+		var swordSlot = -1
+		var sword = ItemStack.EMPTY
+
+		for (direction in Direction.entries) {
+			val inventory = level.getCapability(
+				Capabilities.ItemHandler.BLOCK,
+				blockPos.relative(direction),
+				direction.opposite
+			) ?: continue
+			adjacentInventories.add(inventory)
+
+			if (swordInventory != null) continue
+			for (slot in 0 until inventory.slots) {
+				val stack = inventory.getStackInSlot(slot)
+				if (stack.item !is SwordItem) continue
+
+				if (inventory !is IItemHandlerModifiable) {
+					if (!inventory.isItemValid(slot, stack)) continue
+					if (inventory.extractItem(slot, 1, true).isEmpty) continue
+				}
+
+				swordInventory = inventory
+				swordSlot = slot
+				sword = stack.copy()
+				break
 			}
-
-		val sword = adjacentInventories
-			.asSequence()
-			.flatMap { inventory ->
-				(0 until inventory.slots).asSequence().map { inventory.getStackInSlot(it) }
-			}
-			.firstOrNull { it.item is SwordItem }
-
-		fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, sword ?: ItemStack.EMPTY)
-
-		if (sword == null) {
-			return
 		}
 
+		val inventory = swordInventory ?: return
 		val mob = getMobToSpawn(this) ?: return
 
-		val drops = getDrops(mob, fakePlayer)
-		var dropsInserted = false
+		fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, sword)
+		try {
+			val hitsToKill = getHitsToKill(fakePlayer, mob)
+			if (hitsToKill <= 0) return
 
-		for (drop in drops) {
-			val countBefore = drop.count
-			var copy = drop.copy()
+			var dropsInserted = false
+			for (drop in getDrops(mob, fakePlayer)) {
+				var remainder = drop.copy()
 
-			for (inv in adjacentInventories) {
-				if (copy.isEmpty) break
+				for (adjacentInventory in adjacentInventories) {
+					if (remainder.isEmpty) break
+					remainder = ItemHandlerHelper.insertItemStacked(adjacentInventory, remainder, false)
+				}
 
-				copy = ItemHandlerHelper.insertItemStacked(inv, copy, false)
+				if (remainder.count < drop.count) dropsInserted = true
 			}
 
-			val countAfter = copy.count
-			if (countAfter < countBefore) dropsInserted = true
-		}
+			if (!dropsInserted || !ItemStack.matches(inventory.getStackInSlot(swordSlot), sword)) return
 
-		if (dropsInserted) {
-			damageSword(sword, fakePlayer, mob)
-		}
+			if (inventory is IItemHandlerModifiable) {
+				sword.hurtAndBreak(hitsToKill, fakePlayer, EquipmentSlot.MAINHAND)
+				inventory.setStackInSlot(swordSlot, sword)
+			} else {
+				val extractedSword = inventory.extractItem(swordSlot, 1, false)
+				if (extractedSword.isEmpty) return
 
+				extractedSword.hurtAndBreak(hitsToKill, fakePlayer, EquipmentSlot.MAINHAND)
+				if (!extractedSword.isEmpty) {
+					val remainder = inventory.insertItem(swordSlot, extractedSword, false)
+					if (!remainder.isEmpty) Block.popResource(level, blockPos, remainder)
+				}
+			}
+		} finally {
+			fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)
+		}
 	}
+
 
 	override fun getOwner(): Either<BlockEntity, Entity> {
 		return Either.left(this)
@@ -147,6 +177,7 @@ class PeacefulTableBlockEntity(
 
 	companion object {
 		const val UUID_NBT = "UUID"
+		private const val MAX_HITS_TO_KILL = 1_000
 
 		fun tick(
 			level: Level,
@@ -198,38 +229,25 @@ class PeacefulTableBlockEntity(
 			return mob
 		}
 
-		/**
-		 * @return true if the sword had enough health to kill the mob, false otherwise
-		 */
-		private fun damageSword(swordStack: ItemStack, fakePlayer: FakePlayer, mob: Mob): Boolean {
+		private fun getHitsToKill(fakePlayer: FakePlayer, mob: Mob): Int {
 			val damage = fakePlayer.getAttributeValue(Attributes.ATTACK_DAMAGE)
 			val armor = mob.getAttributeValue(Attributes.ARMOR)
 			val toughness = mob.getAttributeValue(Attributes.ARMOR_TOUGHNESS)
 
 			val damageReduction = min(
-				8.0,
+				80.0,
 				max(
 					(4.0 / 5.0) * armor,
 					4.0 * armor - ((16.0 * damage) / (toughness + 8.0))
 				)
-			) / 100.0
+			).coerceAtLeast(0.0) / 100.0
 
 			val effectiveDamage = damage * (1.0 - damageReduction)
-			val hitsToKill = (mob.health / effectiveDamage).toInt()
+			if (!effectiveDamage.isFinite() || effectiveDamage <= 0.0) return 0
 
-			val unbreaking = mob.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.UNBREAKING)
-			val unbreakingLevel = swordStack.getEnchantmentLevel(unbreaking)
-
-			for (i in 0 until hitsToKill) {
-				val chanceToNotDamage = 1.0 / (unbreakingLevel + 1)
-				if (mob.random.nextDouble() > chanceToNotDamage) continue
-
-				swordStack.hurtAndBreak(1, fakePlayer, EquipmentSlot.MAINHAND)
-				if (swordStack.isEmpty) break
-			}
-
-			return !swordStack.isEmpty
+			return ceil(mob.health / effectiveDamage).toInt().coerceIn(1, MAX_HITS_TO_KILL)
 		}
+
 
 		private fun getDrops(mob: Mob, fakePlayer: FakePlayer): List<ItemStack> {
 			val level = mob.level() as? ServerLevel ?: return emptyList()
