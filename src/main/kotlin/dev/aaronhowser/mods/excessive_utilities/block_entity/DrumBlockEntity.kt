@@ -16,6 +16,7 @@ import net.minecraft.world.Clearable
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockAndTintGetter
 import net.minecraft.world.level.block.state.BlockState
+import net.neoforged.neoforge.fluids.FluidStack
 import net.neoforged.neoforge.fluids.SimpleFluidContent
 import net.neoforged.neoforge.fluids.capability.IFluidHandler
 import java.util.function.IntSupplier
@@ -39,15 +40,56 @@ class DrumBlockEntity(
 			else -> IntSupplier { 0 }
 		}
 
+	private val isCreative = blockState.block == ModBlocks.CREATIVE_DRUM.get()
+
 	val tank: ConfigurableFluidTank =
 		object : ConfigurableFluidTank(capacityGetter) {
+			override fun getFluid(): FluidStack {
+				val storedFluid = super.getFluid()
+				if (!isCreative || storedFluid.isEmpty || storedFluid.amount == capacity) return storedFluid
+
+				return storedFluid.copyWithAmount(capacity)
+			}
+
+			override fun getFluidAmount(): Int {
+				val storedAmount = super.getFluidAmount()
+				return if (isCreative && storedAmount > 0) capacity else storedAmount
+			}
+
+			override fun getFluidInTank(tank: Int): FluidStack = fluid
+
+			override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {
+				if (!isCreative) return super.fill(resource, action)
+				if (resource.isEmpty) return 0
+
+				val storedFluid = super.getFluid()
+				if (!storedFluid.isEmpty && !FluidStack.isSameFluidSameComponents(storedFluid, resource)) return 0
+
+				if (storedFluid.isEmpty && action.execute()) {
+					setFromFluidContent(SimpleFluidContent.copyOf(resource.copyWithAmount(capacity)))
+				}
+
+				return resource.amount
+			}
+
+			override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack {
+				if (!isCreative) return super.drain(maxDrain, action)
+				if (maxDrain <= 0) return FluidStack.EMPTY
+
+				return super.getFluid().copyWithAmount(maxDrain)
+			}
+
 			override fun onContentsChanged() {
 				setChanged()
 			}
 		}
 
 	override fun clearContent() {
-		tank.drain(Int.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE)
+		if (isCreative) {
+			tank.setFromFluidContent(SimpleFluidContent.EMPTY)
+		} else {
+			tank.drain(Int.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE)
+		}
 	}
 
 	override fun applyImplicitComponents(componentInput: DataComponentInput) {
@@ -96,6 +138,8 @@ class DrumBlockEntity(
 			itemStack: ItemStack,
 			tintIndex: Int
 		): Int {
+			if (tintIndex != 1) return 0xFFFFFFFF.toInt()
+
 			val content = itemStack.get(ModDataComponents.TANK) ?: return 0xFFFFFFFF.toInt()
 			if (content.isEmpty) return 0xFFFFFFFF.toInt()
 
