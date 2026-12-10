@@ -27,7 +27,7 @@ sealed class TransferNodePing(
 
 	protected fun getMarchableDirections(level: Level): List<Direction> {
 		return getNextDirections(level).filter { direction ->
-			canMarchTo(level, currentPingPos.relative(direction))
+			canMarchTo(level, currentPingPos.relative(direction), direction)
 		}
 	}
 
@@ -41,13 +41,31 @@ sealed class TransferNodePing(
 		cameFromDirection = cameFrom
 	}
 
-	private fun canMarchTo(level: Level, pos: BlockPos): Boolean {
-		val block = level.getBlockState(pos).block
-		return block is TransferPipeBlock || block is TransferNodeBlock
+	private fun canMarchTo(level: Level, pos: BlockPos, marchDirection: Direction): Boolean {
+		if (!level.isLoaded(pos)) return false
+
+		val state = level.getBlockState(pos)
+		return when (state.block) {
+			is TransferPipeBlock -> {
+				val incomingProperty = TransferPipeBlock.CONNECTIONS[marchDirection.opposite.ordinal]
+				state.getValue(incomingProperty).allowsTravel
+			}
+
+			is TransferNodeBlock -> {
+				state.getValue(TransferNodeBlock.PLACED_ON) != marchDirection.opposite
+			}
+
+			else -> false
+		}
 	}
 
 	/** @return A list of directions that Transfer Pipes are allowed to search from, or that the Ping can march to */
 	fun getNextDirections(level: Level): List<Direction> {
+		if (!level.isLoaded(currentPingPos)) {
+			reset()
+			return emptyList()
+		}
+
 		val stateAtPingPos = level.getBlockState(currentPingPos)
 		val block = stateAtPingPos.block
 

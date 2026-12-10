@@ -72,10 +72,13 @@ class TransferPipeBlock : Block(Properties.of().strength(0.5f).noOcclusion()) {
 	): ItemInteractionResult {
 		if (!stack.isItem(Tags.Items.TOOLS_WRENCH)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
 
-		if (level.isServerSide) {
-			val delta = pos.center.vectorTo(hitResult.location)
-			val direction = Direction.getNearest(delta)
+		val delta = pos.center.vectorTo(hitResult.location)
+		val direction = Direction.getNearest(delta)
 
+		val currentConnection = state.getValue(CONNECTIONS[direction.ordinal])
+		if (currentConnection == ConnectionType.NONE) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+
+		if (level.isServerSide) {
 			toggleBlocked(level, pos, direction)
 		}
 
@@ -141,13 +144,13 @@ class TransferPipeBlock : Block(Properties.of().strength(0.5f).noOcclusion()) {
 
 			for (dir in Direction.entries) {
 				val property = CONNECTIONS[dir.ordinal]
+				val canConnect = canConnectTo(level, pos, dir)
 				val isBlocked = state.getValue(property) == ConnectionType.BLOCKED
-				if (isBlocked) continue
 
-				state = if (canConnectTo(level, pos, dir)) {
-					state.setValue(property, ConnectionType.CONNECTED)
-				} else {
-					state.setValue(property, ConnectionType.NONE)
+				state = when {
+					!canConnect -> state.setValue(property, ConnectionType.NONE)
+					isBlocked -> state
+					else -> state.setValue(property, ConnectionType.CONNECTED)
 				}
 			}
 
@@ -172,20 +175,32 @@ class TransferPipeBlock : Block(Properties.of().strength(0.5f).noOcclusion()) {
 		}
 
 		fun toggleBlocked(level: Level, pipePos: BlockPos, direction: Direction) {
-			var state = level.getBlockState(pipePos)
+			val state = level.getBlockState(pipePos)
 			if (state.block !is TransferPipeBlock) return
 
 			val property = CONNECTIONS[direction.ordinal]
 			val currentConnection = state.getValue(property)
 
-			state = when (currentConnection) {
+			val targetConnection = when (currentConnection) {
 				ConnectionType.NONE -> return
-				ConnectionType.BLOCKED -> state.setValue(property, ConnectionType.NONE)
-				ConnectionType.CONNECTED -> state.setValue(property, ConnectionType.BLOCKED)
+				ConnectionType.BLOCKED -> ConnectionType.CONNECTED
+				ConnectionType.CONNECTED -> ConnectionType.BLOCKED
 			}
 
-			val newState = updateConnections(level, pipePos, state)
+			val newState = updateConnections(level, pipePos, state.setValue(property, targetConnection))
 			level.setBlockAndUpdate(pipePos, newState)
+
+			val neighborPos = pipePos.relative(direction)
+			val neighborState = level.getBlockState(neighborPos)
+			if (neighborState.block is TransferPipeBlock) {
+				val oppositeProperty = CONNECTIONS[direction.opposite.ordinal]
+				val updatedNeighbor = updateConnections(
+					level,
+					neighborPos,
+					neighborState.setValue(oppositeProperty, targetConnection)
+				)
+				level.setBlockAndUpdate(neighborPos, updatedNeighbor)
+			}
 		}
 	}
 
