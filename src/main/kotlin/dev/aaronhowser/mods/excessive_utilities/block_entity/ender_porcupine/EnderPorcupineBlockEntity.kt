@@ -1,7 +1,6 @@
 package dev.aaronhowser.mods.excessive_utilities.block_entity.ender_porcupine
 
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
-import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isTrue
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toBlockPos
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.GpDrainBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.config.ServerConfig
@@ -13,10 +12,12 @@ import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Vec3i
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.Tag
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.MenuProvider
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
@@ -37,54 +38,56 @@ class EnderPorcupineBlockEntity(
 ) : GpDrainBlockEntity(ModBlockEntityTypes.ENDER_PORCUPINE.get(), pos, blockState), MenuProvider {
 
 	var minimumOffset: BlockPos = BlockPos(-2, -2, -2)
-		set(value) {
-			field = value
-			setChanged()
-			updateOffsets()
-		}
+		private set
 
 	var maximumOffset: BlockPos = BlockPos(2, 2, 2)
-		set(value) {
-			field = value
-			setChanged()
-			updateOffsets()
-		}
-
-	var allOffsets: List<BlockPos> = emptyList()
 		private set
+
 
 	private val itemHandlers: MutableMap<Direction?, IItemHandler> = mutableMapOf()
 	private val fluidHandlers: MutableMap<Direction?, IFluidHandler> = mutableMapOf()
 	private val energyHandlers: MutableMap<Direction?, IEnergyStorage> = mutableMapOf()
 
-	init {
-		updateOffsets()
-	}
-
-	private fun updateOffsets() {
-		allOffsets = BlockPos.betweenClosed(minimumOffset, maximumOffset)
-			.map(BlockPos::immutable)
-			.sortedByDescending(BlockPos::getY)
-	}
-
 	fun getCurrentOffset(): Vec3i {
-		val volume = allOffsets.size
-		if (volume == 0) return Vec3i.ZERO
-		if (volume == 1) return allOffsets[0]
+		val minimumX = minOf(minimumOffset.x, maximumOffset.x)
+		val minimumZ = minOf(minimumOffset.z, maximumOffset.z)
+		val maximumY = maxOf(minimumOffset.y, maximumOffset.y)
+		val width = (maximumOffset.x - minimumOffset.x).absoluteValue + 1
+		val height = (maximumOffset.y - minimumOffset.y).absoluteValue + 1
+		val depth = (maximumOffset.z - minimumOffset.z).absoluteValue + 1
+		val layerSize = width * depth
+		val volume = layerSize * height
+		if (volume == 1) return BlockPos(minimumX, maximumY, minimumZ)
 
-		val level = level ?: return Vec3i.ZERO
-		val ticksPerStep = ServerConfig.CONFIG.enderPorcupineMarchTime.get()
-		val step = (level.gameTime / ticksPerStep).toInt()
-		val index = step % volume
+		val currentLevel = level ?: return Vec3i.ZERO
+		val ticksPerStep = ServerConfig.CONFIG.enderPorcupineMarchTime.get().coerceAtLeast(1)
+		val step = currentLevel.gameTime / ticksPerStep
+		val index = Math.floorMod(step, volume.toLong()).toInt()
 
-		return allOffsets[index]
+		return BlockPos(
+			minimumX + index % width,
+			maximumY - index / layerSize,
+			minimumZ + (index % layerSize) / width
+		)
 	}
+
 
 	fun getLinkedPosition(): BlockPos = blockPos.offset(getCurrentOffset())
 
 	override fun getGpUsage(): Double {
 		val offset = getCurrentOffset()
 		return offset.x.absoluteValue + offset.y.absoluteValue + offset.z.absoluteValue.toDouble()
+	}
+
+	private fun canAccessTarget(linkedPosition: BlockPos): Boolean {
+		if (linkedPosition == blockPos) return false
+		if (getGpUsage() > 0.0 && isOverloaded()) return false
+		val currentLevel = level ?: return false
+		if (!currentLevel.isLoaded(linkedPosition)) return false
+		val stateThere = currentLevel.getBlockState(linkedPosition)
+		if (stateThere.block == blockState.block) return false
+		if (stateThere.isBlock(ModBlockTagsProvider.ENDER_PORCUPINE_BLACKLIST)) return false
+		return true
 	}
 
 	fun getItemHandler(direction: Direction?): IItemHandler {
@@ -98,8 +101,7 @@ class EnderPorcupineBlockEntity(
 
 	fun findTargetItemHandler(direction: Direction?): IItemHandler? {
 		val linkedPosition = getLinkedPosition()
-		val stateThere = level?.getBlockState(linkedPosition)
-		if (stateThere?.isBlock(ModBlockTagsProvider.ENDER_PORCUPINE_BLACKLIST).isTrue()) return null
+		if (!canAccessTarget(linkedPosition)) return null
 
 		return level?.getCapability(Capabilities.ItemHandler.BLOCK, linkedPosition, direction)
 	}
@@ -115,9 +117,7 @@ class EnderPorcupineBlockEntity(
 
 	fun findTargetFluidHandler(direction: Direction?): IFluidHandler? {
 		val linkedPosition = getLinkedPosition()
-		val stateThere = level?.getBlockState(linkedPosition)
-		if (stateThere?.isBlock(ModBlockTagsProvider.ENDER_PORCUPINE_BLACKLIST).isTrue()) return null
-
+		if (!canAccessTarget(linkedPosition)) return null
 
 		return level?.getCapability(Capabilities.FluidHandler.BLOCK, linkedPosition, direction)
 	}
@@ -133,8 +133,7 @@ class EnderPorcupineBlockEntity(
 
 	fun findTargetEnergyHandler(direction: Direction?): IEnergyStorage? {
 		val linkedPosition = getLinkedPosition()
-		val stateThere = level?.getBlockState(linkedPosition)
-		if (stateThere?.isBlock(ModBlockTagsProvider.ENDER_PORCUPINE_BLACKLIST).isTrue()) return null
+		if (!canAccessTarget(linkedPosition)) return null
 
 		return level?.getCapability(Capabilities.EnergyStorage.BLOCK, linkedPosition, direction)
 	}
@@ -149,8 +148,17 @@ class EnderPorcupineBlockEntity(
 	override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.loadAdditional(tag, registries)
 
-		minimumOffset = tag.getLong(MINIMUM_OFFSET_NBT).toBlockPos()
-		maximumOffset = tag.getLong(MAXIMUM_OFFSET_NBT).toBlockPos()
+		minimumOffset = if (tag.contains(MINIMUM_OFFSET_NBT, Tag.TAG_LONG.toInt())) {
+			clampOffset(tag.getLong(MINIMUM_OFFSET_NBT).toBlockPos())
+		} else {
+			BlockPos(-2, -2, -2)
+		}
+
+		maximumOffset = if (tag.contains(MAXIMUM_OFFSET_NBT, Tag.TAG_LONG.toInt())) {
+			clampOffset(tag.getLong(MAXIMUM_OFFSET_NBT).toBlockPos())
+		} else {
+			BlockPos(2, 2, 2)
+		}
 	}
 
 	private val containerData: ContainerData = EnderPorcupineContainerData()
@@ -158,7 +166,12 @@ class EnderPorcupineBlockEntity(
 	override fun getDisplayName(): Component = blockState.block.name
 
 	override fun createMenu(containerId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
-		return EnderPorcupineMenu(containerId, containerData)
+		if (ownerUuid == null && player is ServerPlayer) {
+			ownerUuid = player.uuid
+			setChanged()
+		}
+
+		return EnderPorcupineMenu(containerId, containerData, this)
 	}
 
 	// Syncs with client
@@ -172,6 +185,14 @@ class EnderPorcupineBlockEntity(
 	}
 
 	companion object {
+		const val MAX_OFFSET_RANGE = 16
+
+		private fun clampOffset(pos: BlockPos): BlockPos = BlockPos(
+			pos.x.coerceIn(-MAX_OFFSET_RANGE, MAX_OFFSET_RANGE),
+			pos.y.coerceIn(-MAX_OFFSET_RANGE, MAX_OFFSET_RANGE),
+			pos.z.coerceIn(-MAX_OFFSET_RANGE, MAX_OFFSET_RANGE)
+		)
+
 		const val MINIMUM_OFFSET_NBT = "MinimumOffset"
 		const val MAXIMUM_OFFSET_NBT = "MaximumOffset"
 
@@ -207,14 +228,20 @@ class EnderPorcupineBlockEntity(
 		}
 
 		override fun set(index: Int, value: Int) {
+			val boundedOffset = value.coerceIn(-MAX_OFFSET_RANGE, MAX_OFFSET_RANGE)
+			if (get(index) == boundedOffset) return
+
 			when (index) {
-				MIN_X_DATA_INDEX -> minimumOffset = BlockPos(value, minimumOffset.y, minimumOffset.z)
-				MIN_Y_DATA_INDEX -> minimumOffset = BlockPos(minimumOffset.x, value, minimumOffset.z)
-				MIN_Z_DATA_INDEX -> minimumOffset = BlockPos(minimumOffset.x, minimumOffset.y, value)
-				MAX_X_DATA_INDEX -> maximumOffset = BlockPos(value, maximumOffset.y, maximumOffset.z)
-				MAX_Y_DATA_INDEX -> maximumOffset = BlockPos(maximumOffset.x, value, maximumOffset.z)
-				MAX_Z_DATA_INDEX -> maximumOffset = BlockPos(maximumOffset.x, maximumOffset.y, value)
+				MIN_X_DATA_INDEX -> minimumOffset = BlockPos(boundedOffset, minimumOffset.y, minimumOffset.z)
+				MIN_Y_DATA_INDEX -> minimumOffset = BlockPos(minimumOffset.x, boundedOffset, minimumOffset.z)
+				MIN_Z_DATA_INDEX -> minimumOffset = BlockPos(minimumOffset.x, minimumOffset.y, boundedOffset)
+				MAX_X_DATA_INDEX -> maximumOffset = BlockPos(boundedOffset, maximumOffset.y, maximumOffset.z)
+				MAX_Y_DATA_INDEX -> maximumOffset = BlockPos(maximumOffset.x, boundedOffset, maximumOffset.z)
+				MAX_Z_DATA_INDEX -> maximumOffset = BlockPos(maximumOffset.x, maximumOffset.y, boundedOffset)
+				else -> return
 			}
+
+			setChanged()
 		}
 
 	}

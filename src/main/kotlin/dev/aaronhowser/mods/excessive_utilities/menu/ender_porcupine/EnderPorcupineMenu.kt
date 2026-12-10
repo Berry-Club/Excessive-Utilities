@@ -3,6 +3,7 @@ package dev.aaronhowser.mods.excessive_utilities.menu.ender_porcupine
 import dev.aaronhowser.mods.aaron.menu.MenuWithButtons
 import dev.aaronhowser.mods.excessive_utilities.block_entity.ender_porcupine.EnderPorcupineBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.registry.ModMenuTypes
+import net.minecraft.world.Container
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -12,7 +13,8 @@ import net.minecraft.world.item.ItemStack
 
 class EnderPorcupineMenu(
 	containerId: Int,
-	val containerData: ContainerData
+	val containerData: ContainerData,
+	private val blockEntity: EnderPorcupineBlockEntity? = null
 ) : AbstractContainerMenu(ModMenuTypes.ENDER_PORCUPINE.get(), containerId), MenuWithButtons {
 
 	constructor(containerId: Int, playerInventory: Inventory) :
@@ -48,7 +50,7 @@ class EnderPorcupineMenu(
 			DECREASE_MAX_X_BUTTON_ID, DECREASE_MAX_Y_BUTTON_ID, DECREASE_MAX_Z_BUTTON_ID -> current - 1
 
 			else -> return
-		}
+		}.coerceIn(-EnderPorcupineBlockEntity.MAX_OFFSET_RANGE, EnderPorcupineBlockEntity.MAX_OFFSET_RANGE)
 
 		containerData.set(dataIndex, next)
 	}
@@ -66,7 +68,10 @@ class EnderPorcupineMenu(
 	fun getCurrentOffsetZ(): Int = containerData.get(EnderPorcupineBlockEntity.CURRENT_OFFSET_Z_DATA_INDEX)
 
 	override fun quickMoveStack(player: Player, index: Int): ItemStack = ItemStack.EMPTY
-	override fun stillValid(player: Player): Boolean = true
+	override fun stillValid(player: Player): Boolean {
+		val porcupine = blockEntity ?: return player.level().isClientSide
+		return Container.stillValidBlockEntity(porcupine, player)
+	}
 
 	companion object {
 		const val INCREASE_MIN_X_BUTTON_ID = 0

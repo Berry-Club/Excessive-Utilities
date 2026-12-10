@@ -30,9 +30,9 @@ class EnderPorcupineScreen(
 		val increaseMinButtonY = topPos + 52
 		val decreaseMinButtonY = topPos + 84
 
-		val xButtonX = leftPos + 8
-		val yButtonX = leftPos + 24
-		val zButtonX = leftPos + 40
+		val xButtonX = leftPos + 10
+		val yButtonX = leftPos + 34
+		val zButtonX = leftPos + 58
 
 		val minXIncreaseButton = ImageButton(
 			xButtonX,
@@ -205,9 +205,9 @@ class EnderPorcupineScreen(
 		val minY = menu.getMinY().toString()
 		val minZ = menu.getMinZ().toString()
 
-		val xStringX = 16
-		val yStringX = 32
-		val zStringX = 48
+		val xStringX = 18
+		val yStringX = 42
+		val zStringX = 66
 
 		guiGraphics.drawString(
 			font,
