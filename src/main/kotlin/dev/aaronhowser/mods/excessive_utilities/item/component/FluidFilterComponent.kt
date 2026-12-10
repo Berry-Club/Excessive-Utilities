@@ -7,9 +7,11 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toGrayComponent
 import dev.aaronhowser.mods.aaron.serialization.AaronExtraStreamCodecs
 import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMenuLang
+import dev.aaronhowser.mods.excessive_utilities.item.FluidFilterItem
 import dev.aaronhowser.mods.excessive_utilities.registry.ModItems
 import io.netty.buffer.ByteBuf
 import net.minecraft.core.NonNullList
+import net.minecraft.core.component.DataComponentPatch
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.codec.ByteBufCodecs
@@ -76,8 +78,9 @@ data class FluidFilterComponent(
 			if (stackInFilter.isEmpty) continue
 
 			if (stackInFilter.isItem(ModItems.FLUID_FILTER)) {
-				val passesNestedFilter = passesFilter(checkedStack)
-				return passesNestedFilter != isInverted
+				val passesNestedFilter = FluidFilterItem.passesFilter(stackInFilter, checkedStack)
+				if (passesNestedFilter) return !isInverted
+				continue
 			}
 
 			val filterFluid = FluidUtil.getFluidContained(stackInFilter).orElse(FluidStack.EMPTY)
@@ -126,8 +129,8 @@ data class FluidFilterComponent(
 			)
 	}
 
-	data class CacheKey(val item: Fluid, val componentHash: Int) {
-		constructor(stack: FluidStack) : this(stack.fluid, stack.componentsPatch.hashCode())
+	data class CacheKey(val item: Fluid, val components: DataComponentPatch) {
+		constructor(stack: FluidStack) : this(stack.fluid, stack.componentsPatch)
 	}
 
 	enum class Flag(

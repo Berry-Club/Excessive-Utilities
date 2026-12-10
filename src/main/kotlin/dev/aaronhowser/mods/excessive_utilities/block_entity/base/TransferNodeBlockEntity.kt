@@ -154,6 +154,7 @@ abstract class TransferNodeBlockEntity(
 
 		cooldown -= 1 + getSpeedUpgradeCount()
 
+		val previousPingPosition = ping.currentPingPos
 		var processedTransfer = false
 		while (cooldown <= 0) {
 			activeTick(level)
@@ -161,7 +162,7 @@ abstract class TransferNodeBlockEntity(
 			processedTransfer = true
 		}
 
-		if (processedTransfer) {
+		if (processedTransfer && (didWorkThisTick || ping.currentPingPos != blockPos || previousPingPosition != blockPos)) {
 			spawnParticles(level)
 		}
 	}
