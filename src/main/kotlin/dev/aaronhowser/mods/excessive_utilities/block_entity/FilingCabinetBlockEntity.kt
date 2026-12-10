@@ -32,15 +32,21 @@ class FilingCabinetBlockEntity(
 
 	private var storedItem: Item? = null
 	private val storedEntries: MutableMap<DataComponentPatch, Int> = mutableMapOf()
+	private var indexedComponents: List<DataComponentPatch>? = null
+	private var storedItemCount = 0L
 
-	fun getItemCount(): Int {
-		var total = 0L
-		for (count in storedEntries.values) {
-			total += count
-		}
+	private fun getComponentsAtSlot(slot: Int): DataComponentPatch? {
+		if (slot !in 0 until storedEntries.size) return null
 
-		return total.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+		val cachedComponents = indexedComponents
+		if (cachedComponents != null) return cachedComponents[slot]
+
+		val components = storedEntries.keys.toList()
+		indexedComponents = components
+		return components[slot]
 	}
+
+	fun getItemCount(): Int = storedItemCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 
 	fun getMaxAmount(): Int {
 		return if (blockState.isBlock(ModBlocks.FILING_CABINET)) {
@@ -75,6 +81,8 @@ class FilingCabinetBlockEntity(
 	override fun clearContent() {
 		storedItem = null
 		storedEntries.clear()
+		indexedComponents = null
+		storedItemCount = 0L
 		setChanged()
 	}
 
@@ -111,6 +119,8 @@ class FilingCabinetBlockEntity(
 
 		storedItem = null
 		storedEntries.clear()
+		indexedComponents = null
+		storedItemCount = 0L
 
 		val itemString = tag.getString(ITEM_NBT)
 		if (itemString.isEmpty()) return
@@ -143,10 +153,9 @@ class FilingCabinetBlockEntity(
 				?: continue
 
 			val currentCount = storedEntries.getOrDefault(decodedData, 0)
-			val combinedCount = currentCount.toLong() + savedCount
+			val combinedCount = (currentCount.toLong() + savedCount).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 			storedEntries[decodedData] = combinedCount
-				.coerceAtMost(Int.MAX_VALUE.toLong())
-				.toInt()
+			storedItemCount += combinedCount - currentCount
 		}
 
 		if (storedEntries.isNotEmpty()) {
@@ -169,14 +178,17 @@ class FilingCabinetBlockEntity(
 
 	private inner class FilingCabinetItemHandler : IItemHandler {
 
-		override fun getSlots(): Int = getMaxAmount()
+		override fun getSlots(): Int {
+			val occupiedSlots = storedEntries.size
+			if (occupiedSlots >= getMaxAmount()) return occupiedSlots
+
+			return occupiedSlots + 1
+		}
 
 		override fun getStackInSlot(slot: Int): ItemStack {
-			if (slot !in 0 until slots) return ItemStack.EMPTY
-
 			val item = storedItem ?: return ItemStack.EMPTY
-
-			val (data, count) = storedEntries.entries.elementAtOrNull(slot) ?: return ItemStack.EMPTY
+			val data = getComponentsAtSlot(slot) ?: return ItemStack.EMPTY
+			val count = storedEntries.getValue(data)
 			val stack = recreateStack(item, data)
 			stack.count = count.coerceAtMost(stack.maxStackSize)
 
@@ -205,7 +217,9 @@ class FilingCabinetBlockEntity(
 					storedItem = stack.item
 				}
 
+				if (currentCount == 0) indexedComponents = null
 				storedEntries[stackComponents] = currentCount + amountToInsert
+				storedItemCount += amountToInsert
 				setChanged()
 			}
 
@@ -223,7 +237,8 @@ class FilingCabinetBlockEntity(
 				return ItemStack.EMPTY
 			}
 
-			val (data, amountStored) = storedEntries.entries.elementAtOrNull(slot) ?: return ItemStack.EMPTY
+			val data = getComponentsAtSlot(slot) ?: return ItemStack.EMPTY
+			val amountStored = storedEntries.getValue(data)
 
 			val stack = recreateStack(item, data)
 			val amountToRemove = amount
@@ -235,9 +250,11 @@ class FilingCabinetBlockEntity(
 
 			if (!simulate) {
 				val newCount = amountStored - amountToRemove
+				storedItemCount -= amountToRemove
 
 				if (newCount <= 0) {
 					storedEntries.remove(data)
+					indexedComponents = null
 					if (storedEntries.isEmpty()) {
 						storedItem = null
 					}
