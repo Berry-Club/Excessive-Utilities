@@ -27,6 +27,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.Holder
 import net.minecraft.core.HolderLookup
+import net.minecraft.core.SectionPos
 import net.minecraft.core.registries.Registries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
@@ -51,8 +52,10 @@ import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.biome.Biomes
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.chunk.LevelChunk
 import net.minecraft.world.level.storage.loot.LootParams
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.common.util.FakePlayer
 import net.neoforged.neoforge.common.util.FakePlayerFactory
@@ -95,6 +98,14 @@ class QuantumQuarryBlockEntity(
 	private var biomeFilterChanged = false
 	private var loadingAdditionalData = false
 	private var hasLegacyForcedTarget = false
+
+	private var cachedToolsNeedRefresh = true
+	private var cachedEfficiencyLevel = 0
+	private var cachedPickaxe: ItemStack = ItemStack.EMPTY
+	private var cachedShovel: ItemStack = ItemStack.EMPTY
+	private var cachedAxe: ItemStack = ItemStack.EMPTY
+
+	private var adjacentItemHandlerCaches: List<BlockCapabilityCache<IItemHandler, Direction?>>? = null
 
 	private var amountBlocksBroken: Int = 0
 
@@ -146,7 +157,20 @@ class QuantumQuarryBlockEntity(
 		}
 
 		val miningDimensionLevel = activateTarget(quarryLevel) ?: return
-		progressMine(miningDimensionLevel)
+		val targetChunkPos = targetChunk ?: return
+		val chunkHolder = miningDimensionLevel.chunkSource.chunkMap
+			.getVisibleChunkIfPresent(targetChunkPos.toLong()) ?: return
+		// Block-ticking readiness also waits for the surrounding chunks to reach FULL.
+		val miningChunk = chunkHolder.tickingChunk ?: return
+		val target = targetBlockPos ?: return
+		val targetChunkX = SectionPos.blockToSectionCoord(target.x)
+		val targetChunkZ = SectionPos.blockToSectionCoord(target.z)
+		if (targetChunkX != targetChunkPos.x || targetChunkZ != targetChunkPos.z || miningChunk.isOutsideBuildHeight(target)) {
+			discardTarget(quarryLevel)
+			return
+		}
+
+		progressMine(miningDimensionLevel, miningChunk)
 	}
 
 	private fun hasActuators(): Boolean {
@@ -161,17 +185,37 @@ class QuantumQuarryBlockEntity(
 		return true
 	}
 
-	override fun collectReceivingItemHandlers(level: ServerLevel): Collection<IItemHandler> {
-		val adjacentItemHandlers = mutableSetOf<IItemHandler>()
+	private fun getAdjacentItemHandlerCaches(level: ServerLevel): List<BlockCapabilityCache<IItemHandler, Direction?>> {
+		val existing = adjacentItemHandlerCaches
+		if (existing != null) return existing
 
+		val caches = mutableListOf<BlockCapabilityCache<IItemHandler, Direction?>>()
 		for (actuatorPos in actuatorPositions) {
 			for (direction in Direction.entries) {
 				val adjacentPos = actuatorPos.relative(direction)
 				if (adjacentPos == blockPos) continue
 
-				val itemHandler = level.getCapability(Capabilities.ItemHandler.BLOCK, adjacentPos, direction.opposite)
-				if (itemHandler != null) adjacentItemHandlers.add(itemHandler)
+				caches.add(
+					BlockCapabilityCache.create(
+						Capabilities.ItemHandler.BLOCK,
+						level,
+						adjacentPos,
+						direction.opposite
+					)
+				)
 			}
+		}
+
+		adjacentItemHandlerCaches = caches
+		return caches
+	}
+
+	override fun collectReceivingItemHandlers(level: ServerLevel): Collection<IItemHandler> {
+		val adjacentItemHandlers = mutableSetOf<IItemHandler>()
+
+		for (cache in getAdjacentItemHandlerCaches(level)) {
+			val itemHandler = cache.capability
+			if (itemHandler != null) adjacentItemHandlers.add(itemHandler)
 		}
 
 		return adjacentItemHandlers
@@ -181,29 +225,55 @@ class QuantumQuarryBlockEntity(
 	private var feProgress = 0.0
 	private var targetScansRemainingThisTick = 0
 
-	private fun progressMine(miningDimensionLevel: ServerLevel) {
+	private fun updateCachedToolsIfNeeded(miningDimensionLevel: ServerLevel) {
+		if (!cachedToolsNeedRefresh) return
+
+		val enchantedBook = getEnchantedBook()
+		val storedEnchants = if (enchantedBook.isNotEmpty()) {
+			EnchantmentHelper.getEnchantmentsForCrafting(enchantedBook)
+		} else {
+			null
+		}
+
+		cachedEfficiencyLevel = if (storedEnchants != null) {
+			val enchantmentLookup = miningDimensionLevel.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+			storedEnchants.getLevel(enchantmentLookup.getHolderOrThrow(Enchantments.EFFICIENCY))
+		} else {
+			0
+		}
+
+		cachedPickaxe = Items.NETHERITE_PICKAXE.defaultInstance
+		cachedShovel = Items.NETHERITE_SHOVEL.defaultInstance
+		cachedAxe = Items.NETHERITE_AXE.defaultInstance
+
+		if (storedEnchants != null) {
+			EnchantmentHelper.setEnchantments(cachedPickaxe, storedEnchants)
+			EnchantmentHelper.setEnchantments(cachedShovel, storedEnchants)
+			EnchantmentHelper.setEnchantments(cachedAxe, storedEnchants)
+		}
+
+		cachedToolsNeedRefresh = false
+	}
+
+	private fun progressMine(miningDimensionLevel: ServerLevel, miningChunk: LevelChunk) {
 		val fePerBlock = ServerConfig.CONFIG.quantumQuarryFePerBlock.get()
 		if (energyStorage.energyStored < fePerBlock) return
+
+		updateCachedToolsIfNeeded(miningDimensionLevel)
 
 		val blocksPerTick = ServerConfig.CONFIG.quantumQuarryBlocksPerTick.get()
 		progressThroughBlock += blocksPerTick
 
-		val enchantedBook = getEnchantedBook()
-		if (enchantedBook.isNotEmpty()) {
-			val storedEnchants = EnchantmentHelper.getEnchantmentsForCrafting(enchantedBook)
-			val enchantmentLookup = miningDimensionLevel.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
-			val efficiencyLevel = storedEnchants.getLevel(enchantmentLookup.getHolderOrThrow(Enchantments.EFFICIENCY))
-			if (efficiencyLevel > 0) {
-				progressThroughBlock *= 1.0 + (efficiencyLevel * 0.25)
-			}
+		if (cachedEfficiencyLevel > 0) {
+			progressThroughBlock *= 1.0 + (cachedEfficiencyLevel * 0.25)
 		}
 
 		targetScansRemainingThisTick = 4096
 
 		while (progressThroughBlock >= 1.0) {
-			val target = getMineableTarget(miningDimensionLevel) ?: return
+			val target = getMineableTarget(miningDimensionLevel, miningChunk) ?: return
 
-			val drops = gatherDrops(miningDimensionLevel, target)
+			val drops = gatherDrops(miningDimensionLevel, miningChunk, target)
 			for (drop in drops) {
 				bufferContainer.addItem(drop)
 			}
@@ -218,35 +288,40 @@ class QuantumQuarryBlockEntity(
 				feProgress -= feToExtract
 			}
 
-			advanceTarget(miningDimensionLevel)
+			if (!advanceTarget(miningDimensionLevel, miningChunk)) return
 		}
 	}
 
-	private fun gatherDrops(miningDimensionLevel: ServerLevel, target: BlockPos): List<ItemStack> {
-		val targetState = miningDimensionLevel.getBlockState(target)
+	private fun gatherDrops(
+		miningDimensionLevel: ServerLevel,
+		miningChunk: LevelChunk,
+		target: BlockPos
+	): List<ItemStack> {
+		val targetState = miningChunk.getBlockState(target)
 
-		var tool = Items.NETHERITE_PICKAXE.defaultInstance
-		if (targetState.requiresCorrectToolForDrops()) {
-			val shovel = Items.NETHERITE_SHOVEL.defaultInstance
-			if (shovel.isCorrectToolForDrops(targetState)) {
-				tool = shovel
-			} else {
-				val axe = Items.NETHERITE_AXE.defaultInstance
-				if (axe.isCorrectToolForDrops(targetState)) {
-					tool = axe
-				}
-			}
+		val tool = if (!targetState.requiresCorrectToolForDrops()) {
+			cachedPickaxe
+		} else if (cachedShovel.isCorrectToolForDrops(targetState)) {
+			cachedShovel
+		} else if (cachedAxe.isCorrectToolForDrops(targetState)) {
+			cachedAxe
+		} else {
+			cachedPickaxe
 		}
 
-		val enchantments = EnchantmentHelper.getEnchantmentsForCrafting(getEnchantedBook())
-		EnchantmentHelper.setEnchantments(tool, enchantments)
+		val blockEntity = if (targetState.hasBlockEntity()) {
+			miningChunk.getBlockEntity(target, LevelChunk.EntityCreationType.IMMEDIATE)
+		} else {
+			null
+		}
 
+		// Loot hooks can mutate the tool stack.
 		val lootParams = LootParams.Builder(miningDimensionLevel)
 			.withParameter(LootContextParams.ORIGIN, target.center)
-			.withParameter(LootContextParams.TOOL, tool)
+			.withParameter(LootContextParams.TOOL, tool.copy())
 			.withParameter(LootContextParams.BLOCK_STATE, targetState)
 			.withOptionalParameter(LootContextParams.THIS_ENTITY, fakePlayer?.get())
-			.withOptionalParameter(LootContextParams.BLOCK_ENTITY, miningDimensionLevel.getBlockEntity(target))
+			.withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity)
 
 		val unfilteredDrops = targetState.getDrops(lootParams)
 
@@ -256,18 +331,22 @@ class QuantumQuarryBlockEntity(
 		return ItemFilterItem.filterItems(itemFilter, unfilteredDrops)
 	}
 
-	private fun canQuarryMineBlock(miningDimensionLevel: ServerLevel, blockPos: BlockPos): Boolean {
-		val state = miningDimensionLevel.getBlockState(blockPos)
+	private fun canQuarryMineBlock(
+		miningDimensionLevel: ServerLevel,
+		miningChunk: LevelChunk,
+		blockPos: BlockPos
+	): Boolean {
+		val state = miningChunk.getBlockState(blockPos)
 		if (state.isAir) return false
 		val unbreakable = state.getDestroySpeed(miningDimensionLevel, blockPos) < 0
 		return !unbreakable
 	}
 
-	private fun getMineableTarget(miningDimensionLevel: ServerLevel): BlockPos? {
+	private fun getMineableTarget(miningDimensionLevel: ServerLevel, miningChunk: LevelChunk): BlockPos? {
 		val target = targetBlockPos ?: return null
-		if (canQuarryMineBlock(miningDimensionLevel, target)) return target
+		if (canQuarryMineBlock(miningDimensionLevel, miningChunk, target)) return target
 
-		if (!advanceTarget(miningDimensionLevel, includeCurrent = true)) return null
+		if (!advanceTarget(miningDimensionLevel, miningChunk, includeCurrent = true)) return null
 		return targetBlockPos
 	}
 
@@ -278,6 +357,7 @@ class QuantumQuarryBlockEntity(
 	// Then pick a new chunk and repeat.
 	private fun advanceTarget(
 		miningDimensionLevel: ServerLevel,
+		miningChunk: LevelChunk,
 		includeCurrent: Boolean = false
 	): Boolean {
 		val currentChunk = targetChunk ?: return false
@@ -285,11 +365,13 @@ class QuantumQuarryBlockEntity(
 
 		val xBounds = currentChunk.minBlockX..currentChunk.maxBlockX
 		val zBounds = currentChunk.minBlockZ..currentChunk.maxBlockZ
+		val minBuildHeight = miningDimensionLevel.minBuildHeight
 		val topY = miningDimensionLevel.maxBuildHeight - 1
+		val sections = miningChunk.sections
 
 		fun moveNextPos(currentPos: BlockPos.MutableBlockPos): Boolean {
 			when {
-				currentPos.y > miningDimensionLevel.minBuildHeight -> {
+				currentPos.y > minBuildHeight -> {
 					currentPos.move(Direction.DOWN)
 				}
 
@@ -322,8 +404,19 @@ class QuantumQuarryBlockEntity(
 				break
 			}
 
-			if (canQuarryMineBlock(miningDimensionLevel, nextPos)) {
-				targetBlockPos = nextPos
+			val sectionIndex = miningChunk.getSectionIndex(nextPos.y)
+			if (sectionIndex in sections.indices && sections[sectionIndex].hasOnlyAir()) {
+				val sectionMinY = SectionPos.sectionToBlockCoord(miningChunk.getSectionYFromSectionIndex(sectionIndex))
+				nextPos.y = maxOf(sectionMinY, minBuildHeight)
+				if (!moveNextPos(nextPos)) {
+					targetBlockPos = null
+					return false
+				}
+				continue
+			}
+
+			if (canQuarryMineBlock(miningDimensionLevel, miningChunk, nextPos)) {
+				targetBlockPos = nextPos.immutable()
 				return true
 			}
 
@@ -333,7 +426,7 @@ class QuantumQuarryBlockEntity(
 			}
 		}
 
-		targetBlockPos = nextPos
+		targetBlockPos = nextPos.immutable()
 		return false
 	}
 
@@ -512,6 +605,7 @@ class QuantumQuarryBlockEntity(
 			releaseTargetTicket(quarryLevel)
 		}
 
+		adjacentItemHandlerCaches = null
 		super.setRemoved()
 	}
 
@@ -598,6 +692,7 @@ class QuantumQuarryBlockEntity(
 		activeTicketChunk = null
 		activeTicketDimension = null
 		biomeFilterChanged = false
+		cachedToolsNeedRefresh = true
 		loadingAdditionalData = false
 	}
 
@@ -634,7 +729,7 @@ class QuantumQuarryBlockEntity(
 		const val BIOME_ID_DATA_INDEX = 6
 
 		const val MAX_TARGET_COORDINATE = 100_000
-		const val QUARRY_TICKET_RADIUS = 2
+		const val QUARRY_TICKET_RADIUS = 1
 
 		val QUARRY_TICKET_TYPE: TicketType<UUID> = TicketType.create(
 			"excessive_utilities:quantum_quarry",
@@ -695,6 +790,11 @@ class QuantumQuarryBlockEntity(
 				BIOME_FILTER_SLOT_INDEX -> stack.isItem(ModItems.BIOME_MARKER)
 				else -> false
 			}
+		}
+
+		override fun setChanged() {
+			cachedToolsNeedRefresh = true
+			super.setChanged()
 		}
 
 		override fun setItem(index: Int, stack: ItemStack) {
