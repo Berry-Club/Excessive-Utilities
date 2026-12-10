@@ -1,6 +1,5 @@
 {
 	"crops": "Crops",
-	"ores": "Ores",
 	"dimensions": "Dimensions",
 	"storage": "Storage",
 	"transfer": "Transfer",
@@ -26,5 +25,6 @@
 	"moon_stone_ore.mdx": "Moon Stone Ore",
 	"peaceful_table.mdx": "Peaceful Table",
 	"resturbed_mob_spawner.mdx": "Resturbed Mob Spawner",
-	"sound_muffler.mdx": "Sound Muffler"
+	"sound_muffler.mdx": "Sound Muffler",
+	"spikes.mdx": "Spikes"
 }

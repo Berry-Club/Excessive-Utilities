@@ -5,6 +5,23 @@ related_items: [excessive_utilities:enchanter]
 type: block
 ---
 
-**Enchanter** is a block.
+The **Enchanter** uses Forge Energy (FE) to infuse items with magical ingredients, producing advanced crafting materials such as [Enchanted Ingots](@excessive_utilities:enchanted_ingot), [Evil-Infused Iron Ingots](@excessive_utilities:evil_infused_iron_ingot), [Magical Wood](@excessive_utilities:magical_wood), and [Magical Apples](@excessive_utilities:magical_apple).
 
-<PrefabObtaining/>
+## Operation
+
+- **Energy Buffer:** 100,000 FE. Each recipe specifies its own FE/t cost and crafting duration.
+- **Inputs & Output:** Place the two required ingredients in the left and right input slots; finished items appear in the output slot (which can be extracted by pipes or hoppers).
+- **Speed Upgrades:** Accepts [Speed Upgrades](@excessive_utilities:speed_upgrade) in its upgrade slot. Each upgrade adds an extra processing step per tick while consuming [Grid Power]($players/grid_power); if your grid is overloaded, the Enchanter pauses until power is restored.
+
+## Default Recipes
+
+| Left Input | Right Input | Output | Energy & Time |
+| --- | --- | --- | --- |
+| 1x Gold Ingot | 1x Lapis Lazuli | [Enchanted Ingot](@excessive_utilities:enchanted_ingot) | 40 FE/t, 10s |
+| 1x Block of Gold | 9x Lapis Lazuli | [Block of Enchanted Metal](@excessive_utilities:block_of_enchanted_metal) | 40 FE/t, 30s |
+| 8x Iron Ingot | 1x Nether Star | 8x [Evil-Infused Iron Ingot](@excessive_utilities:evil_infused_iron_ingot) | 160 FE/t, 20s |
+| 8x Block of Iron | 1x Nether Star | 8x [Block of Evil-Infused Iron](@excessive_utilities:block_of_evil_infused_iron) | 40 FE/t, 240s |
+| 1x Bookshelf | 1x Lapis Lazuli | [Magical Wood](@excessive_utilities:magical_wood) | 4 FE/t, 80s |
+| 16x Apple | 1x Lapis Lazuli | 16x [Magical Apple](@excessive_utilities:magical_apple) | 10 FE/t, 80s |
+
+<PrefabObtaining />

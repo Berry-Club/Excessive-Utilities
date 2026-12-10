@@ -5,6 +5,25 @@ related_items: [excessive_utilities:resonator]
 type: block
 ---
 
-**Resonator** is a block.
+The **Resonator** channels [Grid Power]($players/grid_power) from your personal (or shared) grid to slowly infuse items into specialized components.
 
-<PrefabObtaining/>
+## Operation
+
+- **Base Craft Time:** 200 ticks (10 seconds) per item.
+- **Grid Power Cost:** Reserves the recipe's GP cost plus any [Speed Upgrade](@excessive_utilities:speed_upgrade) GP cost while actively crafting. If your grid becomes overloaded, the Resonator pauses until enough GP is available.
+- **Speed Upgrades:** Each Speed Upgrade increases progress per tick by +1 (for example, 4 upgrades complete a recipe in 2 seconds).
+
+## Default Recipes
+
+| Input | Output | GP Cost |
+| --- | --- | ---: |
+| [Polished Stone](@excessive_utilities:polished_stone) | [Stoneburnt](@excessive_utilities:stoneburnt) | 8 GP |
+| Block of Quartz | [Quartzburnt](@excessive_utilities:quartzburnt) | 8 GP |
+| Light Weighted Pressure Plate | [Upgrade Base](@excessive_utilities:upgrade_base) | 8 GP |
+| Coal / Charcoal | [Red Coal](@excessive_utilities:red_coal) | 8 GP |
+| Lapis Lazuli | [Lunar Reactive Dust](@excessive_utilities:lunar_reactive_dust) | 16 GP |
+| Iron Bars | [Heating Coil](@excessive_utilities:heating_coil) | 16 GP |
+| [Thickened Glass](@excessive_utilities:thickened_glass) | [Redstone Glass](@excessive_utilities:redstone_glass) | 1 GP |
+| [Stoneburnt](@excessive_utilities:stoneburnt) | [Rainbow Stone](@excessive_utilities:rainbow_stone) | 64 GP and an active [Rainbow Generator](@excessive_utilities:rainbow_generator) |
+
+<PrefabObtaining />

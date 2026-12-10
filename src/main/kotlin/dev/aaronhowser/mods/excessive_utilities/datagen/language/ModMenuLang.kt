@@ -28,6 +28,7 @@ object ModMenuLang {
 	const val HELD_WATER = "tooltip.excessive_utilities.held_water"
 	const val SOLAR_POWER = "tooltip.excessive_utilities.solar_power"
 	const val REQUIRES_RAINBOW_GENERATOR = "tooltip.excessive_utilities.requires_rainbow_generator"
+	const val ORACLE_INDEX_TITLE = "oracle_index.title.excessive_utilities"
 	const val FUEL_REMAINING = "tooltip.excessive_utilities.fuel_remaining"
 	const val CURRENT_OFFSET = "tooltip.excessive_utilities.current_offset"
 	const val MAX_OFFSET = "tooltip.excessive_utilities.max_offset"
@@ -131,6 +132,7 @@ object ModMenuLang {
 			add(HELD_WATER, "Water: %s/%s")
 			add(SOLAR_POWER, "Solar Power: %d%%")
 			add(REQUIRES_RAINBOW_GENERATOR, "Requires an active Rainbow Generator")
+			add(ORACLE_INDEX_TITLE, "Excessive Utilities")
 			add(FUEL_REMAINING, "Fuel: %s s")
 			add(CURRENT_OFFSET, "Current Offset: (%d, %d, %d)")
 			add(MAX_OFFSET, "Max Offset: (%d, %d, %d)")

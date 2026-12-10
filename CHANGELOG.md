@@ -23,6 +23,7 @@
 - Filing Cabinet inventories can now be accessed more efficiently by automation
 - Batched processing for generators with Speed Upgrades to reduce server tick work (#103)
 - Spikes now deal their own new damage type, rather than reusing the cactus one (#113)
+- Improved many wiki pages
 
 ### Fixed
 
