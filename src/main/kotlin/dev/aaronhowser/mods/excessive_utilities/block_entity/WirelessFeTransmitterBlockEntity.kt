@@ -13,14 +13,16 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.energy.IEnergyStorage
+import java.util.Collections
+import java.util.IdentityHashMap
 
 class WirelessFeTransmitterBlockEntity(
 	pos: BlockPos,
 	blockState: BlockState
 ) : GpDrainBlockEntity(ModBlockEntityTypes.WIRELESS_FE_TRANSMITTER.get(), pos, blockState) {
 
-	private val destinationCache: MutableSet<IEnergyStorage> = mutableSetOf()
-	private var destinationsUsedLastTick: Int = 0
+	private val destinationCache: MutableList<Pair<BlockPos, Direction?>> = mutableListOf()
+	private var connectionsDemandingPower: Int = 0
 
 	fun getEnergyStorage(): IEnergyStorage? {
 		val level = level as? ServerLevel ?: return null
@@ -29,36 +31,48 @@ class WirelessFeTransmitterBlockEntity(
 	}
 
 	override fun getGpUsage(): Double {
-		val per = ServerConfig.CONFIG.wirelessFeTransmitterGpCostPerConnection.get()
-		return per * destinationsUsedLastTick
+		val costPerConnection = ServerConfig.CONFIG.wirelessFeTransmitterGpCostPerConnection.get()
+		return costPerConnection * connectionsDemandingPower
 	}
 
 	override fun serverTick(level: ServerLevel) {
-		super.serverTick(level)
-
+		val networkEnergy = getEnergyStorage() ?: return
 		if (level.gameTime % 20 == 0L) {
 			recalculateDestinationCache(level)
 		}
 
-		val ownerUuid = ownerUuid ?: return
-		val networkEnergy = WirelessFeNetworkHandler.get(level).getNetwork(ownerUuid).energyStorage
+		var remainingEnergy = networkEnergy.energyStored
+		connectionsDemandingPower = 0
 
-		destinationsUsedLastTick = 0
-		val fePerTick = ServerConfig.CONFIG.wirelessFeTransmitterRate.get()
+		if (remainingEnergy > 0 && destinationCache.isNotEmpty()) {
+			val gridBlocked = ServerConfig.CONFIG.wirelessFeTransmitterGpCostPerConnection.get() > 0.0 && isOverloaded()
+			val transferRate = ServerConfig.CONFIG.wirelessFeTransmitterRate.get()
+			val visitedDestinations = Collections.newSetFromMap(IdentityHashMap<IEnergyStorage, Boolean>())
 
-		for (destination in destinationCache) {
-			if (networkEnergy.energyStored <= 0) break
+			for ((destinationPos, side) in destinationCache) {
+				if (remainingEnergy <= 0) break
+				if (!level.isLoaded(destinationPos)) continue
 
-			val maxAmount = minOf(fePerTick, networkEnergy.energyStored)
-			val actualAmount = destination.receiveEnergy(maxAmount, true)
+				val destinationState = level.getBlockState(destinationPos)
+				if (destinationState.isBlock(ModBlockTagsProvider.FE_TRANSMITTER_BLACKLIST)) continue
 
-			if (actualAmount > 0) {
-				destination.receiveEnergy(actualAmount, false)
-				networkEnergy.extractEnergy(actualAmount, false)
-				destinationsUsedLastTick++
+				@Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
+				val destination = level.getCapability(Capabilities.EnergyStorage.BLOCK, destinationPos, side) ?: continue
+				if (!destination.canReceive() || !visitedDestinations.add(destination)) continue
+
+				val requested = minOf(transferRate, remainingEnergy)
+				val accepted = destination.receiveEnergy(requested, gridBlocked)
+				if (accepted <= 0) continue
+
+				if (!gridBlocked) networkEnergy.extractEnergy(accepted, false)
+				remainingEnergy -= accepted
+				connectionsDemandingPower++
 			}
 		}
+
+		super.serverTick(level)
 	}
+
 
 	fun recalculateDestinationCache(level: ServerLevel) {
 		destinationCache.clear()
@@ -74,21 +88,23 @@ class WirelessFeTransmitterBlockEntity(
 
 		posLoop@
 		for (pos in blocks) {
+			if (pos == blockPos) continue
+			if (!level.isLoaded(pos)) continue
 
-			dirLoop@
-			for (dir in directions) {
-				val stateThere = level.getBlockState(pos)
-				if (stateThere.isBlock(ModBlockTagsProvider.FE_TRANSMITTER_BLACKLIST)) continue@dirLoop
+			val stateThere = level.getBlockState(pos)
+			if (stateThere.isAir || !stateThere.hasBlockEntity()) continue
+			if (stateThere.isBlock(ModBlockTagsProvider.FE_TRANSMITTER_BLACKLIST)) continue
 
+			for (direction in directions) {
 				@Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
 				val energyHandler = level.getCapability(
 					Capabilities.EnergyStorage.BLOCK,
 					pos,
-					dir
+					direction
 				)
 
 				if (energyHandler != null && energyHandler.canReceive()) {
-					destinationCache.add(energyHandler)
+					destinationCache.add(pos.immutable() to direction)
 					continue@posLoop
 				}
 			}

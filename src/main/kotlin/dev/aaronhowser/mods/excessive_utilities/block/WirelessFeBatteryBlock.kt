@@ -20,7 +20,7 @@ class WirelessFeBatteryBlock : Block(Properties.ofFullCopy(Blocks.REDSTONE_BLOCK
 	override fun setPlacedBy(level: Level, pos: BlockPos, state: BlockState, placer: LivingEntity?, stack: ItemStack) {
 		val blockEntity = level.getBlockEntity(pos)
 		if (blockEntity is WirelessFeBatteryBlockEntity && placer != null) {
-			blockEntity.ownerUuid = placer.uuid
+			blockEntity.setOwner(placer.uuid)
 		}
 	}
 
