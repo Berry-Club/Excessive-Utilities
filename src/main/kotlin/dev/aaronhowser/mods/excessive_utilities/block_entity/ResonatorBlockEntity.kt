@@ -10,6 +10,7 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.putUuidIfNotNull
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.saveItems
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.GpDrainBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
+import dev.aaronhowser.mods.excessive_utilities.handler.rainbow_generator.RainbowGeneratorHandler
 import dev.aaronhowser.mods.excessive_utilities.item.SpeedUpgradeItem
 import dev.aaronhowser.mods.excessive_utilities.menu.resonator.ResonatorMenu
 import dev.aaronhowser.mods.excessive_utilities.recipe.machine.ResonatorRecipe
@@ -143,6 +144,12 @@ class ResonatorBlockEntity(
 		val inputStack = container.getItem(INPUT_SLOT)
 		if (inputStack.isEmpty) return null
 		val recipe = ResonatorRecipe.getRecipe(level, inputStack) ?: return null
+
+		if (recipe.requiresRainbowGenerator && level is ServerLevel) {
+			val owner = ownerUuid ?: return null
+			val network = RainbowGeneratorHandler.get(level).getGeneratorNetwork(owner)
+			if (!network.hasActiveRainbowGenerator()) return null
+		}
 
 		return if (canOutputFit(level, recipe)) recipe else null
 	}

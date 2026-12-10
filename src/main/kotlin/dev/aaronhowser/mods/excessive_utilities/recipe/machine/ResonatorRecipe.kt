@@ -15,7 +15,8 @@ import net.minecraft.world.level.Level
 class ResonatorRecipe(
 	ingredient: Ingredient,
 	result: ItemStack,
-	val gpCost: Double
+	val gpCost: Double,
+	val requiresRainbowGenerator: Boolean = false
 ) : SingleItemRecipe(
 	ModRecipeTypes.RESONATOR.get(),
 	ModRecipeSerializers.RESONATOR.get(),
@@ -44,7 +45,10 @@ class ResonatorRecipe(
 							.forGetter(ResonatorRecipe::result),
 						Codec.DOUBLE
 							.fieldOf("gp_cost")
-							.forGetter(ResonatorRecipe::gpCost)
+							.forGetter(ResonatorRecipe::gpCost),
+						Codec.BOOL
+							.optionalFieldOf("requires_rainbow_generator", false)
+							.forGetter(ResonatorRecipe::requiresRainbowGenerator)
 					).apply(instance, ::ResonatorRecipe)
 				}
 
@@ -53,6 +57,7 @@ class ResonatorRecipe(
 					Ingredient.CONTENTS_STREAM_CODEC, ResonatorRecipe::ingredient,
 					ItemStack.STREAM_CODEC, ResonatorRecipe::result,
 					ByteBufCodecs.DOUBLE, ResonatorRecipe::gpCost,
+					ByteBufCodecs.BOOL, ResonatorRecipe::requiresRainbowGenerator,
 					::ResonatorRecipe
 				)
 		}

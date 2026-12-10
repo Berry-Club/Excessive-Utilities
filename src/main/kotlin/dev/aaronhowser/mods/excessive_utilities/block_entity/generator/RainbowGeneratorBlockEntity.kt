@@ -27,6 +27,10 @@ class RainbowGeneratorBlockEntity(
 	override fun isValidUpgrade(itemStack: ItemStack): Boolean = false
 	override fun isValidSecondaryInput(itemStack: ItemStack): Boolean = false
 
+	fun hasGeneratedRecently(): Boolean {
+		return lastGeneratedEnergyOnTick >= 0 && isContributingToRainbowGen()
+	}
+
 	override fun tryStartBurning(level: ServerLevel): Boolean {
 		val owner = ownerUuid ?: return false
 		val network = RainbowGeneratorHandler.get(level).getGeneratorNetwork(owner)

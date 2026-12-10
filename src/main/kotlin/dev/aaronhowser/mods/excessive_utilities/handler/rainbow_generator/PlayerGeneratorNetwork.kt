@@ -2,6 +2,7 @@ package dev.aaronhowser.mods.excessive_utilities.handler.rainbow_generator
 
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.generator.GeneratorBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.generator.GeneratorType
+import dev.aaronhowser.mods.excessive_utilities.block_entity.generator.RainbowGeneratorBlockEntity
 import net.minecraft.server.level.ServerLevel
 import java.util.*
 
@@ -11,6 +12,16 @@ class PlayerGeneratorNetwork(
 
 	private val generatorBlockEntities: MutableSet<GeneratorBlockEntity> = mutableSetOf()
 	var rainbowGeneratedThisTick = false
+
+	fun hasActiveRainbowGenerator(): Boolean {
+		for (generator in generatorBlockEntities) {
+			if (generator is RainbowGeneratorBlockEntity && !generator.isRemoved && generator.hasGeneratedRecently()) {
+				return true
+			}
+		}
+
+		return false
+	}
 
 	fun getActiveGeneratorTypes(): Set<GeneratorType> {
 		return generatorBlockEntities

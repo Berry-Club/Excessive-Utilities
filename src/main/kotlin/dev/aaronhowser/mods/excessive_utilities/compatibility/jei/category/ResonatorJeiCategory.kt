@@ -20,15 +20,15 @@ class ResonatorJeiCategory(
 	recipeType,
 	ModBlocks.RESONATOR.get().name,
 	guiHelper.createDrawableItemLike(ModBlocks.RESONATOR),
-	94,
-	34
+	158,
+	44
 ) {
 
 	override fun setRecipe(builder: IRecipeLayoutBuilder, recipe: RecipeHolder<ResonatorRecipe>, focuses: IFocusGroup) {
 		val recipe = recipe.value()
 
-		val inputSlot = builder.addInputSlot(9, 9)
-		val outputSlot = builder.addOutputSlot(65, 9)
+		val inputSlot = builder.addInputSlot(41, 9)
+		val outputSlot = builder.addOutputSlot(97, 9)
 
 		inputSlot
 			.addItemStacks(recipe.ingredient.items.toList())
@@ -42,14 +42,21 @@ class ResonatorJeiCategory(
 	override fun createRecipeExtras(builder: IRecipeExtrasBuilder, recipe: RecipeHolder<ResonatorRecipe>, focuses: IFocusGroup) {
 		val recipe = recipe.value()
 
-		builder.addRecipeArrow().setPosition(32, 9)
+		builder.addRecipeArrow().setPosition(64, 9)
 
 		val formattedGpCost = ClientGridPower.format(recipe.gpCost)
 
 		builder.addText(
 			ModMenuLang.GP.toComponent(formattedGpCost),
 			50, 12
-		).setPosition(32, 0).setColor(0xFF808080.toInt())
+		).setPosition(64, 0).setColor(0xFF808080.toInt())
+
+		if (recipe.requiresRainbowGenerator) {
+			builder.addText(
+				ModMenuLang.REQUIRES_RAINBOW_GENERATOR.toComponent(),
+				154, 12
+			).setPosition(2, 31).setColor(0xFFAA00AA.toInt())
+		}
 	}
 
 }

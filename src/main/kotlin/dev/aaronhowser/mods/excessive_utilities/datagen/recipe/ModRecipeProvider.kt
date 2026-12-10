@@ -1999,7 +1999,8 @@ class ModRecipeProvider(
 		ResonatorRecipeBuilder(
 			ModBlocks.STONEBURNT.asIngredient(),
 			ModBlocks.RAINBOW_STONE.toStack(),
-			64.0
+			64.0,
+			requiresRainbowGenerator = true
 		).save(recipeOutput)
 
 		ResonatorRecipeBuilder(

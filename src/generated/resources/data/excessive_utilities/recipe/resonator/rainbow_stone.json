@@ -7,5 +7,6 @@
   "output": {
     "count": 1,
     "id": "excessive_utilities:rainbow_stone"
-  }
+  },
+  "requires_rainbow_generator": true
 }
