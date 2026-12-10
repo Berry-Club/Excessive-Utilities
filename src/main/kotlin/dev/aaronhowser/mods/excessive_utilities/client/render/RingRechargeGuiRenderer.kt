@@ -9,6 +9,7 @@ import dev.aaronhowser.mods.excessive_utilities.registry.ModItems
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import top.theillusivec4.curios.api.CuriosApi
 import kotlin.jvm.optionals.getOrNull
@@ -22,43 +23,12 @@ object RingRechargeGuiRenderer {
 	fun render(guiGraphics: GuiGraphics, deltaTracker: DeltaTracker) {
 		val player = AaronClientUtil.localPlayer ?: return
 
-		var ringStack = ItemStack.EMPTY
+		if (!ServerConfig.CONFIG_SPEC.isLoaded) return
 
-		for (compartment in player.inventory.compartments) {
-			for (stack in compartment) {
-				if (stack.isItem(ModItems.RING_OF_THE_FLYING_SQUID) || stack.isItem(ModItems.CHICKEN_WING_RING)) {
-					ringStack = stack
-					break
-				}
-			}
-		}
-
-		if (ringStack == ItemStack.EMPTY) {
-			val wornCurios = CuriosApi.getCuriosInventory(player).getOrNull()?.equippedCurios ?: return
-			for (slot in 0 until wornCurios.slots) {
-				val stack = wornCurios.getStackInSlot(slot)
-				if (stack.isItem(ModItems.RING_OF_THE_FLYING_SQUID) || stack.isItem(ModItems.CHICKEN_WING_RING)) {
-					ringStack = stack
-					break
-				}
-			}
-
-			if (ringStack == ItemStack.EMPTY) return
-		}
-
-		val maxCharge = when {
-			ringStack.isItem(ModItems.RING_OF_THE_FLYING_SQUID) -> ServerConfig.CONFIG.flyingSquidRingDurationTicks.get()
-			ringStack.isItem(ModItems.CHICKEN_WING_RING) -> ServerConfig.CONFIG.chickenWingRingDurationTicks.get()
-			else -> return
-		}
-
-		val charge = ringStack.getOrDefault(ModDataComponents.CHARGE, 0)
-
-		if (charge >= maxCharge) return
-
+		val fraction = findIncompleteRingCharge(player) ?: return
 		val left = guiGraphics.guiWidth() / 2 - 91
 		val top = guiGraphics.guiHeight() - 49
-		val progressWidth = (charge.toFloat() / maxCharge * 183).toInt()
+		val progressWidth = (fraction * 182).toInt()
 
 		guiGraphics.blitSprite(JUMP_BAR_BACKGROUND, left, top, 182, 5)
 
@@ -76,5 +46,35 @@ object RingRechargeGuiRenderer {
 			5
 		)
 	}
+
+	private fun findIncompleteRingCharge(player: Player): Double? {
+		for (compartment in player.inventory.compartments) {
+			for (stack in compartment) {
+				val charge = getIncompleteRingCharge(stack)
+				if (charge != null) return charge
+			}
+		}
+
+		val wornCurios = CuriosApi.getCuriosInventory(player).getOrNull()?.equippedCurios ?: return null
+		for (slot in 0 until wornCurios.slots) {
+			val charge = getIncompleteRingCharge(wornCurios.getStackInSlot(slot))
+			if (charge != null) return charge
+		}
+
+		return null
+	}
+
+	private fun getIncompleteRingCharge(stack: ItemStack): Double? {
+		val maxCharge = when {
+			stack.isItem(ModItems.RING_OF_THE_FLYING_SQUID) -> ServerConfig.CONFIG.flyingSquidRingDurationTicks.get()
+			stack.isItem(ModItems.CHICKEN_WING_RING) -> ServerConfig.CONFIG.chickenWingRingDurationTicks.get()
+			else -> return null
+		}
+		val charge = stack.getOrDefault(ModDataComponents.CHARGE, 0).coerceAtLeast(0)
+		if (maxCharge <= 0 || charge >= maxCharge) return null
+
+		return charge.toDouble() / maxCharge
+	}
+
 
 }

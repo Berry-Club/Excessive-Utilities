@@ -31,36 +31,15 @@ class EnergyBar(
 		mouseY: Int,
 		partialTick: Float
 	) {
-		val percentFull = currentGetter.asInt.toFloat() / maxGetter.asInt.toFloat()
+		val capacity = maxGetter.asInt
+		val fraction = if (capacity > 0) currentGetter.asInt.coerceIn(0, capacity).toDouble() / capacity else 0.0
+		val filledHeight = Mth.ceil(height * fraction)
 
-		val energyTotalHeight = this.height
-		val energyCurrentHeight = Mth.ceil(energyTotalHeight.toDouble() * percentFull)
-
-		if (isSmall) {
-			guiGraphics.blitSprite(
-				TEXTURE,
-				WIDTH_SMALL,
-				HEIGHT_SMALL,
-				0,
-				energyTotalHeight - energyCurrentHeight,
-				x,
-				y + energyTotalHeight - energyCurrentHeight,
-				WIDTH_SMALL,
-				energyCurrentHeight
-			)
-		} else {
-			guiGraphics.blitSprite(
-				TEXTURE,
-				WIDTH_BIG,
-				HEIGHT_BIG,
-				0,
-				energyTotalHeight - energyCurrentHeight,
-				x,
-				y + energyTotalHeight - energyCurrentHeight,
-				WIDTH_BIG,
-				energyCurrentHeight
-			)
+		if (filledHeight > 0) {
+			val top = height - filledHeight
+			guiGraphics.blitSprite(TEXTURE, width, height, 0, top, x, y + top, width, filledHeight)
 		}
+
 
 		if (isHovered) renderTooltip(guiGraphics, mouseX, mouseY)
 	}
