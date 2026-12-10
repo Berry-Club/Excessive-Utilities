@@ -42,6 +42,10 @@ import dev.aaronhowser.mods.excessive_utilities.menu.single_item_generator.Singl
 import dev.aaronhowser.mods.excessive_utilities.menu.single_item_generator.SingleItemGeneratorScreen
 import dev.aaronhowser.mods.excessive_utilities.menu.single_slot.SingleSlotMenu
 import dev.aaronhowser.mods.excessive_utilities.menu.single_slot.SingleSlotScreen
+import dev.aaronhowser.mods.excessive_utilities.menu.trash_can.FluidTrashCanMenu
+import dev.aaronhowser.mods.excessive_utilities.menu.trash_can.FluidTrashCanScreen
+import dev.aaronhowser.mods.excessive_utilities.menu.trash_can.TrashCanMenu
+import dev.aaronhowser.mods.excessive_utilities.menu.trash_can.TrashCanScreen
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.world.inventory.MenuType
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent
@@ -96,6 +100,12 @@ object ModMenuTypes : AaronMenuTypesRegistry() {
 		register("mechanical_miner", ::MechanicalMinerMenu)
 	val MECHANICAL_USER: DeferredHolder<MenuType<*>, MenuType<MechanicalUserMenu>> =
 		register("mechanical_user", ::MechanicalUserMenu)
+	val TRASH_CAN: DeferredHolder<MenuType<*>, MenuType<TrashCanMenu>> =
+		register("trash_can", TrashCanMenu::trashCan)
+	val TRASH_CHEST: DeferredHolder<MenuType<*>, MenuType<TrashCanMenu>> =
+		register("trash_chest", TrashCanMenu::trashChest)
+	val FLUID_TRASH_CAN: DeferredHolder<MenuType<*>, MenuType<FluidTrashCanMenu>> =
+		register("fluid_trash_can", ::FluidTrashCanMenu)
 
 	override fun registerScreens(event: RegisterMenuScreensEvent) {
 		event.register(FLAT_TRANSFER_NODE.get(), ::FlatTransferNodeScreen)
@@ -118,6 +128,9 @@ object ModMenuTypes : AaronMenuTypesRegistry() {
 		event.register(ENDER_FREQUENCY.get(), ::EnderFrequencyScreen)
 		event.register(MECHANICAL_MINER.get(), ::MechanicalMinerScreen)
 		event.register(MECHANICAL_USER.get(), ::MechanicalUserScreen)
+		event.register(TRASH_CAN.get(), ::TrashCanScreen)
+		event.register(TRASH_CHEST.get(), ::TrashCanScreen)
+		event.register(FLUID_TRASH_CAN.get(), ::FluidTrashCanScreen)
 	}
 
 }

@@ -1,5 +1,6 @@
 package dev.aaronhowser.mods.excessive_utilities.block
 
+import dev.aaronhowser.mods.aaron.container.ContainerContainer
 import dev.aaronhowser.mods.excessive_utilities.block_entity.EnergyTrashCanBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.FluidTrashCanBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.TrashCanBlockEntity
@@ -46,13 +47,7 @@ class TrashCanBlock(
 	}
 
 	override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity? {
-		if (type == Type.CHEST) {
-			val be = TrashCanBlockEntity(pos, state)
-			be.isChest = true
-			return be
-		}
-
-		if (type == Type.ITEM) {
+		if (type == Type.ITEM || type == Type.CHEST) {
 			return TrashCanBlockEntity(pos, state)
 		}
 
@@ -82,6 +77,23 @@ class TrashCanBlock(
 		}
 
 		return InteractionResult.PASS
+	}
+
+	override fun onRemove(
+		state: BlockState,
+		level: Level,
+		pos: BlockPos,
+		newState: BlockState,
+		movedByPiston: Boolean
+	) {
+		if (!level.isClientSide && state.block != newState.block) {
+			val blockEntity = level.getBlockEntity(pos)
+			if (blockEntity is ContainerContainer) {
+				blockEntity.dropContents(level, pos)
+			}
+		}
+
+		super.onRemove(state, level, pos, newState, movedByPiston)
 	}
 
 	override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
