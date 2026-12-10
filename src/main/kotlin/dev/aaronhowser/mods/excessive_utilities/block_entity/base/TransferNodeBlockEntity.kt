@@ -154,9 +154,15 @@ abstract class TransferNodeBlockEntity(
 
 		cooldown -= 1 + getSpeedUpgradeCount()
 
+		var processedTransfer = false
 		while (cooldown <= 0) {
 			activeTick(level)
 			cooldown += 20
+			processedTransfer = true
+		}
+
+		if (processedTransfer) {
+			spawnParticles(level)
 		}
 	}
 
@@ -235,8 +241,6 @@ abstract class TransferNodeBlockEntity(
 		} else {
 			pusherTick(level)
 		}
-
-		spawnParticles(level)
 	}
 
 	protected open fun spawnParticles(level: ServerLevel) {
@@ -313,6 +317,7 @@ abstract class TransferNodeBlockEntity(
 		val capabilities = mutableListOf<T>()
 		for (direction in ping.getNextDirections(level)) {
 			val neighborPos = ping.currentPingPos.relative(direction)
+			if (neighborPos == blockPos || !level.isLoaded(neighborPos)) continue
 			val capability = getCapability(neighborPos, direction.opposite) ?: continue
 			capabilities.add(capability)
 		}

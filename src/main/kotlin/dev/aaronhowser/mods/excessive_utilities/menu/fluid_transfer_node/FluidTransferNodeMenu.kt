@@ -27,6 +27,7 @@ class FluidTransferNodeMenu(
 		checkContainerSize(upgradesContainer, TransferNodeBlockEntity.UPGRADE_CONTAINER_SIZE)
 
 		addSlots(108)
+		addDataSlots(containerData)
 	}
 
 	override fun addContainerSlots() {

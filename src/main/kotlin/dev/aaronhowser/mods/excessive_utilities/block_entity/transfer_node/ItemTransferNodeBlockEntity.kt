@@ -74,19 +74,17 @@ class ItemTransferNodeBlockEntity(
 		val itemHandlers = getItemHandlersAroundPing(level)
 		if (itemHandlers.isEmpty()) return
 
+		var currentStack = bufferContainer.getItem(0)
 		for (handler in itemHandlers) {
-			val simulatedRemainder = ItemHandlerHelper.insertItemStacked(handler, stackInBuffer.copy(), true)
-			val amountAccepted = stackInBuffer.count - simulatedRemainder.count
-			if (amountAccepted <= 0) continue
-
-			val remainder = ItemHandlerHelper.insertItemStacked(handler, stackInBuffer, false)
+			val remainder = ItemHandlerHelper.insertItemStacked(handler, currentStack.copy(), false)
+			if (remainder.count >= currentStack.count) continue
 
 			if (!hasCreativeUpgrade()) {
 				bufferContainer.setItem(0, remainder)
+				currentStack = remainder
 			}
 
 			didWorkThisTick = true
-
 			if (remainder.isEmpty) break
 		}
 	}
@@ -104,7 +102,8 @@ class ItemTransferNodeBlockEntity(
 				val simExtract = handler.extractItem(slot, amountToExtract, true)
 				if (simExtract.isEmpty || !passesFilter(simExtract)) continue
 
-				val extracted = handler.extractItem(slot, amountToExtract, false)
+				val extracted = handler.extractItem(slot, simExtract.count, false)
+				if (extracted.isEmpty) continue
 				bufferContainer.setItem(0, extracted)
 				didWorkThisTick = true
 				return
@@ -157,16 +156,11 @@ class ItemTransferNodeBlockEntity(
 		val stackInBuffer = bufferContainer.getItem(0)
 		if (stackInBuffer.isEmpty) return
 
-		val inserted = ItemHandlerHelper.insertItemStacked(parentHandler, stackInBuffer, true)
-		val amountInserted = stackInBuffer.count - inserted.count
-		if (amountInserted <= 0) return
-
-		ItemHandlerHelper.insertItemStacked(parentHandler, stackInBuffer, false)
+		val remainder = ItemHandlerHelper.insertItemStacked(parentHandler, stackInBuffer.copy(), false)
+		if (remainder.count >= stackInBuffer.count) return
 
 		if (!hasCreativeUpgrade()) {
-			val newStack = stackInBuffer.copy()
-			newStack.shrink(amountInserted)
-			bufferContainer.setItem(0, newStack)
+			bufferContainer.setItem(0, remainder)
 		}
 
 		didWorkThisTick = true
@@ -251,7 +245,10 @@ class ItemTransferNodeBlockEntity(
 
 		val amountToExtract = if (hasStackUpgrade()) 64 else 1
 		val input = WorldInteractionItemRecipe.Input(onBlock, adjacentBlocks, blockBehind)
-		val output = recipe.assemble(input, level.registryAccess()).copyWithCount(amountToExtract)
+		val assembled = recipe.assemble(input, level.registryAccess())
+		if (assembled.isEmpty || !passesFilter(assembled)) return false
+
+		val output = assembled.copyWithCount(amountToExtract.coerceAtMost(assembled.maxStackSize))
 
 		val stackInBuffer = bufferContainer.getItem(0)
 		if (stackInBuffer.isEmpty) {
@@ -288,7 +285,8 @@ class ItemTransferNodeBlockEntity(
 				val simExtract = parentHandler.extractItem(slot, amountToExtract, true)
 				if (simExtract.isEmpty || !passesFilter(simExtract)) continue
 
-				val extracted = parentHandler.extractItem(slot, amountToExtract, false)
+				val extracted = parentHandler.extractItem(slot, simExtract.count, false)
+				if (extracted.isEmpty) continue
 				bufferContainer.setItem(0, extracted)
 				didWorkThisTick = true
 				break
@@ -301,9 +299,10 @@ class ItemTransferNodeBlockEntity(
 
 		for (slot in 0 until parentHandler.slots) {
 			val simExtract = parentHandler.extractItem(slot, amountToExtract, true)
-			if (simExtract.isEmpty || !simExtract.isSameItemSameComponents(stackInBuffer)) continue
+			if (simExtract.isEmpty || !simExtract.isSameItemSameComponents(stackInBuffer) || !passesFilter(simExtract)) continue
 
-			val extracted = parentHandler.extractItem(slot, amountToExtract, false)
+			val extracted = parentHandler.extractItem(slot, simExtract.count, false)
+			if (extracted.isEmpty) continue
 			val newStack = stackInBuffer.copy()
 			newStack.count += extracted.count
 			bufferContainer.setItem(0, newStack)

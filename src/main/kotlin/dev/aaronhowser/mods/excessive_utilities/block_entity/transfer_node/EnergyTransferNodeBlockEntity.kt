@@ -22,7 +22,19 @@ class EnergyTransferNodeBlockEntity(
 	blockState: BlockState
 ) : TransferNodeBlockEntity(ModBlockEntityTypes.ENERGY_TRANSFER_NODE.get(), pos, blockState) {
 
-	private val bufferEnergyStorage: EnergyStorage = EnergyStorage(1_000_000)
+	private val bufferEnergyStorage = object : EnergyStorage(1_000_000) {
+		override fun receiveEnergy(amount: Int, simulate: Boolean): Int {
+			val received = super.receiveEnergy(amount, simulate)
+			if (!simulate && received > 0) setChanged()
+			return received
+		}
+
+		override fun extractEnergy(amount: Int, simulate: Boolean): Int {
+			val extracted = super.extractEnergy(amount, simulate)
+			if (!simulate && extracted > 0) setChanged()
+			return extracted
+		}
+	}
 
 	override fun clearContent() {
 		super.clearContent()
@@ -45,16 +57,19 @@ class EnergyTransferNodeBlockEntity(
 		if (amountThatCanFit <= 0) return
 
 		val maxAmountToPull = getAmountPerTick()
-		val amountToExtract = maxAmountToPull.coerceAtMost(amountThatCanFit)
+		var remainingToPull = maxAmountToPull.coerceAtMost(amountThatCanFit)
 
 		for (storage in neighborStorages) {
-			val simulated = storage.extractEnergy(amountToExtract, true)
+			if (remainingToPull <= 0) break
+
+			val simulated = storage.extractEnergy(remainingToPull, true)
 			if (simulated <= 0) continue
 
 			val actualExtracted = storage.extractEnergy(simulated, false)
 			if (actualExtracted <= 0) continue
 
 			bufferEnergyStorage.receiveEnergy(actualExtracted, false)
+			remainingToPull -= actualExtracted
 			didWorkThisTick = true
 		}
 	}
@@ -66,6 +81,8 @@ class EnergyTransferNodeBlockEntity(
 		if (energyToPush <= 0) return
 
 		val actualAmountPushed = parentEnergyStorage.receiveEnergy(energyToPush, false)
+		if (actualAmountPushed <= 0) return
+
 		if (!hasCreativeUpgrade()) {
 			bufferEnergyStorage.extractEnergy(actualAmountPushed, false)
 		}
