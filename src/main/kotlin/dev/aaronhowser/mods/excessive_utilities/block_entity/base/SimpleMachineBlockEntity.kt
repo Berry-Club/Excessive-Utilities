@@ -46,7 +46,19 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 	blockState: BlockState
 ) : GpDrainBlockEntity(type, pos, blockState), ContainerContainer, MenuProvider {
 
-	protected val energyStorage = EnergyStorage(MAX_ENERGY)
+	protected val energyStorage = object : EnergyStorage(MAX_ENERGY) {
+		override fun receiveEnergy(amount: Int, simulate: Boolean): Int {
+			val received = super.receiveEnergy(amount, simulate)
+			if (!simulate && received > 0) setChanged()
+			return received
+		}
+
+		override fun extractEnergy(amount: Int, simulate: Boolean): Int {
+			val extracted = super.extractEnergy(amount, simulate)
+			if (!simulate && extracted > 0) setChanged()
+			return extracted
+		}
+	}
 
 	protected open val container: ImprovedSimpleContainer = SimpleMachineContainer()
 
@@ -111,15 +123,17 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 
 	override fun serverTick(level: ServerLevel) {
 		super.serverTick(level)
-		if (isOverloaded()) {
+		if (getGpUsage() > 0.0 && isOverloaded()) {
 			didWorkLastTick = false
 			updateBlockState(level)
 			return
 		}
 
 		val amountSpeedUpgrades = container.getItem(UPGRADE_SLOT).count
+		didWorkLastTick = false
 		for (processingTick in 0..amountSpeedUpgrades) {
-			stepCraft(level)
+			if (!stepCraft(level)) break
+			didWorkLastTick = true
 		}
 
 		updateBlockState(level)
@@ -127,32 +141,30 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 
 	protected var didWorkLastTick = false
 
-	protected open fun stepCraft(level: ServerLevel) {
-		didWorkLastTick = false
-
+	private fun stepCraft(level: ServerLevel): Boolean {
 		val recipe = getRecipe(level)
 		if (recipe == null) {
 			progress = 0
 			maxProgress = 0
-			return
+			return false
 		}
 
 		val feRequired = getFePerTick(recipe)
-		if (energyStorage.energyStored < feRequired) return
+		if (energyStorage.energyStored < feRequired) return false
 
 		val stackInInput = container.getItem(INPUT_SLOT)
 		val recipeInput = SingleRecipeInput(stackInInput)
-		if (stackInInput.isEmpty || !recipe.value.matches(recipeInput, level)) return
+		if (stackInInput.isEmpty || !recipe.value.matches(recipeInput, level)) return false
 
 		val newOutput = recipe.value.assemble(recipeInput, level.registryAccess())
 		val stackInOutput = container.getItem(OUTPUT_SLOT)
-		if (!canOutputFit(stackInOutput, newOutput)) return
+		if (!canOutputFit(stackInOutput, newOutput)) return false
 
-		didWorkLastTick = true
+		energyStorage.extractEnergy(feRequired, false)
 		val recipeDuration = getRecipeDuration(recipe).coerceAtLeast(1)
 		maxProgress = recipeDuration
 		progress = progress.coerceIn(0, recipeDuration - 1) + 1
-		if (progress < recipeDuration) return
+		if (progress < recipeDuration) return true
 
 		if (stackInOutput.isEmpty) {
 			container.setItem(OUTPUT_SLOT, newOutput.copy())
@@ -162,7 +174,7 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 
 		stackInInput.shrink(1)
 		progress -= recipeDuration
-		energyStorage.extractEnergy(feRequired, false)
+		return true
 	}
 
 	private fun canOutputFit(stackInOutput: ItemStack, newOutput: ItemStack): Boolean {
