@@ -893,6 +893,7 @@
   "tooltip.excessive_utilities.current_offset": "Current Offset: (%d, %d, %d)",
   "tooltip.excessive_utilities.ender_frequency.private": "Private Frequency",
   "tooltip.excessive_utilities.ender_frequency.public": "Public Frequency",
+  "tooltip.excessive_utilities.fuel_remaining": "Fuel: %s s",
   "tooltip.excessive_utilities.gp": "%s GP",
   "tooltip.excessive_utilities.gp_at_pos": "%s at (%d, %d, %d)",
   "tooltip.excessive_utilities.gp_cost": "GP Cost: %s",

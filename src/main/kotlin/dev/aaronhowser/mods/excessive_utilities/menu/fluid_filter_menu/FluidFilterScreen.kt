@@ -12,7 +12,6 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.player.Inventory
 
-//TODO: Texture and move buttons around
 class FluidFilterScreen(
 	menu: FluidFilterMenu,
 	playerInventory: Inventory,
@@ -98,7 +97,7 @@ class FluidFilterScreen(
 	}
 
 	companion object {
-		val BACKGROUND = ScreenBackground(ExcessiveUtilities.modResource("textures/gui/fluid_filter.png"), 176, 223)
+		val BACKGROUND = ScreenBackground(ExcessiveUtilities.modResource("textures/gui/fluid_filter.png"), 176, 241)
 	}
 
 }

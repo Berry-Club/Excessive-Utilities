@@ -4,6 +4,7 @@ import dev.aaronhowser.mods.aaron.menu.textures.ScreenBackground
 import dev.aaronhowser.mods.excessive_utilities.ExcessiveUtilities
 import dev.aaronhowser.mods.excessive_utilities.menu.ExcessiveUtilitiesScreen
 import dev.aaronhowser.mods.excessive_utilities.menu.base.components.EnergyBar
+import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
 
@@ -27,6 +28,12 @@ class SingleItemGeneratorScreen(
 		)
 
 		addRenderableWidget(energyBar)
+	}
+
+	override fun renderLabels(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int) {
+		super.renderLabels(guiGraphics, mouseX, mouseY)
+
+		renderFuelRemaining(guiGraphics, menu.getBurnTimeRemaining())
 	}
 
 	companion object {

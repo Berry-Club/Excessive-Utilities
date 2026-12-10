@@ -35,7 +35,7 @@ class ItemFluidGeneratorMenu(
 	fun getBurnTimeRemaining(): Int = generatorContainerData.get(GeneratorBlockEntity.BURN_TIME_REMAINING_DATA_INDEX)
 
 	override fun addContainerSlots() {
-		val inputSlot = ContainerSlot(generatorContainer, GeneratorContainer.INPUT_SLOT, 68, 46)
+		val inputSlot = ContainerSlot(generatorContainer, GeneratorContainer.INPUT_SLOT, 47, 46)
 		val upgradeSlot = ContainerSlot(generatorContainer, GeneratorContainer.UPGRADE_SLOT, 153, 5)
 
 		this.addSlot(inputSlot)
