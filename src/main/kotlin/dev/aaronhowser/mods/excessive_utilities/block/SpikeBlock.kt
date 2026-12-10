@@ -55,11 +55,25 @@ class SpikeBlock(
 		}
 	}
 
-	override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity) {
-		if (entity !is LivingEntity || level !is ServerLevel || level.gameTime % 10 != 0L) return
+	override fun getCollisionShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
+		return when (state.getValue(FACING)) {
+			Direction.UP -> UP_COLLISION_SHAPE
+			Direction.DOWN -> DOWN_COLLISION_SHAPE
+			Direction.NORTH -> NORTH_COLLISION_SHAPE
+			Direction.SOUTH -> SOUTH_COLLISION_SHAPE
+			Direction.WEST -> WEST_COLLISION_SHAPE
+			Direction.EAST -> EAST_COLLISION_SHAPE
+		}
+	}
 
-		if (!canKill && entity.health <= damagePerHit) {
-			return
+	override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity) {
+		if (entity !is LivingEntity || level !is ServerLevel || !entity.isAlive) return
+
+		val damage = if (canKill) {
+			damagePerHit
+		} else {
+			if (entity.health <= 1f) return
+			minOf(damagePerHit, entity.health - 1f)
 		}
 
 		if (dropsExperience) {
@@ -67,19 +81,21 @@ class SpikeBlock(
 		}
 
 		if (killsAsPlayer) {
-			val fakePlayer = FakePlayerFactory.get(
-				level,
-				GameProfile(UUID.fromString("21b80106-00e9-4bf0-b903-3a1caf2da923"), "EU_SpikeBlock_Killer")
-			)
-
-			entity.hurt(level.damageSources().playerAttack(fakePlayer), damagePerHit)
+			val fakePlayer = FakePlayerFactory.get(level, FAKE_PLAYER_PROFILE)
+			entity.hurt(level.damageSources().playerAttack(fakePlayer), damage)
 		} else {
-			entity.hurt(level.damageSources().cactus(), damagePerHit)
+			entity.hurt(level.damageSources().cactus(), damage)
 		}
 	}
 
 	companion object {
 		val FACING: DirectionProperty = BlockStateProperties.FACING
+
+		private const val COLLISION_INSET = 0.5
+		private val FAKE_PLAYER_PROFILE: GameProfile = GameProfile(
+			UUID.fromString("21b80106-00e9-4bf0-b903-3a1caf2da923"),
+			"EU_SpikeBlock_Killer"
+		)
 
 		val UP_SHAPE: VoxelShape = createShape(Direction.UP)
 		val DOWN_SHAPE: VoxelShape = createShape(Direction.DOWN)
@@ -88,11 +104,20 @@ class SpikeBlock(
 		val WEST_SHAPE: VoxelShape = createShape(Direction.WEST)
 		val EAST_SHAPE: VoxelShape = createShape(Direction.EAST)
 
-		private fun createShape(direction: Direction): VoxelShape {
+		val UP_COLLISION_SHAPE: VoxelShape = createShape(Direction.UP, COLLISION_INSET)
+		val DOWN_COLLISION_SHAPE: VoxelShape = createShape(Direction.DOWN, COLLISION_INSET)
+		val NORTH_COLLISION_SHAPE: VoxelShape = createShape(Direction.NORTH, COLLISION_INSET)
+		val SOUTH_COLLISION_SHAPE: VoxelShape = createShape(Direction.SOUTH, COLLISION_INSET)
+		val WEST_COLLISION_SHAPE: VoxelShape = createShape(Direction.WEST, COLLISION_INSET)
+		val EAST_COLLISION_SHAPE: VoxelShape = createShape(Direction.EAST, COLLISION_INSET)
+
+		private fun createShape(direction: Direction, inset: Double = 0.0): VoxelShape {
 			var shape = Shapes.empty()
 			val layers = 20
-			val layerHeight = 16.0 / layers
-			val insetStep = 16.0 / (layers * 2.0)
+			val totalHeight = 16.0 - inset
+			val layerHeight = totalHeight / layers
+			val maxHalfWidth = 8.0 - inset
+			val insetStep = maxHalfWidth / layers
 
 			fun layerBox(distanceFromBase: Double, layerMaxDistance: Double, min: Double, max: Double): VoxelShape {
 				return when (direction) {
@@ -108,9 +133,9 @@ class SpikeBlock(
 			for (i in 0 until layers) {
 				val distanceFromBase = i * layerHeight
 				val layerMaxDistance = distanceFromBase + layerHeight
-				val inset = i * insetStep
-				val min = inset
-				val max = 16.0 - inset
+				val layerInset = inset + i * insetStep
+				val min = layerInset
+				val max = 16.0 - layerInset
 
 				shape = Shapes.or(
 					shape,
