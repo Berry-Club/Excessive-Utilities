@@ -1,6 +1,6 @@
 # 1.13.0
 
-Most of these changes were from AI-powered PRs, but I've manually reviewed them and made changes as necessary
+**DISCLAIMER**: Most of these changes were from AI-powered PRs, but I've manually reviewed them and made changes as necessary. The mod in general is not vibe-coded, and I did not request these changes be made, but the changes have been looked at by a real human bean and confirmed by meat-brain to be helpful.
 
 ### Added
 
