@@ -67,12 +67,6 @@ class EnchanterBlockEntity(
 	}
 
 	private var progress: Int = 0
-		set(value) {
-			if (field == value) return
-			field = value
-			setChanged()
-		}
-
 	private var maxProgress: Int = 0
 
 	private var currentEnchantingPower: Float = 0f
@@ -96,7 +90,10 @@ class EnchanterBlockEntity(
 
 		val recipe = getRecipe()?.value
 		if (recipe == null) {
-			progress = 0
+			if (progress != 0) {
+				progress = 0
+				setChanged()
+			}
 			maxProgress = 0
 			updateBlockState(isCrafting = false)
 			return
@@ -104,27 +101,50 @@ class EnchanterBlockEntity(
 
 		val fePerTick = recipe.fePerTick
 		val speedUpgrades = container.getItem(UPGRADE_SLOT).count
-		val duration = recipe.ticks
+		val duration = recipe.ticks.coerceAtLeast(1)
+		maxProgress = duration
 
 		var success = false
+		var dirty = false
 
 		if (currentEnchantingPower >= recipe.enchantingPower) {
-			for (i in 0 until speedUpgrades + 1) {
+			for (processingTick in 0..speedUpgrades) {
+				if (!canContinueCrafting(level, recipe)) break
 				if (energyStorage.energyStored < fePerTick) break
 
 				progress++
 				energyStorage.extractEnergy(fePerTick, false)
+				dirty = true
+				success = true
 
 				while (progress >= duration) {
+					if (!canContinueCrafting(level, recipe)) {
+						progress = duration
+						break
+					}
 					craftRecipe(level, recipe)
 					progress -= duration
 				}
-
-				success = true
 			}
 		}
 
+		if (dirty) setChanged()
 		updateBlockState(isCrafting = success)
+	}
+
+	private fun canContinueCrafting(level: ServerLevel, recipe: EnchanterRecipe): Boolean {
+		val leftStack = container.getItem(LEFT_INPUT_SLOT)
+		val rightStack = container.getItem(RIGHT_INPUT_SLOT)
+		if (!recipe.matches(EnchanterRecipe.Input(leftStack, rightStack), level)) return false
+		return canOutputFit(level, recipe)
+	}
+
+	private fun canOutputFit(level: Level, recipe: EnchanterRecipe): Boolean {
+		val stackInOutput = container.getItem(OUTPUT_SLOT)
+		val recipeOutput = recipe.getResultItem(level.registryAccess())
+		if (stackInOutput.isEmpty) return recipeOutput.count <= recipeOutput.maxStackSize
+		return stackInOutput.isSameItemSameComponents(recipeOutput)
+				&& recipeOutput.count <= stackInOutput.maxStackSize - stackInOutput.count
 	}
 
 	private fun updateBlockState(isCrafting: Boolean) {
@@ -138,18 +158,21 @@ class EnchanterBlockEntity(
 	private fun craftRecipe(level: ServerLevel, recipe: EnchanterRecipe) {
 		val leftStack = container.getItem(LEFT_INPUT_SLOT)
 		val rightStack = container.getItem(RIGHT_INPUT_SLOT)
-
-		leftStack.shrink(recipe.leftIngredient.count())
-		rightStack.shrink(recipe.rightIngredient.count())
+		if (leftStack.count < recipe.leftIngredient.count() || rightStack.count < recipe.rightIngredient.count()) return
 
 		val outputStack = container.getItem(OUTPUT_SLOT)
 		val resultStack = recipe.getResultItem(level.registryAccess()).copy()
 
 		if (outputStack.isNotEmpty()) {
+			if (!outputStack.isSameItemSameComponents(resultStack)) return
+			if (resultStack.count > outputStack.maxStackSize - outputStack.count) return
 			outputStack.grow(resultStack.count)
 		} else {
 			container.setItem(OUTPUT_SLOT, resultStack)
 		}
+
+		leftStack.shrink(recipe.leftIngredient.count())
+		rightStack.shrink(recipe.rightIngredient.count())
 
 		setChanged()
 	}
@@ -160,32 +183,22 @@ class EnchanterBlockEntity(
 
 		val leftStack = container.getItem(LEFT_INPUT_SLOT)
 		val rightStack = container.getItem(RIGHT_INPUT_SLOT)
+		if (leftStack.isEmpty || rightStack.isEmpty) {
+			recipeCache = null
+			return null
+		}
 
 		val cache = recipeCache
 		if (cache != null) {
-			if (cache.value
-					.matches(
-						EnchanterRecipe.Input(leftStack, rightStack),
-						level
-					)
-			) {
-				return cache
+			if (cache.value.matches(EnchanterRecipe.Input(leftStack, rightStack), level)) {
+				return if (canOutputFit(level, cache.value)) cache else null
+			} else {
+				recipeCache = null
 			}
 		}
 
-		var recipe = EnchanterRecipe.getRecipe(level, leftStack, rightStack)
-
-		if (recipe != null) {
-			val stackInOutput = container.getItem(OUTPUT_SLOT)
-			val recipeOutput = recipe.value.getResultItem(level.registryAccess())
-
-			if (stackInOutput.isNotEmpty() && stackInOutput.isSameItemSameComponents(recipeOutput)) {
-				val canFit = stackInOutput.count + recipeOutput.count <= stackInOutput.maxStackSize
-				if (!canFit) recipe = null
-			}
-		}
-
-		if (recipe == null) {
+		val recipe = EnchanterRecipe.getRecipe(level, leftStack, rightStack)
+		if (recipe == null || !canOutputFit(level, recipe.value)) {
 			recipeCache = null
 			return null
 		}
@@ -194,6 +207,7 @@ class EnchanterBlockEntity(
 			recipeCache = recipe
 			progress = 0
 			maxProgress = recipe.value.ticks
+			setChanged()
 		}
 
 		return recipe

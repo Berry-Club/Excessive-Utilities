@@ -118,7 +118,7 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 		}
 
 		val amountSpeedUpgrades = container.getItem(UPGRADE_SLOT).count
-		for (i in 0..amountSpeedUpgrades) {
+		for (processingTick in 0..amountSpeedUpgrades) {
 			stepCraft(level)
 		}
 
@@ -138,60 +138,41 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 		}
 
 		val feRequired = getFePerTick(recipe)
-		if (energyStorage.energyStored < feRequired) {
-			return
-		}
+		if (energyStorage.energyStored < feRequired) return
 
-		val canFit = canOutputFit(level, recipe)
-		if (!canFit) return
+		val stackInInput = container.getItem(INPUT_SLOT)
+		val recipeInput = SingleRecipeInput(stackInInput)
+		if (stackInInput.isEmpty || !recipe.value.matches(recipeInput, level)) return
+
+		val newOutput = recipe.value.assemble(recipeInput, level.registryAccess())
+		val stackInOutput = container.getItem(OUTPUT_SLOT)
+		if (!canOutputFit(stackInOutput, newOutput)) return
 
 		didWorkLastTick = true
-
-		val recipeDuration = getRecipeDuration(recipe)
+		val recipeDuration = getRecipeDuration(recipe).coerceAtLeast(1)
 		maxProgress = recipeDuration
+		progress = progress.coerceIn(0, recipeDuration - 1) + 1
+		if (progress < recipeDuration) return
 
-		progress++
-
-		while (progress >= recipeDuration) {
-			progress -= recipeDuration
-
-			val stackInInput = container.getItem(INPUT_SLOT)
-			val newOutput = recipe.value.assemble(SingleRecipeInput(stackInInput), level.registryAccess())
-
-			val stackInOutput = container.getItem(OUTPUT_SLOT)
-			if (stackInOutput.isEmpty) {
-				container.setItem(OUTPUT_SLOT, newOutput)
-			} else {
-				if (!stackInOutput.isSameItemSameComponents(newOutput)) {
-					break
-				}
-
-				val amountCanBeAdded = stackInOutput.maxStackSize - stackInOutput.count
-				if (amountCanBeAdded <= 0) {
-					break
-				}
-
-				val toAdd = newOutput.count.coerceAtMost(amountCanBeAdded)
-				stackInOutput.grow(toAdd)
-			}
-
-			stackInInput.shrink(1)
-			energyStorage.extractEnergy(feRequired, false)
+		if (stackInOutput.isEmpty) {
+			container.setItem(OUTPUT_SLOT, newOutput.copy())
+		} else {
+			stackInOutput.grow(newOutput.count)
 		}
+
+		stackInInput.shrink(1)
+		progress -= recipeDuration
+		energyStorage.extractEnergy(feRequired, false)
 	}
 
-	protected fun canOutputFit(level: ServerLevel, recipe: RecipeHolder<T>): Boolean {
-		val stackInOutput = container.getItem(OUTPUT_SLOT)
-		if (stackInOutput.isEmpty) return true
+	private fun canOutputFit(stackInOutput: ItemStack, newOutput: ItemStack): Boolean {
+		if (newOutput.isEmpty) return false
+		if (stackInOutput.isEmpty) return newOutput.count <= newOutput.maxStackSize
 
-		val amountCanBeAdded = stackInOutput.maxStackSize - stackInOutput.count
-		if (amountCanBeAdded <= 0) return false
-
-		val newOutput = recipe.value.getResultItem(level.registryAccess())
-		if (!stackInOutput.isSameItemSameComponents(newOutput)) return false
-
-		return newOutput.count <= amountCanBeAdded
+		return stackInOutput.isSameItemSameComponents(newOutput)
+				&& newOutput.count <= stackInOutput.maxStackSize - stackInOutput.count
 	}
+
 
 	protected fun updateBlockState(level: ServerLevel) {
 		val wasLit = blockState.getValue(litProperty)
