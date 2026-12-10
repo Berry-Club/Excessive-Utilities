@@ -4,21 +4,23 @@ Most of these changes were from AI-powered PRs, but I've manually reviewed them 
 
 ### Added
 
-- Added filter menus to the Trash Can, Trash Chest, and Fluid Trash Can (#106)
-- Added optional Jade tooltips for machines, Grid Power sources, and storage (#80)
-- Added JEI recipe click areas and input transfers for machine menus, including counted inputs for the Enchanter
-- Added mining status to the Ender Quarry (#79)
+- Added Filter slots to the Trash Can, Trash Chest, and Fluid Trash Can (#106)
+- Added Jade support (#80)
+- Added JEI recipe click areas and input transfers for machine menus
 
 ### Changed
 
-- The Quantum Quarry waits for the target chunk and its neighbors to finish generating before mining. It uses a smaller chunk ticket, skips empty sections, and caches mining tools and output inventory lookups to reduce server tick work (#108)
-- The Ender Quarry pauses mining when its output backs up (#79)
+- The Ender Quarry now visually displays its status (running, finished, etc) (#79)
+- The Quantum Quarry waits for the target chunk and its neighbors to finish generating before mining (#108)
+	- It also uses a smaller chunk ticket, skips empty sections, and caches mining tools and output inventory lookups to reduce server tick work
+- The Ender Quarry pauses mining when it has nowhere to put items (#79)
 - The Redstone Clock runs by default and pauses while powered by redstone
 - Rainbow Stone requires an active Rainbow Generator (#2)
-- Spikes can now be enchanted and retain their tier-specific damage (#32)
-- Creative Drums provide an inexhaustible supply of their stored fluid
+	- This is done by a new optional field in the Resonator's recipe json
+- Spikes can now be enchanted (#32)
+- Creative Drums provide an infinite amount, rather than simply having a very high storage
 - Rebalanced Division Sigil chest loot (#68)
-- Reduced the work needed to scan Filing Cabinet inventories
+- Filing Cabinet inventories can now be accessed more efficiently by automation
 - Batched processing for generators with Speed Upgrades to reduce server tick work (#103)
 
 ### Fixed
