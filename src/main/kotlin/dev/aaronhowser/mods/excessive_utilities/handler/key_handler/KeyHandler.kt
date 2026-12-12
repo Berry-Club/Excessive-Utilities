@@ -9,7 +9,7 @@ import java.util.*
 */
 object KeyHandler {
 
-	private val HOLDING_SPACE: WeakHashMap<Player, Boolean> = WeakHashMap()
+	private val HOLDING_SPACE: MutableMap<Player, Boolean> = Collections.synchronizedMap(WeakHashMap())
 
 	fun isHoldingSpace(player: Player): Boolean {
 		return HOLDING_SPACE.getOrDefault(player, false)
