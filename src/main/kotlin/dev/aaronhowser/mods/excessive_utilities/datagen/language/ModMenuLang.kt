@@ -111,6 +111,14 @@ object ModMenuLang {
 	const val JADE_FILING_CABINET_EMPTY = "jade.excessive_utilities.filing_cabinet.empty"
 	const val JADE_DRUM_CREATIVE_INFINITE = "jade.excessive_utilities.drum.creative_infinite"
 	const val JADE_QUANTUM_QUARRY_STATUS_SEARCHING = "jade.excessive_utilities.quantum_quarry.status.searching"
+	const val DRUM_STATUS_STORED = "message.excessive_utilities.drum.stored"
+	const val DRUM_STATUS_INFINITE = "message.excessive_utilities.drum.stored_infinite"
+	const val DRUM_STATUS_EMPTY = "message.excessive_utilities.drum.empty"
+	const val DRUM_STATUS_EMPTY_INFINITE = "message.excessive_utilities.drum.empty_infinite"
+	const val DRUM_STORED = "tooltip.excessive_utilities.drum.stored"
+	const val DRUM_STORED_INFINITE = "tooltip.excessive_utilities.drum.stored_infinite"
+	const val DRUM_EMPTY = "tooltip.excessive_utilities.drum.empty"
+	const val DRUM_EMPTY_INFINITE = "tooltip.excessive_utilities.drum.empty_infinite"
 
 	fun add(provider: ModLanguageProvider) {
 		provider.apply {
@@ -236,6 +244,14 @@ object ModMenuLang {
 			add(JADE_FILING_CABINET_EMPTY, "Empty (0 / %s)")
 			add(JADE_DRUM_CREATIVE_INFINITE, "Infinite Supply")
 			add(JADE_QUANTUM_QUARRY_STATUS_SEARCHING, "Status: Searching for a mining target")
+			add(DRUM_STATUS_STORED, "Drum: %s (%s / %s mB)")
+			add(DRUM_STATUS_INFINITE, "Drum: %s (Infinite)")
+			add(DRUM_STATUS_EMPTY, "Drum: Empty (0 / %s mB)")
+			add(DRUM_STATUS_EMPTY_INFINITE, "Drum: Empty (Infinite)")
+			add(DRUM_STORED, "%s: %s mB / %s mB")
+			add(DRUM_STORED_INFINITE, "%s: Infinite")
+			add(DRUM_EMPTY, "Empty (0 / %s mB)")
+			add(DRUM_EMPTY_INFINITE, "Empty (Infinite)")
 		}
 	}
 
