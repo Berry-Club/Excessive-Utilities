@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.RecipeHolder
+import java.util.Locale
 
 class EnchanterJeiCategory(
 	recipeType: RecipeType<RecipeHolder<EnchanterRecipe>>,
@@ -23,8 +24,8 @@ class EnchanterJeiCategory(
 	recipeType,
 	ModBlocks.ENCHANTER.get().name,
 	guiHelper.createDrawableItemLike(ModBlocks.ENCHANTER),
-	120,
-	40
+	140,
+	56
 ) {
 
 	override fun setRecipe(builder: IRecipeLayoutBuilder, recipe: RecipeHolder<EnchanterRecipe>, focuses: IFocusGroup) {
@@ -54,19 +55,19 @@ class EnchanterJeiCategory(
 
 		builder.addRecipeArrow().setPosition(55, 19)
 
-		val formattedFePerTick = "%,d".format(recipe.fePerTick)
-		val formattedTicks = "%,d".format(recipe.ticks)
+		val formattedFePerTick = String.format(Locale.ROOT, "%,d", recipe.fePerTick)
+		val formattedTicks = String.format(Locale.ROOT, "%,d", recipe.ticks)
 		val formattedEnchantPower = recipe.enchantingPower.toString()
 
 		builder.addText(
 			ModMenuLang.FE_PER_TICK.toComponent(formattedFePerTick),
-			80, 12
+			60, 12
 		).setPosition(9, 42).setColor(0xFF808080.toInt())
 
 		builder.addText(
 			ModMenuLang.TICKS.toComponent(formattedTicks),
-			80, 12
-		).setPosition(65, 42).setColor(0xFF808080.toInt())
+			62, 12
+		).setPosition(72, 42).setColor(0xFF808080.toInt())
 
 		val enchantPowerText = Component.literal("${formattedEnchantPower}x ")
 		val enchantWidth = Minecraft.getInstance().font.width(enchantPowerText)
