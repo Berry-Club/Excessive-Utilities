@@ -53,7 +53,7 @@ class QedRecipe(
 						ItemStack.CODEC
 							.fieldOf("result")
 							.forGetter(QedRecipe::result),
-						Codec.INT
+						Codec.intRange(1, Int.MAX_VALUE)
 							.fieldOf("crystal_ticks")
 							.forGetter(QedRecipe::crystalTicks)
 					).apply(instance, ::QedRecipe)

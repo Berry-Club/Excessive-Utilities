@@ -75,37 +75,43 @@ class QedBlockEntity(
 			return
 		}
 
+		maxProgress = recipe.crystalTicks.coerceAtLeast(1)
+
 		if (!canOutputFit(level, recipe)) return
 
-		maxProgress = recipe.crystalTicks
 		progress += amountNearbyCrystals
 
 		while (progress >= maxProgress) {
 			val input = getRecipeInput()
+			if (!recipe.matches(input, level)) {
+				progress = 0
+				maxProgress = 0
+				recipeCache = null
+				break
+			}
+
+			if (!canOutputFit(level, recipe)) {
+				progress = maxProgress
+				break
+			}
+
 			val newOutput = recipe.assemble(input, level.registryAccess())
 
 			val stackInOutput = container.getItem(OUTPUT_SLOT)
 			if (stackInOutput.isEmpty) {
 				container.setItem(OUTPUT_SLOT, newOutput)
 			} else {
-				if (!stackInOutput.isSameItemSameComponents(newOutput)) {
-					break
-				}
-
-				val amountCanBeAdded = stackInOutput.maxStackSize - stackInOutput.count
-				if (amountCanBeAdded <= 0) {
-					break
-				}
-
-				val toAdd = newOutput.count.coerceAtMost(amountCanBeAdded)
-				stackInOutput.grow(toAdd)
+				stackInOutput.grow(newOutput.count)
 			}
 
 			for (i in 0 until 9) {
 				val inputStack = container.getItem(i)
-				inputStack.shrink(1)
+				if (!inputStack.isEmpty) {
+					inputStack.shrink(1)
+				}
 			}
 
+			container.setChanged()
 			progress -= maxProgress
 		}
 	}
