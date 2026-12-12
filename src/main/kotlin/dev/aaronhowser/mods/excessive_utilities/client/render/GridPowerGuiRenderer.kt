@@ -1,7 +1,6 @@
 package dev.aaronhowser.mods.excessive_utilities.client.render
 
 import dev.aaronhowser.mods.aaron.client.AaronClientUtil
-import dev.aaronhowser.mods.aaron.misc.AaronExtensions.getPovResult
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toComponent
@@ -15,6 +14,8 @@ import net.minecraft.client.DeltaTracker
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.HitResult
 
 object GridPowerGuiRenderer {
 
@@ -24,7 +25,9 @@ object GridPowerGuiRenderer {
 		val player = AaronClientUtil.localPlayer ?: return
 
 		if (!player.isHolding { it.isItem(ModItemTagsProvider.RENDER_GP_WHILE_HOLDING) }) {
-			val lookingAt = player.getPovResult()
+			val lookingAt = Minecraft.getInstance().hitResult as? BlockHitResult ?: return
+			if (lookingAt.type != HitResult.Type.BLOCK) return
+
 			val isTag = player.level()
 				.getBlockState(lookingAt.blockPos)
 				.isBlock(ModBlockTagsProvider.RENDER_GP_WHILE_LOOKING_AT)
