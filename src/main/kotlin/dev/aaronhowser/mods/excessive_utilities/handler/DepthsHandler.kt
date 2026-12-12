@@ -92,16 +92,30 @@ class DepthsHandler : SavedData() {
 				berryPos.move(Direction.DOWN)
 			}
 
+			if (!ddLevel.isInWorldBounds(berryPos) || !ddLevel.isEmptyBlock(berryPos)) continue
+
+			val nextPos = BlockPos.MutableBlockPos()
 			val length = ddLevel.random.nextInt(3, 9)
 			for (dy in 0..length) {
-				var state = Blocks.CAVE_VINES_PLANT.defaultBlockState()
+				if (!ddLevel.isInWorldBounds(berryPos) || !ddLevel.isEmptyBlock(berryPos)) break
+
+				nextPos.set(berryPos).move(Direction.DOWN)
+				val isTip = dy == length || !ddLevel.isInWorldBounds(nextPos) || !ddLevel.isEmptyBlock(nextPos)
+
+				var state = if (isTip) {
+					Blocks.CAVE_VINES.defaultBlockState()
+				} else {
+					Blocks.CAVE_VINES_PLANT.defaultBlockState()
+				}
 
 				if (dy == 0 || ddLevel.random.nextInt(5) == 0) {
 					state = state.setValue(CaveVines.BERRIES, true)
 				}
 
 				ddLevel.setBlockAndUpdate(berryPos, state)
-				berryPos.move(Direction.DOWN)
+				if (isTip) break
+
+				berryPos.set(nextPos)
 			}
 		}
 	}
