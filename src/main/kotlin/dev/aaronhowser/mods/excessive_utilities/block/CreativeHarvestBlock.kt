@@ -42,7 +42,7 @@ class CreativeHarvestBlock : Block(Properties.ofFullCopy(Blocks.STONE)), EntityB
 		if (be is CreativeHarvestBlockEntity) {
 			val success = be.setMimic(stackInHand)
 			return if (success) {
-				ItemInteractionResult.SUCCESS
+				ItemInteractionResult.sidedSuccess(level.isClientSide)
 			} else {
 				ItemInteractionResult.FAIL
 			}
