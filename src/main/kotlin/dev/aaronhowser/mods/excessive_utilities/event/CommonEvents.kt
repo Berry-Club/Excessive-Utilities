@@ -33,6 +33,7 @@ import dev.aaronhowser.mods.excessive_utilities.item.*
 import dev.aaronhowser.mods.excessive_utilities.packet.ModPacketHandler
 import dev.aaronhowser.mods.excessive_utilities.registry.*
 import net.minecraft.core.component.DataComponents
+import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.item.ItemEntity
@@ -61,6 +62,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent
 import net.neoforged.neoforge.event.tick.PlayerTickEvent
 import net.neoforged.neoforge.event.tick.ServerTickEvent
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
+import net.neoforged.neoforge.registries.datamaps.DataMapsUpdatedEvent
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent
 import kotlin.jvm.optionals.getOrNull
 
@@ -508,7 +510,13 @@ object CommonEvents {
 
 	@SubscribeEvent
 	fun registerReloadListeners(event: AddReloadListenerEvent) {
-		event.addListener(InversionRitualEnemyWeight.ReloadListener())
+	}
+
+	@SubscribeEvent
+	fun onDataMapsUpdated(event: DataMapsUpdatedEvent) {
+		if (event.registryKey == Registries.ENTITY_TYPE) {
+			InversionRitualEnemyWeight.invalidateCache()
+		}
 	}
 
 	@SubscribeEvent

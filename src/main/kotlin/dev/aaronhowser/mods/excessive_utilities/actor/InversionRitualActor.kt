@@ -130,7 +130,7 @@ class InversionRitualActor(
 	private fun spawnMonster(player: Player) {
 		val serverLevel = level as? ServerLevel ?: return
 		val monsterType = InversionRitualEnemyWeight.getRandomType(player.random) ?: return
-		val mob = monsterType.create(serverLevel) ?: return
+		val mob = monsterType.create(serverLevel) as? Mob ?: return
 
 		val spawnPos = findMobSpawnLocation(
 			player,

@@ -5,12 +5,8 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.registryHolder
 import dev.aaronhowser.mods.excessive_utilities.ExcessiveUtilities
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-import net.minecraft.server.packs.resources.ResourceManager
-import net.minecraft.server.packs.resources.SimplePreparableReloadListener
 import net.minecraft.util.RandomSource
-import net.minecraft.util.profiling.ProfilerFiller
 import net.minecraft.world.entity.EntityType
-import net.minecraft.world.entity.Mob
 import net.neoforged.neoforge.registries.datamaps.DataMapType
 
 class InversionRitualEnemyWeight(
@@ -31,10 +27,13 @@ class InversionRitualEnemyWeight(
 				.synced(CODEC, true)
 				.build()
 
-		fun getRandomType(random: RandomSource): EntityType<out Mob>? {
+		fun getRandomType(random: RandomSource): EntityType<*>? {
 			val weights = getWeightedTypes()
+			if (weights.isEmpty()) return null
 
 			val totalWeight = weights.values.sum()
+			if (totalWeight <= 0.0 || !totalWeight.isFinite()) return null
+
 			var roll = random.nextDouble() * totalWeight
 
 			for ((type, weight) in weights) {
@@ -47,9 +46,14 @@ class InversionRitualEnemyWeight(
 			return null
 		}
 
-		private var cachedWeights: Map<EntityType<out Mob>, Double>? = null
-		fun getWeightedTypes(): Map<EntityType<out Mob>, Double> {
-			if (cachedWeights.isNullOrEmpty()) {
+		private var cachedWeights: Map<EntityType<*>, Double>? = null
+
+		fun invalidateCache() {
+			cachedWeights = null
+		}
+
+		fun getWeightedTypes(): Map<EntityType<*>, Double> {
+			if (cachedWeights == null) {
 				resetCache()
 			}
 
@@ -57,30 +61,16 @@ class InversionRitualEnemyWeight(
 		}
 
 		fun resetCache() {
-			val weights = mutableMapOf<EntityType<out Mob>, Double>()
+			val weights = mutableMapOf<EntityType<*>, Double>()
 
-			val registry = BuiltInRegistries.ENTITY_TYPE
-				.filterIsInstance<EntityType<out Mob>>()
-
-			for (type in registry) {
+			for (type in BuiltInRegistries.ENTITY_TYPE) {
 				val weight = type.registryHolder().getData(DATA_MAP)
-				if (weight != null) {
+				if (weight != null && weight.weight > 0.0 && weight.weight.isFinite()) {
 					weights[type] = weight.weight
 				}
 			}
 
 			cachedWeights = weights
-		}
-	}
-
-	@Suppress("WRONG_TYPE_FOR_JAVA_OVERRIDE")
-	class ReloadListener : SimplePreparableReloadListener<Any?>() {
-		override fun prepare(resourceManager: ResourceManager, profiler: ProfilerFiller): Any? {
-			return null
-		}
-
-		override fun apply(`object`: Any?, resourceManager: ResourceManager, profiler: ProfilerFiller) {
-			resetCache()
 		}
 	}
 
