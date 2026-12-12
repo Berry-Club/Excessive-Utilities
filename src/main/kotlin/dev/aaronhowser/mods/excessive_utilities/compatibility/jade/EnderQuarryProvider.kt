@@ -11,6 +11,7 @@ import snownee.jade.api.IBlockComponentProvider
 import snownee.jade.api.IServerDataProvider
 import snownee.jade.api.ITooltip
 import snownee.jade.api.config.IPluginConfig
+import java.util.Locale
 
 object EnderQuarryProvider : IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
 	private val UID = ExcessiveUtilities.modResource("ender_quarry")
@@ -75,7 +76,7 @@ object EnderQuarryProvider : IBlockComponentProvider, IServerDataProvider<BlockA
 			tooltip.add(
 				Component.translatable(
 					"jade.excessive_utilities.ender_quarry.buffered",
-					String.format("%,d", buffered)
+					String.format(Locale.ROOT, "%,d", buffered)
 				).withStyle(ChatFormatting.RED)
 			)
 		}

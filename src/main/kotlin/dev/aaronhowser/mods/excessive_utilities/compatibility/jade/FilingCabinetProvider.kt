@@ -12,6 +12,7 @@ import snownee.jade.api.IBlockComponentProvider
 import snownee.jade.api.IServerDataProvider
 import snownee.jade.api.ITooltip
 import snownee.jade.api.config.IPluginConfig
+import java.util.Locale
 
 object FilingCabinetProvider : IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
 	private val UID = ExcessiveUtilities.modResource("filing_cabinet")
@@ -35,7 +36,7 @@ object FilingCabinetProvider : IBlockComponentProvider, IServerDataProvider<Bloc
 
 		val count = data.getInt("Count")
 		val capacity = data.getInt("Capacity")
-		val capacityStr = String.format("%,d", capacity)
+		val capacityStr = String.format(Locale.ROOT, "%,d", capacity)
 
 		val itemIdStr = data.getString("ItemId")
 		val item = if (itemIdStr.isNotEmpty()) {
@@ -50,7 +51,7 @@ object FilingCabinetProvider : IBlockComponentProvider, IServerDataProvider<Bloc
 				Component.translatable(
 					"jade.excessive_utilities.filing_cabinet.stored",
 					item.description,
-					String.format("%,d", count),
+					String.format(Locale.ROOT, "%,d", count),
 					capacityStr
 				).withStyle(ChatFormatting.GRAY)
 			)
