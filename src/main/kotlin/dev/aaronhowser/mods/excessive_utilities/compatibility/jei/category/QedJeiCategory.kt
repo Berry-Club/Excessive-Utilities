@@ -13,6 +13,7 @@ import mezz.jei.api.recipe.category.AbstractRecipeCategory
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.RecipeHolder
+import java.util.Locale
 
 class QedJeiCategory(
 	recipeType: RecipeType<RecipeHolder<QedRecipe>>,
@@ -21,8 +22,8 @@ class QedJeiCategory(
 	recipeType,
 	ModBlocks.QED.get().name,
 	guiHelper.createDrawableItemLike(ModBlocks.QED),
-	116,
-	54
+	124,
+	56
 ) {
 
 	override fun setRecipe(builder: IRecipeLayoutBuilder, recipe: RecipeHolder<QedRecipe>, focuses: IFocusGroup) {
@@ -71,11 +72,11 @@ class QedJeiCategory(
 
 		builder.addRecipeArrow().setPosition(58, 18)
 
-		val formattedTicks = "%,d".format(recipe.crystalTicks)
+		val formattedTicks = String.format(Locale.ROOT, "%,d", recipe.crystalTicks)
 
 		builder.addText(
 			ModMenuLang.TICKS.toComponent(formattedTicks),
-			100, 12
+			64, 12
 		).setPosition(58, 4).setColor(0xFF808080.toInt())
 	}
 
