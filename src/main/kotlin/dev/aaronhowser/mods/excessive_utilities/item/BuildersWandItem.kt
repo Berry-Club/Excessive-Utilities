@@ -7,85 +7,172 @@ import dev.aaronhowser.mods.excessive_utilities.registry.ModDataComponents
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.sounds.SoundSource
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.Vec3
+import net.minecraft.world.phys.shapes.CollisionContext
+import net.neoforged.neoforge.common.util.BlockSnapshot
+import net.neoforged.neoforge.event.EventHooks
 
 class BuildersWandItem(properties: Properties) : Item(properties) {
 
 	override fun useOn(context: UseOnContext): InteractionResult {
-		val level = context.level
-		if (level !is ServerLevel) return InteractionResult.SUCCESS
+		val player = context.player ?: return InteractionResult.PASS
+		if (!player.mayBuild()) return InteractionResult.FAIL
 
-		val player = context.player ?: return InteractionResult.SUCCESS
+		val level = context.level
 		val clickedPos = context.clickedPos
 		val clickedState = level.getBlockState(clickedPos)
-		val clickedFace = context.clickedFace
+		if (clickedState.isAir) return InteractionResult.PASS
 
+		val clickedFace = context.clickedFace
 		val wandStack = context.itemInHand
 		val volume = wandStack.get(ModDataComponents.AMOUNT_BLOCKS) ?: return InteractionResult.FAIL
+		if (volume <= 0) return InteractionResult.FAIL
+
+		val block = clickedState.block
+		if (countMatchingBlocks(player, block) <= 0) return InteractionResult.FAIL
 
 		val positions = getPositions(level, clickedPos, clickedState, clickedFace, volume)
 		if (positions.isEmpty()) return InteractionResult.FAIL
 
-		val block = clickedState.block
+		if (level !is ServerLevel) {
+			val sampleStack = findMatchingSampleStack(player, block)
+			if (sampleStack.isEmpty) return InteractionResult.FAIL
+
+			val canPlaceAny = positions.any { pos ->
+				canPreviewPlace(
+					level,
+					player,
+					context.hand,
+					sampleStack,
+					block,
+					pos,
+					clickedPos,
+					clickedFace,
+					context.clickLocation
+				)
+			}
+
+			return if (canPlaceAny) InteractionResult.sidedSuccess(true) else InteractionResult.FAIL
+		}
+
+		val creativeTemplate = if (player.hasInfiniteMaterials()) {
+			findMatchingSampleStack(player, block)
+		} else {
+			ItemStack.EMPTY
+		}
+
+		var searchSlot = 0
 		var success = false
 
 		for (pos in positions) {
-			if (!level.mayInteract(player, pos)) continue
+			if (!level.isInWorldBounds(pos) || !level.mayInteract(player, pos)) continue
 
-			var stack = ItemStack.EMPTY
-
-			if (player.hasInfiniteMaterials()) {
-				stack = block.getDefaultInstance()
+			val stackToUse = if (player.hasInfiniteMaterials()) {
+				if (creativeTemplate.isEmpty) break
+				creativeTemplate.copy()
 			} else {
-				for (slot in 0 until player.inventory.containerSize) {
-					val stackThere = player.inventory.getItem(slot)
-					val itemThere = stackThere.item
-
-					if (itemThere is BlockItem && itemThere.block == block) {
-						stack = stackThere
+				var found = ItemStack.EMPTY
+				while (searchSlot < player.inventory.containerSize) {
+					val stackThere = player.inventory.getItem(searchSlot)
+					if (!stackThere.isEmpty && isMatchingBlockItem(stackThere.item, block)) {
+						found = stackThere
 						break
 					}
+					searchSlot++
 				}
+				if (found.isEmpty) break
+				found
 			}
 
-			if (stack.isEmpty) continue
-
-			val placeContext = BlockPlaceContext(
+			val blockItem = stackToUse.item as? BlockItem ?: continue
+			val placeContext = createPlaceContext(
 				level,
 				player,
 				context.hand,
-				stack,
-				BlockHitResult(pos.center, clickedFace.opposite, pos, false)
-			)
-
-			val stateToPlace = block.getStateForPlacement(placeContext) ?: continue
-			level.setBlockAndUpdate(pos, stateToPlace)
-			stateToPlace.block.setPlacedBy(level, pos, stateToPlace, player, stack)
-
-			val soundType = stateToPlace.getSoundType(level, pos, player)
-			level.playSound(
-				null,
+				stackToUse,
 				pos,
-				soundType.placeSound,
-				SoundSource.BLOCKS,
-				(soundType.volume + 1f) / 2f,
-				soundType.pitch * 0.8f
+				clickedPos,
+				clickedFace,
+				context.clickLocation
 			)
 
-			stack.consume(1, player)
+			if (!placeContext.replacingClickedOnBlock() || placeContext.clickedPos != pos) continue
+
+			val previousCapture = level.captureBlockSnapshots
+			val firstSnapshot = level.capturedBlockSnapshots.size
+			val sample = stackToUse.copy()
+			val placement = createPlaceContext(
+				level, player, context.hand, sample, pos, clickedPos, clickedFace, context.clickLocation
+			)
+			try {
+				val captured = level.capturedBlockSnapshots
+				val snapshots = mutableListOf<BlockSnapshot>()
+				var accepted = false
+				try {
+					level.captureBlockSnapshots = true
+					val placed = try {
+						blockItem.place(placement).consumesAction()
+					} finally {
+						// The outer use may already own snapshots. Neither event callbacks
+						// nor rollback may append to the outer transaction.
+						level.captureBlockSnapshots = false
+						val own = captured.subList(firstSnapshot, captured.size)
+						snapshots.addAll(own)
+						own.clear()
+					}
+					accepted = placed && when {
+						snapshots.size > 1 -> !EventHooks.onMultiBlockPlace(player, snapshots, clickedFace)
+						snapshots.size == 1 -> !EventHooks.onBlockPlace(player, snapshots[0], clickedFace)
+						else -> true
+					}
+				} finally {
+					if (!accepted && snapshots.isNotEmpty()) {
+						val previousRestore = level.restoringBlockSnapshots
+						try {
+							level.captureBlockSnapshots = false
+							level.restoringBlockSnapshots = true
+							for (snapshot in snapshots.asReversed()) {
+								snapshot.restore(snapshot.flags or Block.UPDATE_CLIENTS)
+							}
+						} finally {
+							level.restoringBlockSnapshots = previousRestore
+						}
+					}
+				}
+				if (!accepted) continue
+
+				if (!player.hasInfiniteMaterials()) {
+					stackToUse.count = sample.count
+					stackToUse.applyComponents(sample.components)
+				}
+				// Match NeoForge's normal successful block-place notifications.
+				for (snapshot in snapshots) {
+					val at = snapshot.pos
+					val old = snapshot.state
+					val current = level.getBlockState(at)
+					current.onPlace(level, at, old, false)
+					level.markAndNotifyBlock(at, level.getChunkAt(at), old, current, snapshot.flags, 512)
+				}
+			} finally {
+				level.captureBlockSnapshots = previousCapture
+			}
 			success = true
 		}
 
-		return if (success) InteractionResult.SUCCESS else InteractionResult.FAIL
+		return if (success) InteractionResult.sidedSuccess(false) else InteractionResult.FAIL
 	}
 
 	companion object {
@@ -95,6 +182,80 @@ class BuildersWandItem(properties: Properties) : Item(properties) {
 				.component(ModDataComponents.AMOUNT_BLOCKS, volume)
 		}
 
+		fun isMatchingBlockItem(item: Item, block: Block): Boolean {
+			return item is BlockItem && item != Items.AIR && (item == block.asItem() || item.block == block)
+		}
+
+		fun countMatchingBlocks(player: Player, block: Block): Int {
+			if (player.hasInfiniteMaterials()) return Int.MAX_VALUE
+
+			var total = 0
+			for (slot in 0 until player.inventory.containerSize) {
+				val stackThere = player.inventory.getItem(slot)
+				if (!stackThere.isEmpty && isMatchingBlockItem(stackThere.item, block)) {
+					total += stackThere.count
+				}
+			}
+			return total
+		}
+
+		fun findMatchingSampleStack(player: Player, block: Block): ItemStack {
+			if (player.hasInfiniteMaterials()) {
+				val defaultStack = block.getDefaultInstance()
+				if (!defaultStack.isEmpty && isMatchingBlockItem(defaultStack.item, block)) {
+					return defaultStack.copy()
+				}
+			}
+
+			for (slot in 0 until player.inventory.containerSize) {
+				val stackThere = player.inventory.getItem(slot)
+				if (!stackThere.isEmpty && isMatchingBlockItem(stackThere.item, block)) {
+					return stackThere.copyWithCount(1)
+				}
+			}
+
+			return ItemStack.EMPTY
+		}
+
+		fun createPlaceContext(
+			level: Level,
+			player: Player,
+			hand: InteractionHand,
+			stack: ItemStack,
+			pos: BlockPos,
+			clickedPos: BlockPos,
+			clickedFace: Direction,
+			clickLocation: Vec3
+		): BlockPlaceContext {
+			val subHitOffset = clickLocation.subtract(Vec3.atLowerCornerOf(clickedPos))
+			val hitLocation = Vec3.atLowerCornerOf(pos).add(subHitOffset)
+			return BlockPlaceContext(
+				level,
+				player,
+				hand,
+				stack,
+				BlockHitResult(hitLocation, clickedFace, pos, false)
+			)
+		}
+
+		fun canPreviewPlace(
+			level: Level,
+			player: Player,
+			hand: InteractionHand,
+			sampleStack: ItemStack,
+			block: Block,
+			pos: BlockPos,
+			clickedPos: BlockPos,
+			clickedFace: Direction,
+			clickLocation: Vec3
+		): Boolean {
+			if (!level.isInWorldBounds(pos) || !level.mayInteract(player, pos)) return false
+			val placeContext = createPlaceContext(level, player, hand, sampleStack, pos, clickedPos, clickedFace, clickLocation)
+			if (!placeContext.replacingClickedOnBlock() || placeContext.clickedPos != pos) return false
+			val stateToPlace = block.getStateForPlacement(placeContext) ?: return false
+			return stateToPlace.canSurvive(level, pos) && level.isUnobstructed(stateToPlace, pos, CollisionContext.of(player))
+		}
+
 		fun getPositions(
 			level: Level,
 			clickedBlockPos: BlockPos,
@@ -102,6 +263,8 @@ class BuildersWandItem(properties: Properties) : Item(properties) {
 			clickedFace: Direction,
 			maxCount: Int
 		): List<BlockPos> {
+			if (maxCount <= 0) return emptyList()
+
 			val searchDirections =
 				when (clickedFace.axis) {
 					Direction.Axis.Y -> listOf(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)
@@ -115,9 +278,9 @@ class BuildersWandItem(properties: Properties) : Item(properties) {
 				.startPos(clickedBlockPos)
 				.filter { level, pos, state ->
 					val posAtFce = pos.relative(clickedFace)
-					state.isBlock(clickedBlockState.block) && level.getBlockState(posAtFce).canBeReplaced()
+					!level.isOutsideBuildHeight(posAtFce) && state.isBlock(clickedBlockState.block) && level.getBlockState(posAtFce).canBeReplaced()
 				}
-				.maxTotalBlocks(maxCount * 2)
+				.maxTotalBlocks(maxCount.coerceAtMost(Int.MAX_VALUE / 2) * 2)
 				.build()
 
 			val positions = walker
