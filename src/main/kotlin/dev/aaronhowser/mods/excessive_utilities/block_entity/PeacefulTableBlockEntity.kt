@@ -4,16 +4,12 @@ import com.mojang.authlib.GameProfile
 import com.mojang.datafixers.util.Either
 import dev.aaronhowser.mods.aaron.fake_player.BetterFakePlayerFactory
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.chance
-import dev.aaronhowser.mods.aaron.misc.AaronExtensions.getUuidOrNull
-import dev.aaronhowser.mods.aaron.misc.AaronExtensions.putUuidIfNotNull
 import dev.aaronhowser.mods.aaron.misc.AaronUtil
 import dev.aaronhowser.mods.excessive_utilities.config.ServerConfig
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.Holder
-import net.minecraft.core.HolderLookup
-import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.Difficulty
 import net.minecraft.world.DifficultyInstance
@@ -39,7 +35,6 @@ import net.neoforged.neoforge.event.EventHooks
 import net.neoforged.neoforge.items.IItemHandler
 import net.neoforged.neoforge.items.IItemHandlerModifiable
 import net.neoforged.neoforge.items.ItemHandlerHelper
-import java.lang.ref.WeakReference
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.ceil
@@ -51,43 +46,13 @@ class PeacefulTableBlockEntity(
 	blockState: BlockState
 ) : BlockEntity(ModBlockEntityTypes.PEACEFUL_TABLE.get(), pos, blockState), IOwnedSpawner {
 
-	private var uuid: UUID? = null
-	private var fakePlayer: WeakReference<FakePlayer>? = null
-
-	private var isFirstTick = true
-
-	private fun initFakePlayer() {
-		val level = level as? ServerLevel ?: return
-
-		if (this.uuid == null) {
-			this.uuid = UUID.randomUUID()
-			setChanged()
-		}
-
-		val gameProfile = GameProfile(this.uuid, "EU_PeacefulTable")
-		val fakePlayer = BetterFakePlayerFactory.get(level, gameProfile) { PeacefulTableFakePlayer(level, gameProfile) }
-
-		fakePlayer.isSilent = true
-		fakePlayer.setOnGround(true)
-
-		this.fakePlayer = WeakReference(fakePlayer)
-		setChanged()
-	}
-
 	private fun tick(level: ServerLevel) {
 		if (ServerConfig.CONFIG.peacefulTableOnlyInPeaceful.get()
 			&& level.difficulty != Difficulty.PEACEFUL
 		) return
 
-		if (isFirstTick) {
-			isFirstTick = false
-			initFakePlayer()
-		}
-
 		val chancePerTick = ServerConfig.CONFIG.peacefulTableChancePerTick.get()
 		if (!level.random.chance(chancePerTick)) return
-
-		val fakePlayer = this.fakePlayer?.get() ?: return
 
 		val adjacentInventories = mutableListOf<IItemHandler>()
 		var swordInventory: IItemHandler? = null
@@ -121,6 +86,13 @@ class PeacefulTableBlockEntity(
 
 		val inventory = swordInventory ?: return
 		val mob = getMobToSpawn(this) ?: return
+
+		val fakePlayer = BetterFakePlayerFactory.get(level, FAKE_PLAYER_PROFILE) {
+			PeacefulTableFakePlayer(level, FAKE_PLAYER_PROFILE)
+		}.apply {
+			isSilent = true
+			setOnGround(true)
+		}
 
 		fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, sword)
 		try {
@@ -164,19 +136,11 @@ class PeacefulTableBlockEntity(
 		return Either.left(this)
 	}
 
-	override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
-		super.saveAdditional(tag, registries)
-		tag.putUuidIfNotNull(UUID_NBT, this.uuid)
-	}
-
-	override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
-		super.loadAdditional(tag, registries)
-
-		this.uuid = tag.getUuidOrNull(UUID_NBT)
-	}
-
 	companion object {
-		const val UUID_NBT = "UUID"
+		private val FAKE_PLAYER_PROFILE: GameProfile = GameProfile(
+			UUID.fromString("e63649e0-9f5c-44b0-9f3f-2f7b4c8d1a01"),
+			"EU_PeacefulTable"
+		)
 		private const val MAX_HITS_TO_KILL = 1_000
 
 		fun tick(
