@@ -25,7 +25,9 @@ class SunCrystalItem(properties: Properties) : Item(properties) {
 
 		val newCharge = charge + 1
 		stack.set(ModDataComponents.CHARGE, newCharge)
-		entity.item = stack.copy()
+		if (newCharge >= MAX_CHARGE || newCharge % SYNC_INTERVAL_TICKS == 0) {
+			entity.item = stack.copy()
+		}
 
 		return false
 	}
@@ -58,6 +60,7 @@ class SunCrystalItem(properties: Properties) : Item(properties) {
 
 	companion object {
 		const val MAX_CHARGE = 20 * 30
+		private const val SYNC_INTERVAL_TICKS = 10
 
 		val DEFAULT_PROPERTIES: () -> Properties =
 			{
