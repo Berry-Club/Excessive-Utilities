@@ -96,17 +96,23 @@ class EnergyTransferNodeBlockEntity(
 		}
 	}
 
-	override fun pushIntoPingPos(level: ServerLevel) {
+	override fun pushIntoPingPos(level: ServerLevel): Boolean {
 		var energyToPush = bufferEnergyStorage.extractEnergy(bufferEnergyStorage.energyStored, true)
-		if (energyToPush <= 0) return
+		if (energyToPush <= 0) return false
 
-		visitEnderReceivers(level) { receiver ->
+		var transferred = false
+
+		if (visitEnderReceivers(level) { receiver ->
 			val accepted = transferToEnderReceiver(receiver, energyToPush)
-			energyToPush -= accepted
+			if (!hasCreativeUpgrade()) {
+				energyToPush -= accepted
+			}
 			accepted > 0
+		}) {
+			transferred = true
 		}
 
-		if (energyToPush <= 0) return
+		if (energyToPush <= 0) return transferred
 
 		for (storage in getEnergyStorageAroundPing(level)) {
 			val accepted = storage.receiveEnergy(energyToPush, false)
@@ -114,13 +120,16 @@ class EnergyTransferNodeBlockEntity(
 
 			if (!hasCreativeUpgrade()) {
 				bufferEnergyStorage.extractEnergy(accepted, false)
+				energyToPush -= accepted
 			}
 
-			energyToPush -= accepted
+			transferred = true
 			didWorkThisTick = true
 
 			if (energyToPush <= 0) break
 		}
+
+		return transferred
 	}
 
 	override fun pullFromParent(level: ServerLevel) {

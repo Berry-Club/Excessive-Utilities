@@ -71,21 +71,25 @@ class FluidTransferNodeBlockEntity(
 
 	override fun getBufferAmount(): Int = bufferTank.fluidAmount
 
-	override fun pushIntoPingPos(level: ServerLevel) {
+	override fun pushIntoPingPos(level: ServerLevel): Boolean {
 		val fluidInBuffer = bufferTank.fluid
-		if (fluidInBuffer.isEmpty) return
+		if (fluidInBuffer.isEmpty) return false
+
+		var transferred = false
 
 		if (hasConfiguredTransmitter()) {
 			val remaining = fluidInBuffer.copy()
-			visitEnderReceivers(level) { receiver ->
+			if (visitEnderReceivers(level) { receiver ->
 				transferToEnderReceiver(receiver, remaining)
+			}) {
+				transferred = true
 			}
 
-			if (bufferTank.isEmpty) return
+			if (bufferTank.isEmpty) return transferred
 		}
 
 		val fluidHandlers = getFluidHandlersAroundPing(level)
-		if (fluidHandlers.isEmpty()) return
+		if (fluidHandlers.isEmpty()) return transferred
 
 		for (handler in fluidHandlers) {
 			val currentFluid = bufferTank.fluid
@@ -98,8 +102,11 @@ class FluidTransferNodeBlockEntity(
 				bufferTank.drain(amountInserted, IFluidHandler.FluidAction.EXECUTE)
 			}
 
+			transferred = true
 			didWorkThisTick = true
 		}
+
+		return transferred
 	}
 
 	override fun pullFromPingPos(level: ServerLevel) {
