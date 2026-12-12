@@ -113,6 +113,12 @@ object CommonEvents {
 
 		event.registerBlockEntity(
 			Capabilities.ItemHandler.BLOCK,
+			ModBlockEntityTypes.QED.get(),
+			QedBlockEntity::getItemHandler
+		)
+
+		event.registerBlockEntity(
+			Capabilities.ItemHandler.BLOCK,
 			ModBlockEntityTypes.ENCHANTER.get(),
 			EnchanterBlockEntity::getItemHandler
 		)
