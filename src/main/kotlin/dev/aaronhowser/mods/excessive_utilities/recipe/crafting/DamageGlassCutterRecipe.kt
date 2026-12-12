@@ -27,12 +27,15 @@ class DamageGlassCutterRecipe(
 			}
 
 			if (stack.isItem(ModItems.GLASS_CUTTER)) {
-				val nextDamage = stack.damageValue + 1
-				if (nextDamage < stack.maxDamage) {
-					val newStack = stack.copy()
-					newStack.damageValue = nextDamage
-					list[i] = newStack
-					break
+				if (!stack.isDamageableItem) {
+					list[i] = stack.copyWithCount(1)
+				} else {
+					val nextDamage = stack.damageValue + 1
+					if (nextDamage < stack.maxDamage) {
+						val newStack = stack.copyWithCount(1)
+						newStack.damageValue = nextDamage
+						list[i] = newStack
+					}
 				}
 			}
 		}
