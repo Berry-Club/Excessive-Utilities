@@ -36,6 +36,9 @@ class ModEntityTypeTagsProvider(
 
 		tag(DEATH_GENERATOR_DOOM_BLACKLIST)
 			.addOptional(ResourceLocation.fromNamespaceAndPath("mekanism", "robit"))
+
+		tag(LASSO_BLACKLIST)
+			.add(EntityType.PLAYER)
 	}
 
 	companion object {
@@ -47,6 +50,7 @@ class ModEntityTypeTagsProvider(
 		val MECHANICAL_USER_LEFT_CLICK_BLACKLIST = create("mechanical_user_left_click_blacklist")
 		val MECHANICAL_USER_RIGHT_CLICK_BLACKLIST = create("mechanical_user_right_click_blacklist")
 		val DEATH_GENERATOR_DOOM_BLACKLIST = create("death_generator_doom_blacklist")
+		val LASSO_BLACKLIST = create("lasso_blacklist")
 
 		val INVERSION_RITUAL_SACRIFICE = create("inversion_ritual_sacrifice")
 		val INVERSION_RITUAL_DESPAWN_ON_START = create("inversion_ritual_despawn_on_start")

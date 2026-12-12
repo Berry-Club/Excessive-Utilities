@@ -903,6 +903,7 @@
   "message.excessive_utilities.inversion.ready_two": "Kill an Iron Golem near the Beacon to begin the ritual.",
   "message.excessive_utilities.inversion.ritual.too_far": "You've left the Inversion Ritual area!",
   "message.excessive_utilities.lasso_fail_blacklist": "This entity can't be picked up with a Lasso.",
+  "message.excessive_utilities.lasso_fail_health": "This mob has too much health! Reduce it to half health or lower.",
   "message.excessive_utilities.lasso_fail_hostile_only": "This Lasso can only hold hostile mobs.",
   "message.excessive_utilities.lasso_fail_ownership": "You can't pick up this entity because it belongs to someone else.",
   "message.excessive_utilities.lasso_fail_passive_only": "This Lasso can only hold passive mobs.",

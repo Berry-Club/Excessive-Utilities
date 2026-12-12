@@ -10,6 +10,7 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toGrayComponent
 import dev.aaronhowser.mods.excessive_utilities.ExcessiveUtilities
 import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMenuLang
 import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMessageLang
+import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModEntityTypeTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.registry.ModDataComponents
 import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
@@ -53,7 +54,14 @@ class EntityLassoItem(
 			return InteractionResult.PASS
 		}
 
-		if (interactionTarget.isEntity(Tags.EntityTypes.CAPTURING_NOT_SUPPORTED)) {
+		if (!interactionTarget.isAlive || interactionTarget.isDeadOrDying) {
+			return InteractionResult.FAIL
+		}
+
+		if (interactionTarget.isEntity(ModEntityTypeTagsProvider.LASSO_BLACKLIST)
+			|| interactionTarget.isEntity(Tags.EntityTypes.CAPTURING_NOT_SUPPORTED)
+			|| interactionTarget.isEntity(Tags.EntityTypes.BOSSES)
+		) {
 			player.status(ModMessageLang.LASSO_FAIL_BLACKLIST.toComponent())
 			return InteractionResult.FAIL
 		}
@@ -80,8 +88,15 @@ class EntityLassoItem(
 
 		if (canHoldHostileMobs) {
 			val canPickUp = interactionTarget.health <= (interactionTarget.maxHealth / 2f)
-			if (!canPickUp) return InteractionResult.FAIL
+			if (!canPickUp) {
+				player.status(ModMessageLang.LASSO_FAIL_HEALTH.toComponent())
+				return InteractionResult.FAIL
+			}
 		}
+
+		interactionTarget.dropLeash(true, true)
+		interactionTarget.ejectPassengers()
+		interactionTarget.stopRiding()
 
 		val entityNbt = interactionTarget.getMinimalTag(stripUniqueness = false)
 		val customNbt = CustomData.of(entityNbt)
@@ -105,13 +120,16 @@ class EntityLassoItem(
 		val clickedFace = context.clickedFace
 		val clickedState = level.getBlockState(clickedPos)
 
-		val posToSpawn = if (clickedState.isSuffocating(level, clickedPos)) {
+		val posToSpawn = if (!clickedState.getCollisionShape(level, clickedPos).isEmpty) {
 			val relative = clickedPos.relative(clickedFace)
-			if (level.getBlockState(relative).isSuffocating(level, relative)) {
+			val relativeState = level.getBlockState(relative)
+			if (relativeState.isSuffocating(level, relative) || relativeState.isCollisionShapeFullBlock(level, relative)) {
 				return InteractionResult.FAIL
 			}
 
 			relative
+		} else if (clickedState.isSuffocating(level, clickedPos)) {
+			return InteractionResult.FAIL
 		} else {
 			clickedPos
 		}
@@ -203,7 +221,9 @@ class EntityLassoItem(
 
 			val entity = entityType.create(level) ?: return null
 			entity.load(entityTag)
+			if (level.server.allLevels.any { it.getEntity(entity.uuid) != null }) return null
 			entity.setPos(pos.bottomCenter)
+			if (!level.noCollision(entity)) return null
 			return if (level.addFreshEntity(entity)) entity else null
 		}
 	}

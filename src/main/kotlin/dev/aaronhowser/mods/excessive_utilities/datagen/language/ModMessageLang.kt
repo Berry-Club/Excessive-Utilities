@@ -67,6 +67,7 @@ object ModMessageLang {
 	const val LASSO_FAIL_PASSIVE_ONLY = "message.excessive_utilities.lasso_fail_passive_only"
 	const val LASSO_FAIL_HOSTILE_ONLY = "message.excessive_utilities.lasso_fail_hostile_only"
 	const val LASSO_FAIL_BLACKLIST = "message.excessive_utilities.lasso_fail_blacklist"
+	const val LASSO_FAIL_HEALTH = "message.excessive_utilities.lasso_fail_health"
 
 	fun add(provider: ModLanguageProvider) {
 		provider.apply {
@@ -135,6 +136,7 @@ object ModMessageLang {
 			add(LASSO_FAIL_PASSIVE_ONLY, "This Lasso can only hold passive mobs.")
 			add(LASSO_FAIL_HOSTILE_ONLY, "This Lasso can only hold hostile mobs.")
 			add(LASSO_FAIL_BLACKLIST, "This entity can't be picked up with a Lasso.")
+			add(LASSO_FAIL_HEALTH, "This mob has too much health! Reduce it to half health or lower.")
 		}
 	}
 
