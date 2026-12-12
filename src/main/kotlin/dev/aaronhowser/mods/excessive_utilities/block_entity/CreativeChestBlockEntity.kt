@@ -30,8 +30,17 @@ class CreativeChestBlockEntity(
 	private val container: ImprovedSimpleContainer = ImprovedSimpleContainer(this, 1)
 	private val itemHandler: ExtractOnlyInvWrapper =
 		object : ExtractOnlyInvWrapper(container) {
-			override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
+			override fun getStackInSlot(slot: Int): ItemStack {
+				if (slot != 0) return ItemStack.EMPTY
 				val stackInSlot = container.getItem(slot)
+				if (stackInSlot.isEmpty) return ItemStack.EMPTY
+				return stackInSlot.copyWithCount(stackInSlot.maxStackSize)
+			}
+
+			override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
+				if (slot != 0 || amount <= 0) return ItemStack.EMPTY
+				val stackInSlot = container.getItem(slot)
+				if (stackInSlot.isEmpty) return ItemStack.EMPTY
 				val amountToTake = minOf(amount, stackInSlot.maxStackSize)
 				return stackInSlot.copyWithCount(amountToTake)
 			}
