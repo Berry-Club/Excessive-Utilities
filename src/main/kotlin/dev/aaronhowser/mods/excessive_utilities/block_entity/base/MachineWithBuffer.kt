@@ -24,12 +24,14 @@ interface MachineWithBuffer {
 				val stack = bufferItemHandler.getStackInSlot(slot)
 				if (stack.isEmpty) continue
 
-				val simRemainder = ItemHandlerHelper.insertItemStacked(target, stack, true)
-				val amountAccepted = stack.count - simRemainder.count
-				if (amountAccepted > 0) {
-					val extracted = bufferItemHandler.extractItem(slot, amountAccepted, false)
-					ItemHandlerHelper.insertItemStacked(target, extracted, false)
-				}
+				// These private buffers allow unrestricted extraction. Offer a copy and
+				// debit exactly what the destination kept, even if its simulation lies.
+				val offered = bufferItemHandler.extractItem(slot, stack.count, true)
+				if (offered.isEmpty) continue
+				val count = offered.count
+				val remainder = ItemHandlerHelper.insertItemStacked(target, offered, false)
+				val accepted = (count - remainder.count).coerceIn(0, count)
+				if (accepted > 0) bufferItemHandler.extractItem(slot, accepted, false)
 			}
 		}
 
