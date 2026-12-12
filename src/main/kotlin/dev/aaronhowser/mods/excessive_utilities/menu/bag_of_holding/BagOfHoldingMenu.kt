@@ -1,14 +1,16 @@
 package dev.aaronhowser.mods.excessive_utilities.menu.bag_of_holding
 
 import dev.aaronhowser.mods.aaron.menu.HeldItemMenu
+import dev.aaronhowser.mods.aaron.menu.UnmodifiableSlot
 import dev.aaronhowser.mods.aaron.menu.components.ContainerSlot
 import dev.aaronhowser.mods.excessive_utilities.handler.bag_of_holding.BagOfHolding
 import dev.aaronhowser.mods.excessive_utilities.item.BagOfHoldingItem
 import dev.aaronhowser.mods.excessive_utilities.registry.ModDataComponents
+import dev.aaronhowser.mods.excessive_utilities.registry.ModMenuTypes
+import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.ItemStack
 import java.util.*
 
@@ -20,7 +22,7 @@ class BagOfHoldingMenu(
 	private val bag: BagOfHolding,
 	private val bagId: UUID,
 	usedHand: InteractionHand
-) : HeldItemMenu(MenuType.GENERIC_9x6, containerId, playerInventory, usedHand) {
+) : HeldItemMenu(ModMenuTypes.BAG_OF_HOLDING.get(), containerId, playerInventory, usedHand) {
 
 	init {
 		checkContainerSize(bag.container, BAG_SLOT_COUNT)
@@ -55,7 +57,12 @@ class BagOfHoldingMenu(
 		val clickedSlot = slots.getOrNull(clickedSlotIndex)
 		if (clickedSlot == null || !clickedSlot.hasItem()) return ItemStack.EMPTY
 
-		if (clickedSlot.container === playerInventory && clickedSlot.slotIndex == playerInventory.selected) {
+		if (clickedSlot is UnmodifiableSlot) return ItemStack.EMPTY
+		if (
+			usedHand == InteractionHand.MAIN_HAND
+			&& clickedSlot.container === playerInventory
+			&& clickedSlot.slotIndex == playerInventory.selected
+		) {
 			return ItemStack.EMPTY
 		}
 
@@ -91,5 +98,16 @@ class BagOfHoldingMenu(
 		private const val BAG_SLOT_COUNT = BAG_ROWS * 9
 		private const val SLOTS_PER_ROW = 9
 		private const val SLOT_SPACING = 18
+
+		fun fromNetwork(
+			containerId: Int,
+			playerInventory: Inventory,
+			data: RegistryFriendlyByteBuf
+		): BagOfHoldingMenu {
+			val bagId = data.readUUID()
+			val usedHand = data.readEnum(InteractionHand::class.java)
+			val clientBag = BagOfHolding(bagId) {}
+			return BagOfHoldingMenu(containerId, playerInventory, clientBag, bagId, usedHand)
+		}
 	}
 }
