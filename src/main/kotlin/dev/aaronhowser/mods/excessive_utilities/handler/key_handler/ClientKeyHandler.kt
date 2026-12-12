@@ -8,6 +8,10 @@ object ClientKeyHandler {
 
 	private var wasSpaceHeld: Boolean = false
 
+	fun reset() {
+		wasSpaceHeld = false
+	}
+
 	fun updateControls() {
 		val player = AaronClientUtil.localPlayer as? LocalPlayer ?: return
 		val input = player.input ?: return
