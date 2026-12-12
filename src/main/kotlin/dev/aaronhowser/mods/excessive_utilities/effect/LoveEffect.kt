@@ -15,8 +15,9 @@ class LoveEffect : MobEffect(
 	}
 
 	override fun applyEffectTick(livingEntity: LivingEntity, amplifier: Int): Boolean {
-		if (livingEntity is Animal) {
-			livingEntity.inLoveTime = 10
+		if (!livingEntity.level().isClientSide && livingEntity is Animal && livingEntity.age == 0) {
+			if (!livingEntity.isInLove) livingEntity.level().broadcastEntityEvent(livingEntity, 18.toByte())
+			livingEntity.inLoveTime = maxOf(livingEntity.inLoveTime, 10)
 		}
 
 		return true
