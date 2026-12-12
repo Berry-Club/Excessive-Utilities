@@ -111,6 +111,8 @@ object ModMenuLang {
 	const val JADE_FILING_CABINET_EMPTY = "jade.excessive_utilities.filing_cabinet.empty"
 	const val JADE_DRUM_CREATIVE_INFINITE = "jade.excessive_utilities.drum.creative_infinite"
 	const val JADE_QUANTUM_QUARRY_STATUS_SEARCHING = "jade.excessive_utilities.quantum_quarry.status.searching"
+	const val FILING_CABINET_STATUS_STORED = "message.excessive_utilities.filing_cabinet.stored"
+	const val FILING_CABINET_STATUS_EMPTY = "message.excessive_utilities.filing_cabinet.empty"
 
 	fun add(provider: ModLanguageProvider) {
 		provider.apply {
@@ -236,6 +238,8 @@ object ModMenuLang {
 			add(JADE_FILING_CABINET_EMPTY, "Empty (0 / %s)")
 			add(JADE_DRUM_CREATIVE_INFINITE, "Infinite Supply")
 			add(JADE_QUANTUM_QUARRY_STATUS_SEARCHING, "Status: Searching for a mining target")
+			add(FILING_CABINET_STATUS_STORED, "%s: %s / %s")
+			add(FILING_CABINET_STATUS_EMPTY, "Empty (0 / %s)")
 		}
 	}
 

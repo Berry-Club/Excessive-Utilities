@@ -875,6 +875,8 @@
   "message.excessive_utilities.doom_effect_time": "The Spectre of Death will arrive in %d seconds.",
   "message.excessive_utilities.eat_magical_apple": "You feel your luck changing.",
   "message.excessive_utilities.fe_per_tick": "%s FE/t",
+  "message.excessive_utilities.filing_cabinet.empty": "Empty (0 / %s)",
+  "message.excessive_utilities.filing_cabinet.stored": "%s: %s / %s",
   "message.excessive_utilities.grid.invitation.declined": "Declined %s's grid invitation.",
   "message.excessive_utilities.grid.invitation.invalid": "Your grid invitation is no longer valid.",
   "message.excessive_utilities.grid.invitation.none": "You do not have a grid invitation.",
