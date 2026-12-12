@@ -47,7 +47,7 @@ class ItemAndFluidFuelRecipe(
 			recipeManager: RecipeManager,
 		): Boolean {
 			return getAllRecipesOfType(generatorType, recipeManager)
-				.any { it.value.fluidIngredient.test(fluidStack.copyWithAmount(99999)) }
+				.any { it.value.fluidIngredient.ingredient().test(fluidStack) }
 		}
 
 		fun isValidItem(
