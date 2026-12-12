@@ -12,6 +12,7 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.saveEnergy
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.saveItems
 import dev.aaronhowser.mods.excessive_utilities.block.CrusherBlock
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.GpDrainBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.block_entity.base.MachineEnergyPort
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.item.SpeedUpgradeItem
 import dev.aaronhowser.mods.excessive_utilities.menu.crusher.CrusherMenu
@@ -44,7 +45,8 @@ class CrusherBlockEntity(
 ) : GpDrainBlockEntity(ModBlockEntityTypes.CRUSHER.get(), pos, blockState), ContainerContainer, MenuProvider {
 
 	private val energyStorage = EnergyStorage(100_000)
-	fun getEnergyCapability(direction: Direction?): IEnergyStorage = energyStorage
+	private val energyPort = MachineEnergyPort(this, energyStorage)
+	fun getEnergyCapability(direction: Direction?): IEnergyStorage = energyPort
 
 	private val container = CrusherContainer()
 	override fun getContainers(): List<Container> = listOf(container)
