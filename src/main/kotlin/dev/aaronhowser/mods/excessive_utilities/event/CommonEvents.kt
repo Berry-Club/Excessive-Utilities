@@ -19,6 +19,7 @@ import dev.aaronhowser.mods.excessive_utilities.datamap.InversionRitualEnemyWeig
 import dev.aaronhowser.mods.excessive_utilities.datamap.NetherLavaDunkConversion
 import dev.aaronhowser.mods.excessive_utilities.datamap.ReversingHoeConversion
 import dev.aaronhowser.mods.excessive_utilities.effect.OilyEffect
+import dev.aaronhowser.mods.excessive_utilities.effect.PurgingEffect
 import dev.aaronhowser.mods.excessive_utilities.effect.SecondChanceEffect
 import dev.aaronhowser.mods.excessive_utilities.entity.FlatTransferNodeEntity
 import dev.aaronhowser.mods.excessive_utilities.handler.CurseHandler
@@ -35,6 +36,7 @@ import dev.aaronhowser.mods.excessive_utilities.registry.*
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.inventory.AnvilMenu
 import net.minecraft.world.item.Items
@@ -372,6 +374,14 @@ object CommonEvents {
 
 		CurseHandler.spawnParticles(entity)
 		SoulRendHandler.lowerSoulRend(entity)
+	}
+
+	@SubscribeEvent
+	fun beforePurgingTick(event: EntityTickEvent.Pre) {
+		val entity = event.entity
+		if (!entity.level().isClientSide && entity is LivingEntity && entity.hasEffect(ModMobEffects.PURGING)) {
+			PurgingEffect.removeOtherEffects(entity)
+		}
 	}
 
 	@SubscribeEvent
