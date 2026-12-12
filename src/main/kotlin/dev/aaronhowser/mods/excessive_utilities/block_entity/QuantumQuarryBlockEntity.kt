@@ -23,11 +23,7 @@ import dev.aaronhowser.mods.excessive_utilities.registry.ModDataComponents
 import dev.aaronhowser.mods.excessive_utilities.registry.ModItems
 import dev.aaronhowser.mods.excessive_utilities.worldgen.quantum_quarry.QuantumQuarryBiomeSource
 import dev.aaronhowser.mods.excessive_utilities.worldgen.quantum_quarry.QuantumQuarryDimension
-import net.minecraft.core.BlockPos
-import net.minecraft.core.Direction
-import net.minecraft.core.Holder
-import net.minecraft.core.HolderLookup
-import net.minecraft.core.SectionPos
+import net.minecraft.core.*
 import net.minecraft.core.registries.Registries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
@@ -80,7 +76,7 @@ class QuantumQuarryBlockEntity(
 	override fun getContainers(): List<Container> = listOf(bufferContainer, upgradesContainer)
 
 	override fun clearContent() {
-		super<ContainerContainer>.clearContent()
+		super.clearContent()
 		energyStorage.extractEnergy(energyStorage.energyStored, false)
 	}
 

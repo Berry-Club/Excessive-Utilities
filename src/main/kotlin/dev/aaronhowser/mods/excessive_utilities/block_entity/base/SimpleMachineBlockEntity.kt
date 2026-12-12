@@ -86,7 +86,7 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 	fun getItemHandler(direction: Direction?): IItemHandlerModifiable = itemHandler
 
 	override fun clearContent() {
-		super<ContainerContainer>.clearContent()
+		super.clearContent()
 		energyStorage.extractEnergy(energyStorage.energyStored, false)
 	}
 

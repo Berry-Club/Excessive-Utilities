@@ -16,7 +16,7 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
 import top.theillusivec4.curios.api.SlotContext
 import top.theillusivec4.curios.api.client.ICurioRenderer
-import java.util.WeakHashMap
+import java.util.*
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp

@@ -13,8 +13,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.energy.IEnergyStorage
-import java.util.Collections
-import java.util.IdentityHashMap
+import java.util.*
 
 class WirelessFeTransmitterBlockEntity(
 	pos: BlockPos,

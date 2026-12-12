@@ -1,19 +1,8 @@
 package dev.aaronhowser.mods.excessive_utilities.compatibility.jade
 
-import dev.aaronhowser.mods.excessive_utilities.block.DrumBlock
-import dev.aaronhowser.mods.excessive_utilities.block.EnderQuarryBlock
-import dev.aaronhowser.mods.excessive_utilities.block.FilingCabinetBlock
-import dev.aaronhowser.mods.excessive_utilities.block.GeneratorBlock
-import dev.aaronhowser.mods.excessive_utilities.block.QuantumQuarryActuatorBlock
-import dev.aaronhowser.mods.excessive_utilities.block.QuantumQuarryBlock
-import dev.aaronhowser.mods.excessive_utilities.block.ResonatorBlock
+import dev.aaronhowser.mods.excessive_utilities.block.*
 import dev.aaronhowser.mods.excessive_utilities.block.base.GpSourceBlock
-import dev.aaronhowser.mods.excessive_utilities.block_entity.DrumBlockEntity
-import dev.aaronhowser.mods.excessive_utilities.block_entity.EnderQuarryBlockEntity
-import dev.aaronhowser.mods.excessive_utilities.block_entity.FilingCabinetBlockEntity
-import dev.aaronhowser.mods.excessive_utilities.block_entity.QuantumQuarryActuatorBlockEntity
-import dev.aaronhowser.mods.excessive_utilities.block_entity.QuantumQuarryBlockEntity
-import dev.aaronhowser.mods.excessive_utilities.block_entity.ResonatorBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.block_entity.*
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.GpSourceBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.generator.GeneratorBlockEntity
 import snownee.jade.api.IWailaClientRegistration

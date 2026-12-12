@@ -24,11 +24,7 @@ import net.minecraft.world.level.block.CropBlock
 import net.minecraft.world.level.storage.loot.IntRange
 import net.minecraft.world.level.storage.loot.LootPool
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
-import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition
-import net.minecraft.world.level.storage.loot.predicates.LocationCheck
-import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
-import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition
-import net.minecraft.world.level.storage.loot.predicates.TimeCheck
+import net.minecraft.world.level.storage.loot.predicates.*
 import net.neoforged.neoforge.common.Tags
 import net.neoforged.neoforge.registries.DeferredHolder
 

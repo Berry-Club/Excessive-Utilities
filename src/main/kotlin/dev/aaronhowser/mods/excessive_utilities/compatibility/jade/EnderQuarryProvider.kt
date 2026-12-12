@@ -52,6 +52,7 @@ object EnderQuarryProvider : IBlockComponentProvider, IServerDataProvider<BlockA
 			EnderQuarryBlockEntity.StatusReason.FINISHED.id -> ChatFormatting.AQUA
 			EnderQuarryBlockEntity.StatusReason.REDSTONE_PAUSED.id,
 			EnderQuarryBlockEntity.StatusReason.LOW_ENERGY.id -> ChatFormatting.YELLOW
+
 			else -> ChatFormatting.GRAY
 		}
 		tooltip.add(

@@ -101,7 +101,7 @@ class EnderQuarryBlockEntity(
 	override fun getContainers(): List<ImprovedSimpleContainer> = listOf(bufferContainer)
 
 	override fun clearContent() {
-		super<ContainerContainer>.clearContent()
+		super.clearContent()
 		energyStorage.extractEnergy(energyStorage.energyStored, false)
 	}
 

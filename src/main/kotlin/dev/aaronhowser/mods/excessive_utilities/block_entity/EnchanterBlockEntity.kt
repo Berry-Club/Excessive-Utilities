@@ -50,7 +50,7 @@ class EnchanterBlockEntity(
 	override fun getContainers(): List<Container> = listOf(container)
 
 	override fun clearContent() {
-		super<ContainerContainer>.clearContent()
+		super.clearContent()
 		energyStorage.extractEnergy(energyStorage.energyStored, false)
 	}
 

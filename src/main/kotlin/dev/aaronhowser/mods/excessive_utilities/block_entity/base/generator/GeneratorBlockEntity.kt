@@ -52,6 +52,7 @@ abstract class GeneratorBlockEntity(
 				}
 				return extracted
 			}
+
 			override fun getEnergyStored(): Int = energyStorage.energyStored
 			override fun getMaxEnergyStored(): Int = energyStorage.maxEnergyStored
 			override fun canReceive(): Boolean = false
@@ -71,7 +72,7 @@ abstract class GeneratorBlockEntity(
 	open fun getItemHandler(direction: Direction?): IItemHandlerModifiable? = container.itemHandler
 
 	override fun clearContent() {
-		super<ContainerContainer>.clearContent()
+		super.clearContent()
 		energyStorage.extractEnergy(energyStorage.energyStored, false)
 	}
 

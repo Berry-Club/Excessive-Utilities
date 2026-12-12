@@ -47,6 +47,7 @@ class FluidTrashCanBlockEntity(
 				if (resource.isEmpty || !passesFilter(resource)) return 0
 				return resource.amount
 			}
+
 			override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
 			override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack = FluidStack.EMPTY
 			override fun isFluidValid(tank: Int, stack: FluidStack): Boolean {
