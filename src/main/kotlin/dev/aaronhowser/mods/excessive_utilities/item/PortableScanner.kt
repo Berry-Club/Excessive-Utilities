@@ -19,8 +19,12 @@ class PortableScanner(properties: Properties) : Item(properties) {
 		interactionTarget: LivingEntity,
 		usedHand: InteractionHand
 	): InteractionResult {
+		if (player.level().isClientSide) return InteractionResult.SUCCESS
+
 		val entityTag = CompoundTag()
-		interactionTarget.save(entityTag)
+		if (!interactionTarget.save(entityTag)) {
+			interactionTarget.saveWithoutId(entityTag)
+		}
 
 		for (key in entityTag.allKeys) {
 			val value = entityTag.get(key)
