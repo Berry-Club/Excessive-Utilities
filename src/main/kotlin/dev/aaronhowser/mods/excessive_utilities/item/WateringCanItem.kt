@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.FluidTags
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
@@ -25,10 +26,14 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.UseAnim
+import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.FarmBlock
 import net.minecraft.world.level.material.Fluids
+import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 import net.neoforged.neoforge.fluids.FluidStack
 import net.neoforged.neoforge.fluids.SimpleFluidContent
@@ -47,6 +52,47 @@ class WateringCanItem(
 		slotChanged: Boolean
 	): Boolean {
 		return !oldStack.isItem(newStack.item)
+	}
+
+	override fun useOn(context: UseOnContext): InteractionResult {
+		val player = context.player ?: return InteractionResult.PASS
+		if (!player.isFakePlayer) return InteractionResult.PASS
+
+		val level = context.level
+		val stack = context.itemInHand
+
+		if (stack.has(ModDataComponents.IS_BROKEN)) {
+			return InteractionResult.FAIL
+		}
+
+		if (!isReinforced && ServerConfig.CONFIG.isWateringCanBreakable.get()) {
+			if (!level.isClientSide) {
+				stack.setUnit(ModDataComponents.IS_BROKEN)
+			}
+			return InteractionResult.sidedSuccess(level.isClientSide)
+		}
+
+		if (tryCollectWater(player, stack)) {
+			return InteractionResult.sidedSuccess(level.isClientSide)
+		}
+
+		val clickedPos = context.clickedPos
+		if (!isFull(stack) && level.mayInteract(player, clickedPos) && level.getFluidState(clickedPos).isFluid(FluidTags.WATER)) {
+			if (!level.isClientSide) {
+				refillWater(stack)
+			}
+			return InteractionResult.sidedSuccess(level.isClientSide)
+		}
+
+		if (!player.hasInfiniteMaterials() && needsToBeFilled(stack)) {
+			return InteractionResult.FAIL
+		}
+
+		if (level is ServerLevel) {
+			waterArea(level, player, BlockHitResult(context.clickLocation, context.clickedFace, clickedPos, context.isInside), stack)
+		}
+
+		return InteractionResult.sidedSuccess(level.isClientSide)
 	}
 
 	override fun use(
@@ -72,6 +118,18 @@ class WateringCanItem(
 			return InteractionResultHolder.fail(stack)
 		}
 
+		if (player.isFakePlayer) {
+			if (level !is ServerLevel) return InteractionResultHolder.consume(stack)
+
+			val lookingAt = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE)
+			if (lookingAt.type != HitResult.Type.BLOCK) {
+				return InteractionResultHolder.fail(stack)
+			}
+
+			waterArea(level, player, lookingAt, stack)
+			return InteractionResultHolder.consume(stack)
+		}
+
 		player.startUsingItem(usedHand)
 		return InteractionResultHolder.consume(stack)
 	}
@@ -82,10 +140,12 @@ class WateringCanItem(
 		stack: ItemStack,
 		remainingUseDuration: Int
 	) {
-		if (level !is ServerLevel || livingEntity !is Player) return
+		if (livingEntity !is Player) return
 
 		if (!isReinforced && livingEntity.isFakePlayer && ServerConfig.CONFIG.isWateringCanBreakable.get()) {
-			stack.setUnit(ModDataComponents.IS_BROKEN)
+			if (!level.isClientSide) {
+				stack.setUnit(ModDataComponents.IS_BROKEN)
+			}
 			return
 		}
 
@@ -99,15 +159,27 @@ class WateringCanItem(
 		val lookingAt = getPlayerPOVHitResult(level, livingEntity, ClipContext.Fluid.NONE)
 		if (lookingAt.type != HitResult.Type.BLOCK) return
 
+		waterArea(level, livingEntity, lookingAt, stack)
+	}
+
+	private fun waterArea(level: Level, player: Player, lookingAt: BlockHitResult, stack: ItemStack) {
+		val center = lookingAt.blockPos
 		val radius = if (isReinforced) {
 			ServerConfig.CONFIG.reinforcedWateringCanRadius.get()
 		} else {
 			ServerConfig.CONFIG.wateringCanRadius.get()
 		}
 
+		if (level.isClientSide) {
+			spawnClientParticles(level, lookingAt, radius)
+			return
+		}
+
+		if (level !is ServerLevel) return
+
 		val blocks = BlockPos.betweenClosed(
-			lookingAt.blockPos.offset(-radius, -radius, -radius),
-			lookingAt.blockPos.offset(radius, radius, radius)
+			center.offset(-radius, -radius, -radius),
+			center.offset(radius, radius, radius)
 		)
 
 		val chancePerBlock = if (isReinforced) {
@@ -116,13 +188,23 @@ class WateringCanItem(
 			ServerConfig.CONFIG.wateringCanTickChance.get()
 		}
 
-		for (pos in blocks) {
+		for (mutablePos in blocks) {
 			if (!level.random.chance(chancePerBlock)) continue
-			if (!level.mayInteract(livingEntity, pos)) continue
+			val pos = mutablePos.immutable()
+			if (!level.mayInteract(player, pos)) continue
 
 			val stateThere = level.getBlockState(pos)
 
-			if (stateThere.isRandomlyTicking) {
+			if (stateThere.block is FarmBlock) {
+				val moisture = stateThere.getValue(FarmBlock.MOISTURE)
+				if (moisture < FarmBlock.MAX_MOISTURE) {
+					level.setBlock(
+						pos,
+						stateThere.setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE),
+						Block.UPDATE_CLIENTS
+					)
+				}
+			} else if (stateThere.isRandomlyTicking) {
 				stateThere.randomTick(level, pos, level.random)
 			}
 
@@ -135,11 +217,13 @@ class WateringCanItem(
 			) {
 				EnderLilyBlock.teleportAway(level, pos, stateThere)
 			}
-
-			spawnParticles(level, pos)
 		}
 
-		drainWater(livingEntity, stack)
+		if (player.isFakePlayer) {
+			spawnFakePlayerBurstParticles(level, lookingAt.blockPos, radius)
+		}
+
+		drainWater(player, stack)
 	}
 
 	private fun drainWater(player: Player, stack: ItemStack) {
@@ -175,6 +259,13 @@ class WateringCanItem(
 		return heldWater.amount >= MAX_WATER
 	}
 
+	private fun refillWater(stack: ItemStack) {
+		val heldAmount = stack.get(ModDataComponents.TANK)?.amount ?: 0
+		val newAmount = heldAmount.coerceIn(0, MAX_WATER - 1000) + 1000
+		val newFluidStack = FluidStack(Fluids.WATER, newAmount)
+		stack.set(ModDataComponents.TANK, SimpleFluidContent.copyOf(newFluidStack))
+	}
+
 	private fun tryCollectWater(player: Player, stack: ItemStack): Boolean {
 		if (isFull(stack)) return false
 		val level = player.level()
@@ -187,10 +278,9 @@ class WateringCanItem(
 
 		if (!level.getFluidState(pos).isFluid(FluidTags.WATER)) return false
 
-		val heldAmount = stack.get(ModDataComponents.TANK)?.amount ?: 0
-		val newAmount = heldAmount.coerceIn(0, MAX_WATER - 1000) + 1000
-		val newFluidStack = FluidStack(Fluids.WATER, newAmount)
-		stack.set(ModDataComponents.TANK, SimpleFluidContent.copyOf(newFluidStack))
+		if (!level.isClientSide) {
+			refillWater(stack)
+		}
 
 		return true
 	}
@@ -241,31 +331,33 @@ class WateringCanItem(
 			return if (stack.has(ModDataComponents.IS_BROKEN)) 1f else 0f
 		}
 
-		private fun spawnParticles(level: ServerLevel, pos: BlockPos) {
-			if (level.isEmptyBlock(pos)) return
-
-			val isSolidAbove = level.getBlockState(pos.above()).isCollisionShapeFullBlock(level, pos.above())
-			if (isSolidAbove) return
-
-			val isSolid = level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)
-
-			var y = pos.y + 0.1
-			if (isSolid) y += 1
-
-			val particleCount = 3
+		private fun spawnClientParticles(level: Level, hitResult: BlockHitResult, radius: Int) {
+			val normal = hitResult.direction.normal
+			val baseX = hitResult.location.x + normal.x * 0.1
+			val baseY = hitResult.location.y + normal.y * 0.1
+			val baseZ = hitResult.location.z + normal.z * 0.1
+			val particleCount = 4 * radius
 
 			for (i in 0 until particleCount) {
-				val x = pos.x + level.random.nextDouble()
-				val z = pos.z + level.random.nextDouble()
-
-				level.sendParticles(
-					ParticleTypes.SPLASH,
-					x, y, z,
-					1,
-					0.0, 0.0, 0.0,
-					0.0
-				)
+				val x = baseX + level.random.nextGaussian() * 0.6 * radius
+				val z = baseZ + level.random.nextGaussian() * 0.6 * radius
+				level.addParticle(ParticleTypes.SPLASH, x, baseY, z, 0.0, 0.0, 0.0)
 			}
+		}
+
+		private fun spawnFakePlayerBurstParticles(level: ServerLevel, center: BlockPos, radius: Int) {
+			val particleCount = (4 * radius).coerceAtMost(32)
+			level.sendParticles(
+				ParticleTypes.SPLASH,
+				center.x + 0.5,
+				center.y + 1.1,
+				center.z + 0.5,
+				particleCount,
+				0.4 * radius,
+				0.1,
+				0.4 * radius,
+				0.0
+			)
 		}
 	}
 
