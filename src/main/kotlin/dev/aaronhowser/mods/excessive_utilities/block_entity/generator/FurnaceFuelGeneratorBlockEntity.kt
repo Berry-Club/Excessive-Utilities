@@ -1,5 +1,6 @@
 package dev.aaronhowser.mods.excessive_utilities.block_entity.generator
 
+import net.minecraft.world.item.Items
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.generator.FurnaceFuelGeneratorType
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.generator.GeneratorBlockEntity
@@ -33,7 +34,7 @@ class FurnaceFuelGeneratorBlockEntity(
 		if (burnTimeRemaining > 0) return false
 
 		val inputStack = container.getItem(GeneratorContainer.INPUT_SLOT)
-		if (inputStack.isEmpty) return false
+		if (inputStack.isEmpty || (inputStack.isItem(Items.LAVA_BUCKET) && inputStack.count != 1)) return false
 
 		val burnTime = inputStack.getBurnTime(RecipeType.SMELTING)
 		if (burnTime <= 0) return false
@@ -50,6 +51,8 @@ class FurnaceFuelGeneratorBlockEntity(
 
 		if (inputStack.isItem(ModItems.HEATING_COIL)) {
 			HeatingCoilItem.burnInFuelSlot(inputStack)
+		} else if (inputStack.isItem(Items.LAVA_BUCKET)) {
+			container.setItem(GeneratorContainer.INPUT_SLOT, Items.BUCKET.defaultInstance)
 		} else {
 			inputStack.shrink(1)
 		}
