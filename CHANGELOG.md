@@ -12,7 +12,7 @@
 
 - The Ender Quarry now visually displays its status (running, finished, etc) (#79)
 - The Quantum Quarry waits for the target chunk and its neighbors to finish generating before mining (#108)
-	- It also uses a smaller chunk ticket, skips empty sections, and caches mining tools and output inventory lookups to reduce server tick work
+	- It's also less laggy now
 - The Ender Quarry pauses mining when it has nowhere to put items (#79)
 - The Redstone Clock runs by default and pauses while powered by redstone
 - Rainbow Stone requires an active Rainbow Generator (#2)
@@ -23,28 +23,57 @@
 - Filing Cabinet inventories can now be accessed more efficiently by automation
 - Batched processing for generators with Speed Upgrades to reduce server tick work (#103)
 - Spikes now deal their own new damage type, rather than reusing the cactus one (#113)
+- Added a Crusher recipe for Copper Ore (#114)
 - Improved many wiki pages
 
 ### Fixed
 
-- Fixed spikes sometimes failing to damage entities on contact (#109)
-- Fixed Transfer Pipe connections blocked with a wrench so node searches respect the block from either side (#107)
-- Fixed item, fluid, and energy transfer handling, and synced node status with the client
-- Fixed Item and Fluid Filters skipping later entries after a mismatch, incorrect item matches when ignoring components, and crashes with nested Fluid Filters (#110)
+- Fixed Spikes using a bad collision shape, which stops them from hurting mobs sometimes (#109)
+- Disabled Transfer Pipe connections are now respected from both sides (#107)
+- Item Transfer Nodes keep any items the destination rejects in their buffer. They also apply filters to crafted output and cap it at the item's stack limit.
+- Fluid Transfer Nodes check each tank for a fluid that passes the filter and fits in the buffer. When sending to multiple tanks, they use only the fluid still left in the buffer.
+- Energy Transfer Nodes respect a single pull limit across all adjacent sources and save changes to their stored FE.
+- Transfer Node screens show the current pipe search coordinates. Fluid Transfer Nodes also show the current contents of their buffer.
+- Fixed Item and Fluid Filters stopping at the first nonmatching entry (#110)
+- Fixed Item Filters matching the wrong items when ignoring components (#110)
+- Fixed crashes with nested Fluid Filters (#110)
 - Fixed idle Transfer Nodes sending unnecessary particle packets (#110)
-- Fixed wireless FE delivery to respect grid demand and refresh targets, and fixed wireless batteries losing stored energy on reload
+- Wireless FE Transmitters count only connections that can accept power toward their Grid Power cost and pause delivery when the grid is overloaded.
+- Wireless FE Transmitters recheck targets before sending power so they can account for replaced or unloaded blocks.
+- Fixed Wireless FE Batteries losing stored energy on reload
 - Fixed machine outputs that could exceed stack limits (#105)
-- Fixed the EU Furnace to charge energy per processing tick and save inventory transfers. The Heating Coil now uses energy when the furnace starts a burn
-- Fixed edge cases in Culinary, Potion, Disenchantment, and Overclocked Generators
-- Fixed Mechanical Miner drop collection and allowed Mechanical Miners and Mechanical Users that cost no Grid Power to operate during an overload
-- Fixed Peaceful Table damage calculations and sword wear persistence
-- Fixed Ender Collector range, Ender Porcupine offsets and Grid Power usage, and Quantum Quarry Actuator target validation
+- The EU Furnace uses FE each time it advances a recipe, including extra processing steps from Speed Upgrades. It pauses when it runs out of FE or the output is full.
+- Fixed the EU Furnace failing to save changes to its stored FE
+- The Heating Coil spends its configured FE cost when a regular furnace starts a new burn.
+- The Culinary Generator rejects food that would produce no usable energy and handles unusually high food values without overflowing its output rate.
+- The Potion Generator stops tracing a brewing chain when it encounters a potion twice or reaches 12 steps, preventing its power calculation from overflowing.
+- Fixed the Disenchantment Generator's energy calculation overflowing with extreme enchantment values
+- Fixed the Overclocked Generator's power output overflowing with very long-burning fuels
+- Mechanical Miners recover drops picked up by their fake player.
+- Mechanical Miners and Mechanical Users that cost no Grid Power can operate during a grid overload.
+- Fixed Peaceful Table damage calculations and made sword wear persist
+- Fixed the Ender Collector's saved range
+- Fixed the Ender Porcupine's offset bounds
+- Restored the Ender Porcupine's Grid Power cost
+- Quantum Quarry Actuators only forward energy to a loaded Quantum Quarry.
 - Fixed crystals failing to drop from regular and deepslate redstone ore
-- Fixed failed lasso releases consuming the captured entity, Watering Can refills and water use, and infinite enchantment stacking in anvils
-- Fixed The Last Millennium's chunk distance config so it accepts the default value, and corrected several block and item tags
-- Fixed quarry beams and range rendering, Transfer Node lighting, and wing transitions
-- Fixed the Sound Muffler affecting non-positional audio and the ring HUD overlooking rings that still need charging
-- Fixed filter and machine screen alignment, Quantum Quarry counter precision, and several block models, including Transfer Pipes, spikes, and the Mini Chest
+- Failed lasso releases leave the captured entity in the lasso.
+- Watering Cans can refill when empty and can use their last full dose of water.
+- Anvil enchantment stacking now caps enchantments at level 255 and cancels operations that would change nothing.
+- The Last Millennium's chunk distance config now accepts its default of 1024.
+- Corrected block and item tags, including the glass, pickaxe-mining, planks, and Grid Power display tags.
+- Fixed Ender Quarry beam rendering
+- Fixed range rendering for the Ender Collector and Ender Porcupine
+- Fixed lighting on flat Transfer Nodes
+- Fixed Angel Ring wing transitions
+- The Sound Muffler leaves non-positional audio alone.
+- The ring HUD finds the first ring that still needs charging.
+- Fixed Fluid Filter screen alignment
+- Fixed machine screen alignment
+- Fixed the Quantum Quarry's block counter losing precision
+- Fixed Transfer Pipe models
+- Fixed Spikes models
+- Added the missing latch to the Mini Chest model
 
 # 1.12.0
 
