@@ -32,8 +32,8 @@ class OpiniumCoreBEWLR : BlockEntityWithoutLevelRenderer(
 		val center = component.getCenter()
 		val outer = component.getOuter()
 
-		val gameTime = AaronClientUtil.localLevel?.gameTime ?: 0
-		val time = gameTime + Minecraft.getInstance().timer.gameTimeDeltaTicks
+		val gameTime = (AaronClientUtil.localLevel?.gameTime ?: 0L) % 360L
+		val time = gameTime.toFloat() + Minecraft.getInstance().timer.gameTimeDeltaTicks
 
 		renderInner(center, poseStack, buffer, displayContext, packedLight, packedOverlay, time)
 		renderOuters(outer, poseStack, buffer, displayContext, packedLight, packedOverlay, time)
