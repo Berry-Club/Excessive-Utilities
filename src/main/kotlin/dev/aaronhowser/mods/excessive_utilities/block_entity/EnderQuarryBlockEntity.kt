@@ -454,21 +454,13 @@ class EnderQuarryBlockEntity(
 		val max = maxBoundary ?: return false
 		val y = blockPos.y
 
-		val corners = listOf(
-			BlockPos(min.x, y, min.z),
-			BlockPos(min.x, y, max.z),
-			BlockPos(max.x, y, min.z),
-			BlockPos(max.x, y, max.z)
-		)
-
+		val cornerPos = BlockPos.MutableBlockPos()
 		var markers = 0
 
-		for (corner in corners) {
-			val cornerState = level.getBlockState(corner)
-			if (cornerState.isBlock(ModBlocks.ENDER_MARKER)) {
-				markers++
-			}
-		}
+		if (level.getBlockState(cornerPos.set(min.x, y, min.z)).isBlock(ModBlocks.ENDER_MARKER)) markers++
+		if (level.getBlockState(cornerPos.set(min.x, y, max.z)).isBlock(ModBlocks.ENDER_MARKER)) markers++
+		if (level.getBlockState(cornerPos.set(max.x, y, min.z)).isBlock(ModBlocks.ENDER_MARKER)) markers++
+		if (level.getBlockState(cornerPos.set(max.x, y, max.z)).isBlock(ModBlocks.ENDER_MARKER)) markers++
 
 		return markers >= 3
 	}
@@ -505,27 +497,28 @@ class EnderQuarryBlockEntity(
 
 	fun trySetBoundaries(level: ServerLevel) {
 		val horizontals = Direction.Plane.HORIZONTAL
+		val checkPos = BlockPos.MutableBlockPos()
 
 		for (dir in horizontals) {
-			val posThere = worldPosition.relative(dir)
-			val stateThere = level.getBlockState(posThere)
+			checkPos.setWithOffset(worldPosition, dir)
+			val stateThere = level.getBlockState(checkPos)
 
 			if (stateThere.isBlock(BlockTags.FENCES)) {
-				val success = trySetBoundariesFromFences(level, posThere)
+				val success = trySetBoundariesFromFences(level, checkPos.immutable())
 				if (success) return
 			}
 
 			if (stateThere.isBlock(ModBlocks.ENDER_MARKER)) {
-				val success = trySetBoundariesFromMarkers(level, posThere)
+				val success = trySetBoundariesFromMarkers(level, checkPos.immutable())
 				if (success) return
 			}
 		}
 
+		if (minBoundary == null && maxBoundary == null && targetPos == null && boundaryType == null) return
 		minBoundary = null
 		maxBoundary = null
 		targetPos = null
 		boundaryType = null
-
 		setChanged()
 	}
 
@@ -650,6 +643,9 @@ class EnderQuarryBlockEntity(
 		val directions = Direction.Plane.HORIZONTAL.toMutableSet()
 		directions.remove(directionToQuarry)
 
+		val xMarkers = mutableListOf<BlockPos>()
+		val zMarkers = mutableListOf<BlockPos>()
+
 		val checkPos = markerPos.mutable()
 
 		for (i in 1..searchDistance) {
@@ -661,7 +657,13 @@ class EnderQuarryBlockEntity(
 
 				val checkState = level.getBlockState(checkPos)
 				if (checkState.isBlock(ModBlocks.ENDER_MARKER)) {
-					markers.add(checkPos.immutable())
+					val foundPos = checkPos.immutable()
+					markers.add(foundPos)
+					if (dir.axis == Direction.Axis.X) {
+						xMarkers.add(foundPos)
+					} else {
+						zMarkers.add(foundPos)
+					}
 					directionIterator.remove()
 				}
 			}
@@ -669,7 +671,7 @@ class EnderQuarryBlockEntity(
 			if (directions.isEmpty()) break
 		}
 
-		if (markers.size < 3) return false
+		if (xMarkers.size != 1 || zMarkers.size != 1 || markers.size != 3) return false
 
 		val minX = markers.minOf(BlockPos::getX)
 		val minZ = markers.minOf(BlockPos::getZ)
@@ -746,12 +748,15 @@ class EnderQuarryBlockEntity(
 
 		tag.loadEnergy(STORED_ENERGY_NBT, energyStorage, registries)
 
+		minBoundary = null
+		maxBoundary = null
+		boundaryType = null
 		if (tag.contains(MIN_BOUNDARY_NBT) && tag.contains(MAX_BOUNDARY_NBT)) {
 			minBoundary = BlockPos.of(tag.getLong(MIN_BOUNDARY_NBT))
 			maxBoundary = BlockPos.of(tag.getLong(MAX_BOUNDARY_NBT))
 		}
 
-		if (tag.contains(TARGET_POS_NBT)) {
+		if (minBoundary != null && maxBoundary != null && tag.contains(TARGET_POS_NBT)) {
 			targetPos = BlockPos.of(tag.getLong(TARGET_POS_NBT))
 		} else {
 			targetPos = null
