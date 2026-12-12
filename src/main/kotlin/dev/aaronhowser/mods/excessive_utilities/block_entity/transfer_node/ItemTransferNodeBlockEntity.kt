@@ -54,25 +54,29 @@ class ItemTransferNodeBlockEntity(
 
 	override fun getBufferAmount(): Int = bufferContainer.getItem(0).count
 
-	override fun pushIntoPingPos(level: ServerLevel) {
+	override fun pushIntoPingPos(level: ServerLevel): Boolean {
 		val stackInBuffer = bufferContainer.getItem(0)
-		if (stackInBuffer.isEmpty) return
+		if (stackInBuffer.isEmpty) return false
+
+		var transferred = false
 
 		if (hasConfiguredTransmitter()) {
 			val remaining = stackInBuffer.copy()
-			visitEnderReceivers(level) { receiver ->
+			if (visitEnderReceivers(level) { receiver ->
 				transferToEnderReceiver(receiver, remaining)
+			}) {
+				transferred = true
 			}
 
 			if (!hasCreativeUpgrade()) {
 				bufferContainer.setItem(0, remaining)
 			}
 
-			if (bufferContainer.getItem(0).isEmpty) return
+			if (bufferContainer.getItem(0).isEmpty) return transferred
 		}
 
 		val itemHandlers = getItemHandlersAroundPing(level)
-		if (itemHandlers.isEmpty()) return
+		if (itemHandlers.isEmpty()) return transferred
 
 		var currentStack = bufferContainer.getItem(0)
 		for (handler in itemHandlers) {
@@ -84,9 +88,12 @@ class ItemTransferNodeBlockEntity(
 				currentStack = remainder
 			}
 
+			transferred = true
 			didWorkThisTick = true
-			if (remainder.isEmpty) break
+			if (currentStack.isEmpty) break
 		}
+
+		return transferred
 	}
 
 	override fun pullFromPingPos(level: ServerLevel) {

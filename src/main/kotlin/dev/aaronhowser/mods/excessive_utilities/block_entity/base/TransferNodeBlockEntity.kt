@@ -277,9 +277,7 @@ abstract class TransferNodeBlockEntity(
 			return
 		}
 
-		val amountBefore = getBufferAmount()
-		pushIntoPingPos(level)
-		val transferred = getBufferAmount() < amountBefore
+		val transferred = pushIntoPingPos(level)
 
 		if (getBufferAmount() <= 0
 			&& !hasPseudoRoundRobinUpgrade()
@@ -309,7 +307,7 @@ abstract class TransferNodeBlockEntity(
 	protected abstract fun pullFromParent(level: ServerLevel)
 	protected abstract fun pushIntoParent(level: ServerLevel)
 	protected abstract fun pullFromPingPos(level: ServerLevel)
-	protected abstract fun pushIntoPingPos(level: ServerLevel)
+	protected abstract fun pushIntoPingPos(level: ServerLevel): Boolean
 
 	protected fun <T : Any> getCapabilitiesAroundPing(
 		level: ServerLevel,
