@@ -2,6 +2,7 @@ package dev.aaronhowser.mods.excessive_utilities.item
 
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isServerSide
 import dev.aaronhowser.mods.excessive_utilities.ExcessiveUtilities
+import dev.aaronhowser.mods.excessive_utilities.config.ServerConfig
 import dev.aaronhowser.mods.excessive_utilities.entity.MagicalBoomerangEntity
 import dev.aaronhowser.mods.excessive_utilities.registry.ModDataComponents
 import net.minecraft.server.level.ServerLevel
@@ -27,7 +28,7 @@ class MagicalBoomerangItem(properties: Properties) : Item(properties) {
 
 		if (level.isServerSide) {
 			val boomerang = MagicalBoomerangEntity(level, player, stack)
-			boomerang.shootFromRotation(player, player.xRot, player.yRot, 0f, 1.5f, 0f)
+			boomerang.shootFromRotation(player, player.xRot, player.yRot, 0f, boomerang.getSpeed().toFloat(), 0f)
 			level.addFreshEntity(boomerang)
 			stack.set(ModDataComponents.THROWN_BOOMERANG, boomerang.uuid)
 		}
@@ -44,10 +45,23 @@ class MagicalBoomerangItem(properties: Properties) : Item(properties) {
 	) {
 		if (level is ServerLevel) {
 			val boomerangId = stack.get(ModDataComponents.THROWN_BOOMERANG) ?: return
-			val boomerangEntity = level.getEntity(boomerangId)
-
-			if (boomerangEntity == null) {
+			if (!entity.isAlive) {
 				stack.remove(ModDataComponents.THROWN_BOOMERANG)
+				return
+			}
+
+			val isLoaded = level.server.allLevels.any { it.getEntity(boomerangId) != null }
+			if (isLoaded) return
+
+			val unloadedAt = MagicalBoomerangEntity.getUnloadedTime(boomerangId)
+			if (unloadedAt == null) {
+				stack.remove(ModDataComponents.THROWN_BOOMERANG)
+			} else {
+				val safeExpiryTicks = (ServerConfig.CONFIG.boomerangFlightDurationSeconds.get() * 20 * 2).coerceAtLeast(200)
+				if (level.gameTime - unloadedAt >= safeExpiryTicks) {
+					MagicalBoomerangEntity.clearUnloadedTime(boomerangId)
+					stack.remove(ModDataComponents.THROWN_BOOMERANG)
+				}
 			}
 		}
 	}
