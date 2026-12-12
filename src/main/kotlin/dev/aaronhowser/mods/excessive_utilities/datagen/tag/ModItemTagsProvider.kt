@@ -311,6 +311,7 @@ class ModItemTagsProvider(
 				ModBlocks.TRANSFER_PIPE_FILTER.asItem(),
 				ModBlocks.ENDER_THERMIC_PUMP.asItem(),
 				ModBlocks.PLAYER_CHEST.asItem(),
+				ModBlocks.SCANNER.asItem(),
 			)
 			.add(
 				ModItems.PRECISION_SHEARS,
