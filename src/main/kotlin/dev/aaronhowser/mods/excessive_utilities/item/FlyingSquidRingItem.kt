@@ -1,6 +1,5 @@
 package dev.aaronhowser.mods.excessive_utilities.item
 
-import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isSameItemSameComponents
 import dev.aaronhowser.mods.excessive_utilities.config.ServerConfig
 import dev.aaronhowser.mods.excessive_utilities.handler.grid_power.ClientGridPower
 import dev.aaronhowser.mods.excessive_utilities.handler.grid_power.GridPowerContribution
@@ -17,6 +16,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.phys.Vec3
 import top.theillusivec4.curios.api.SlotContext
 import top.theillusivec4.curios.api.type.capability.ICurioItem
+import java.util.WeakHashMap
 
 class FlyingSquidRingItem(properties: Properties) : Item(properties), ICurioItem {
 
@@ -49,15 +49,28 @@ class FlyingSquidRingItem(properties: Properties) : Item(properties), ICurioItem
 				.component(ModDataComponents.CHARGE.get(), 0)
 		}
 
+		private val clientLastActivatedTicks = WeakHashMap<Player, Long>()
+		private val serverLastActivatedTicks = WeakHashMap<Player, Long>()
+
+		private fun hasActivatedThisTick(player: Player): Boolean {
+			val map = if (player.level().isClientSide) clientLastActivatedTicks else serverLastActivatedTicks
+			return map[player] == player.level().gameTime
+		}
+
+		private fun markActivatedThisTick(player: Player) {
+			val map = if (player.level().isClientSide) clientLastActivatedTicks else serverLastActivatedTicks
+			map[player] = player.level().gameTime
+		}
+
 		private fun tick(entity: Entity, stack: ItemStack) {
 			if (entity is ServerPlayer) {
 				addGpConsumer(entity, stack)
 			}
 
-			if (entity is Player && canPlayerUse(entity) && !isGridOverloaded(entity)) {
+			if (entity is Player && canPlayerUse(entity) && !isGridOverloaded(entity) && !hasActivatedThisTick(entity)) {
 				flyUp(entity, stack)
 			} else {
-				recharge(stack)
+				recharge(entity, stack)
 			}
 		}
 
@@ -65,6 +78,7 @@ class FlyingSquidRingItem(properties: Properties) : Item(properties), ICurioItem
 			val charge = stack.getOrDefault(ModDataComponents.CHARGE.get(), 0)
 			if (charge <= 0) return
 
+			markActivatedThisTick(entity)
 			stack.set(ModDataComponents.CHARGE.get(), charge - 1)
 
 			val movement = entity.deltaMovement
@@ -77,16 +91,22 @@ class FlyingSquidRingItem(properties: Properties) : Item(properties), ICurioItem
 			entity.resetFallDistance()
 		}
 
-		private fun recharge(stack: ItemStack) {
+		private fun recharge(entity: Entity, stack: ItemStack) {
 			val maxCharge = ServerConfig.CONFIG.flyingSquidRingDurationTicks.get()
 			val currentCharge = stack.getOrDefault(ModDataComponents.CHARGE.get(), 0)
 			if (currentCharge >= maxCharge) return
 
 			val rechargeTime = ServerConfig.CONFIG.flyingSquidRingRechargeTicks.get()
-			val chargePerTick = maxCharge.toDouble() / rechargeTime
+			if (rechargeTime <= 0) {
+				stack.set(ModDataComponents.CHARGE.get(), maxCharge)
+				return
+			}
 
-			val newCharge = (currentCharge + chargePerTick).toInt().coerceAtMost(maxCharge)
-			stack.set(ModDataComponents.CHARGE.get(), newCharge)
+			val step = Math.floorMod(entity.level().gameTime, rechargeTime.toLong())
+			val gained = (((step + 1L) * maxCharge / rechargeTime) - (step * maxCharge / rechargeTime)).toInt().coerceAtLeast(0)
+			if (gained > 0) {
+				stack.set(ModDataComponents.CHARGE.get(), minOf(currentCharge + gained, maxCharge))
+			}
 		}
 
 		private fun canPlayerUse(player: Player): Boolean {
@@ -114,7 +134,13 @@ class FlyingSquidRingItem(properties: Properties) : Item(properties), ICurioItem
 			val currentConsumers = handler.getConsumers()
 			val existing = currentConsumers
 				.filterIsInstance<GridPowerContribution.HeldItem>()
-				.firstOrNull { it.gpStack.isSameItemSameComponents(ringStack) }
+				.firstOrNull {
+					val consumerStack = (it as? HeldRingGridPowerConsumer)?.getDisplayStack() ?: it.gpStack
+					it.player.uuid == player.uuid &&
+							!ringStack.isEmpty &&
+							!consumerStack.isEmpty &&
+							consumerStack.item == ringStack.item
+				}
 
 			if (existing != null) {
 				return existing
@@ -122,7 +148,9 @@ class FlyingSquidRingItem(properties: Properties) : Item(properties), ICurioItem
 
 			val new = PowerConsumer(ringStack, player)
 
-			handler.addConsumer(new)
+			if (!ringStack.isEmpty) {
+				handler.addConsumer(new)
+			}
 
 			return new
 		}
