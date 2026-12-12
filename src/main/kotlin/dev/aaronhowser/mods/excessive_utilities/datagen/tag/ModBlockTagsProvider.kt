@@ -111,6 +111,8 @@ class ModBlockTagsProvider(
 				ModBlocks.SLIMY_GENERATOR,
 				ModBlocks.DEATH_GENERATOR,
 				ModBlocks.RAINBOW_GENERATOR,
+				ModBlocks.RAINBOW_GENERATOR_TOP_SLAB,
+				ModBlocks.RAINBOW_GENERATOR_BOTTOM_SLAB,
 				ModBlocks.MANUAL_MILL,
 				ModBlocks.WATER_MILL,
 				ModBlocks.WIND_MILL,

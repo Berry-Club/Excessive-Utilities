@@ -86,6 +86,8 @@
     "excessive_utilities:slimy_generator",
     "excessive_utilities:death_generator",
     "excessive_utilities:rainbow_generator",
+    "excessive_utilities:rainbow_generator_top_slab",
+    "excessive_utilities:rainbow_generator_bottom_slab",
     "excessive_utilities:manual_mill",
     "excessive_utilities:water_mill",
     "excessive_utilities:wind_mill",
