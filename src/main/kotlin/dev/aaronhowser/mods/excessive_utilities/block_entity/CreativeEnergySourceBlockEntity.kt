@@ -33,7 +33,9 @@ class CreativeEnergySourceBlockEntity(
 				dir.opposite
 			) ?: continue
 
-			energyCap.receiveEnergy(Int.MAX_VALUE, false)
+			if (energyCap.canReceive()) {
+				energyCap.receiveEnergy(Int.MAX_VALUE, false)
+			}
 		}
 	}
 
