@@ -27,7 +27,7 @@ class BlackoutCurtainBlock : IronBarsBlock(
 	}
 
 	override fun getLightBlock(state: BlockState, level: BlockGetter, pos: BlockPos): Int {
-		return level.maxLightLevel / 2
+		return level.maxLightLevel
 	}
 
 }
