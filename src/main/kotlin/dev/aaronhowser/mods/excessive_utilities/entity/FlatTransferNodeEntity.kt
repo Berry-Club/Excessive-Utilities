@@ -26,6 +26,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.phys.Vec3
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent
 import net.neoforged.neoforge.fluids.capability.IFluidHandler
@@ -123,11 +124,15 @@ class FlatTransferNodeEntity(
 		return item.getDefaultInstance()
 	}
 
+	private fun getDropPosition(): Vec3 {
+		return position()
+			.add(0.0, 0.5, 0.0)
+			.add(aiming.step().toVec3().scale(0.5))
+	}
+
 	override fun remove(reason: RemovalReason) {
-		if (level().isServerSide && (reason == RemovalReason.DISCARDED || reason == RemovalReason.KILLED)) {
-			val pos = position()
-				.add(0.0, 0.5, 0.0)
-				.add(direction.step().toVec3())
+		if (!isRemoved && level().isServerSide && (reason == RemovalReason.DISCARDED || reason == RemovalReason.KILLED)) {
+			val pos = getDropPosition()
 
 			Containers.dropContents(level(), pos.x, pos.y, pos.z, container)
 			Containers.dropItemStack(level(), pos.x, pos.y, pos.z, getAsItemStack())
