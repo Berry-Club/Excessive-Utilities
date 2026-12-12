@@ -1,10 +1,10 @@
 package dev.aaronhowser.mods.excessive_utilities;
 
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 
 public interface MagnumTorchCarrier {
 
-	default LongOpenHashSet eu$getMagnumTorchBlockPositions() {
+	default LongSet eu$getMagnumTorchBlockPositions() {
 		throw new IllegalStateException();
 	}
 

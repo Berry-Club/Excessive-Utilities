@@ -6,7 +6,7 @@ import dev.aaronhowser.mods.excessive_utilities.SoundMufflerCarrier
 import dev.aaronhowser.mods.excessive_utilities.config.ClientConfig
 import dev.aaronhowser.mods.excessive_utilities.config.ServerConfig
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet
+import it.unimi.dsi.fastutil.longs.LongSet
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.core.BlockPos
 import net.minecraft.tags.GameEventTags
@@ -48,7 +48,7 @@ class SoundMufflerBlockEntity(
 
 
 	companion object {
-		fun SoundMufflerCarrier.getSoundMufflerPositions(): LongOpenHashSet = this.`eu$getSoundMufflerBlockPositions`()
+		fun SoundMufflerCarrier.getSoundMufflerPositions(): LongSet = this.`eu$getSoundMufflerBlockPositions`()
 
 		fun handleSoundSourceEvent(event: PlaySoundEvent) {
 			val sound = event.sound ?: return
@@ -78,10 +78,28 @@ class SoundMufflerBlockEntity(
 		private fun isMufflerInRange(level: Level, location: Vec3, radius: Double): Boolean {
 			if (level !is SoundMufflerCarrier) return false
 
-			return level.getSoundMufflerPositions().any { mufflerPosLong ->
-				val pos = BlockPos.of(mufflerPosLong).center
-				pos.closerThan(location, radius)
+			val positions = level.getSoundMufflerPositions()
+			if (positions.isEmpty()) return false
+
+			val radiusSq = radius * radius
+			val targetX = location.x
+			val targetY = location.y
+			val targetZ = location.z
+
+			synchronized(positions) {
+				val iterator = positions.longIterator()
+				while (iterator.hasNext()) {
+					val packedPos = iterator.nextLong()
+					val dx = (BlockPos.getX(packedPos) + 0.5) - targetX
+					val dy = (BlockPos.getY(packedPos) + 0.5) - targetY
+					val dz = (BlockPos.getZ(packedPos) + 0.5) - targetZ
+					if (dx * dx + dy * dy + dz * dz < radiusSq) {
+						return true
+					}
+				}
 			}
+
+			return false
 		}
 
 	}

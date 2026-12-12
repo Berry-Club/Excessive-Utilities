@@ -4,6 +4,8 @@ import dev.aaronhowser.mods.excessive_utilities.ChandelierCarrier;
 import dev.aaronhowser.mods.excessive_utilities.MagnumTorchCarrier;
 import dev.aaronhowser.mods.excessive_utilities.SoundMufflerCarrier;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -12,28 +14,58 @@ import org.spongepowered.asm.mixin.Unique;
 public abstract class LevelMixin implements ChandelierCarrier, MagnumTorchCarrier, SoundMufflerCarrier {
 
 	@Unique
-	final LongOpenHashSet eu$chandelierBlockPositions = new LongOpenHashSet();
+	private volatile LongSet eu$chandelierBlockPositions;
 	@Unique
-	final LongOpenHashSet eu$magnumTorchBlockPositions = new LongOpenHashSet();
+	private volatile LongSet eu$magnumTorchBlockPositions;
 	@Unique
-	final LongOpenHashSet eu$soundMufflerBlockPositions = new LongOpenHashSet();
+	private volatile LongSet eu$soundMufflerBlockPositions;
 
 	@Unique
 	@Override
-	public LongOpenHashSet eu$getChandelierBlockPositions() {
-		return this.eu$chandelierBlockPositions;
+	public LongSet eu$getChandelierBlockPositions() {
+		LongSet positions = this.eu$chandelierBlockPositions;
+		if (positions == null) {
+			synchronized (this) {
+				positions = this.eu$chandelierBlockPositions;
+				if (positions == null) {
+					positions = LongSets.synchronize(new LongOpenHashSet());
+					this.eu$chandelierBlockPositions = positions;
+				}
+			}
+		}
+		return positions;
 	}
 
 	@Unique
 	@Override
-	public LongOpenHashSet eu$getMagnumTorchBlockPositions() {
-		return this.eu$magnumTorchBlockPositions;
+	public LongSet eu$getMagnumTorchBlockPositions() {
+		LongSet positions = this.eu$magnumTorchBlockPositions;
+		if (positions == null) {
+			synchronized (this) {
+				positions = this.eu$magnumTorchBlockPositions;
+				if (positions == null) {
+					positions = LongSets.synchronize(new LongOpenHashSet());
+					this.eu$magnumTorchBlockPositions = positions;
+				}
+			}
+		}
+		return positions;
 	}
 
 	@Unique
 	@Override
-	public LongOpenHashSet eu$getSoundMufflerBlockPositions() {
-		return this.eu$soundMufflerBlockPositions;
+	public LongSet eu$getSoundMufflerBlockPositions() {
+		LongSet positions = this.eu$soundMufflerBlockPositions;
+		if (positions == null) {
+			synchronized (this) {
+				positions = this.eu$soundMufflerBlockPositions;
+				if (positions == null) {
+					positions = LongSets.synchronize(new LongOpenHashSet());
+					this.eu$soundMufflerBlockPositions = positions;
+				}
+			}
+		}
+		return positions;
 	}
 
 }

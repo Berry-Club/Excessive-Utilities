@@ -1,10 +1,10 @@
 package dev.aaronhowser.mods.excessive_utilities;
 
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 
 public interface ChandelierCarrier {
 
-	default LongOpenHashSet eu$getChandelierBlockPositions() {
+	default LongSet eu$getChandelierBlockPositions() {
 		throw new IllegalStateException();
 	}
 
