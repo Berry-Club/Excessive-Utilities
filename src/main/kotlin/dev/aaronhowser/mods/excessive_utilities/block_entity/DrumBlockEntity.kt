@@ -100,7 +100,10 @@ class DrumBlockEntity(
 	}
 
 	override fun collectImplicitComponents(components: DataComponentMap.Builder) {
-		components.set(ModDataComponents.TANK, SimpleFluidContent.copyOf(tank.copy()))
+		val fluid = tank.fluid
+		if (!fluid.isEmpty) {
+			components.set(ModDataComponents.TANK, SimpleFluidContent.copyOf(fluid))
+		}
 	}
 
 	override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
