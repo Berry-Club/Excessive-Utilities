@@ -778,6 +778,7 @@ class QuantumQuarryBlockEntity(
 	}
 
 	private inner class QuantumQuarryUpgradeContainer : ImprovedSimpleContainer(this, UPGRADE_CONTAINER_SIZE) {
+		override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(this@QuantumQuarryBlockEntity, player)
 
 		override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
 			return when (slot) {

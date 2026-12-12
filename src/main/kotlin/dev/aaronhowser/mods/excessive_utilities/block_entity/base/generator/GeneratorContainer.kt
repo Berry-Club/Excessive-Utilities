@@ -3,14 +3,18 @@ package dev.aaronhowser.mods.excessive_utilities.block_entity.base.generator
 import dev.aaronhowser.mods.aaron.container.ImprovedSimpleContainer
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
+import net.minecraft.world.Container
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.neoforged.neoforge.items.wrapper.InvWrapper
 
 open class GeneratorContainer(
-	blockEntity: BlockEntity,
+	private val blockEntity: BlockEntity,
 	val amountInputs: Int
 ) : ImprovedSimpleContainer(blockEntity, amountInputs + 1) {
+
+	override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(blockEntity, player)
 
 	final override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
 		return when (slot) {

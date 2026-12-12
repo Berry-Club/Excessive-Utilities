@@ -25,7 +25,9 @@ class MiniChestBlockEntity(
 	blockState: BlockState
 ) : BlockEntity(ModBlockEntityTypes.MINI_CHEST.get(), pos, blockState), MenuProvider, ContainerContainer {
 
-	val container = ImprovedSimpleContainer(this, 1)
+	val container: ImprovedSimpleContainer = object : ImprovedSimpleContainer(this, 1) {
+		override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(this@MiniChestBlockEntity, player)
+	}
 	override fun getContainers(): List<Container> = listOf(container)
 	private val invWrapper = InvWrapper(container)
 

@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.Container
 import net.minecraft.world.MenuProvider
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntityType
@@ -161,6 +162,8 @@ abstract class MechanicalInteractorBlockEntity(
 	}
 
 	private inner class MechanicalInteractorContainer(size: Int) : ImprovedSimpleContainer(this, size) {
+		override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(this@MechanicalInteractorBlockEntity, player)
+
 		override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
 			return canInsertItem(slot, stack)
 		}

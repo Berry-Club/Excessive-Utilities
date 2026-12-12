@@ -25,7 +25,9 @@ class SlightlyLargerChestBlockEntity(
 	blockState: BlockState
 ) : BlockEntity(ModBlockEntityTypes.SLIGHTLY_LARGER_CHEST.get(), pos, blockState), MenuProvider, ContainerContainer {
 
-	val container = ImprovedSimpleContainer(this, 9 * 3)
+	val container: ImprovedSimpleContainer = object : ImprovedSimpleContainer(this, 9 * 3) {
+		override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(this@SlightlyLargerChestBlockEntity, player)
+	}
 	override fun getContainers(): List<Container> = listOf(container)
 	private val invWrapper = InvWrapper(container)
 
