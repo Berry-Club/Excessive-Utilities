@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import dev.aaronhowser.mods.aaron.misc.AaronDsls.withPose
 import dev.aaronhowser.mods.excessive_utilities.entity.FlatTransferNodeEntity
+import net.minecraft.client.renderer.LevelRenderer
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.entity.EntityRenderer
 import net.minecraft.client.renderer.entity.EntityRendererProvider
@@ -45,18 +46,19 @@ class FlatTransferNodeEntityRenderer(
 				}
 
 				else -> {
-					poseStack.mulPose(Axis.YP.rotationDegrees(-entityYaw))
+					poseStack.mulPose(Axis.YP.rotationDegrees(-aiming.toYRot()))
 					poseStack.translate(0f, 0.25f, 0.5f)
 				}
 			}
 
 			poseStack.scale(1.8f, 1.8f, 1.8f)
 
+			val light = LevelRenderer.getLightColor(entity.level(), entity.blockPosition().relative(aiming))
 
 			itemRenderer.renderStatic(
 				entity.getAsItemStack(),
 				ItemDisplayContext.GROUND,
-				packedLight,
+				light,
 				OverlayTexture.NO_OVERLAY,
 				poseStack,
 				bufferSource,
