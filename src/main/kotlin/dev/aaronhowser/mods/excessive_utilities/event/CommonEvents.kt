@@ -31,6 +31,8 @@ import dev.aaronhowser.mods.excessive_utilities.handler.key_handler.KeyHandler
 import dev.aaronhowser.mods.excessive_utilities.handler.rainbow_generator.RainbowGeneratorHandler
 import dev.aaronhowser.mods.excessive_utilities.item.*
 import dev.aaronhowser.mods.excessive_utilities.packet.ModPacketHandler
+import dev.aaronhowser.mods.excessive_utilities.recipe.machine.WorldInteractionFluidRecipe
+import dev.aaronhowser.mods.excessive_utilities.recipe.machine.WorldInteractionItemRecipe
 import dev.aaronhowser.mods.excessive_utilities.registry.*
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
@@ -509,6 +511,8 @@ object CommonEvents {
 	@SubscribeEvent
 	fun registerReloadListeners(event: AddReloadListenerEvent) {
 		event.addListener(InversionRitualEnemyWeight.ReloadListener())
+		event.addListener(WorldInteractionItemRecipe.ReloadListener())
+		event.addListener(WorldInteractionFluidRecipe.ReloadListener())
 	}
 
 	@SubscribeEvent
