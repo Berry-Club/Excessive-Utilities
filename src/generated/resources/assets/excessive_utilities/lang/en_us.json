@@ -520,6 +520,7 @@
   "config.jade.plugin_excessive_utilities.ender_quarry": "Ender Quarry",
   "config.jade.plugin_excessive_utilities.filing_cabinet": "Filing Cabinets",
   "config.jade.plugin_excessive_utilities.generator": "Generators",
+  "config.jade.plugin_excessive_utilities.gp_drain": "Grid Power Drains",
   "config.jade.plugin_excessive_utilities.gp_source": "Grid Power Sources",
   "config.jade.plugin_excessive_utilities.quantum_quarry": "Quantum Quarry",
   "config.jade.plugin_excessive_utilities.resonator": "Resonator",

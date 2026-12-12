@@ -1,8 +1,10 @@
 package dev.aaronhowser.mods.excessive_utilities.compatibility.jade
 
 import dev.aaronhowser.mods.excessive_utilities.block.*
+import dev.aaronhowser.mods.excessive_utilities.block.base.GpDrainBlock
 import dev.aaronhowser.mods.excessive_utilities.block.base.GpSourceBlock
 import dev.aaronhowser.mods.excessive_utilities.block_entity.*
+import dev.aaronhowser.mods.excessive_utilities.block_entity.base.GpDrainBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.GpSourceBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.generator.GeneratorBlockEntity
 import snownee.jade.api.IWailaClientRegistration
@@ -20,6 +22,7 @@ class ModJadePlugin : IWailaPlugin {
 		registration.registerBlockDataProvider(GeneratorProvider, GeneratorBlockEntity::class.java)
 		registration.registerBlockDataProvider(ResonatorProvider, ResonatorBlockEntity::class.java)
 		registration.registerBlockDataProvider(GpSourceProvider, GpSourceBlockEntity::class.java)
+		registration.registerBlockDataProvider(GpDrainProvider, GpDrainBlockEntity::class.java)
 		registration.registerBlockDataProvider(FilingCabinetProvider, FilingCabinetBlockEntity::class.java)
 		registration.registerBlockDataProvider(DrumProvider, DrumBlockEntity::class.java)
 	}
@@ -31,6 +34,9 @@ class ModJadePlugin : IWailaPlugin {
 		registration.registerBlockComponent(GeneratorProvider, GeneratorBlock::class.java)
 		registration.registerBlockComponent(ResonatorProvider, ResonatorBlock::class.java)
 		registration.registerBlockComponent(GpSourceProvider, GpSourceBlock::class.java)
+		registration.registerBlockComponent(GpDrainProvider, GpDrainBlock::class.java)
+		registration.registerBlockComponent(GpDrainProvider, MechanicalInteractorBlock::class.java)
+		registration.registerBlockComponent(GpDrainProvider, WirelessFeTransmitterBlock::class.java)
 		registration.registerBlockComponent(FilingCabinetProvider, FilingCabinetBlock::class.java)
 		registration.registerBlockComponent(DrumProvider, DrumBlock::class.java)
 	}
