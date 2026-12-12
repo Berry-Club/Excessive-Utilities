@@ -81,7 +81,7 @@ object SoulRendHandler {
 		val currentTick = victim.level().gameTime
 		val lastTick = lastSoulRentTicks[victim]
 
-		if (lastTick != null && currentTick - lastTick < SOUL_REND_COOLDOWN_TICKS) return false
+		if (lastTick != null && currentTick >= lastTick && currentTick - lastTick < SOUL_REND_COOLDOWN_TICKS) return false
 
 		lastSoulRentTicks[victim] = currentTick
 		return true
@@ -104,7 +104,7 @@ object SoulRendHandler {
 			return
 		}
 
-		maxHealthAttribute.addOrUpdateTransientModifier(
+		maxHealthAttribute.addOrReplacePermanentModifier(
 			AttributeModifier(
 				SOUL_RENT_HEALTH,
 				nextAmount,
