@@ -79,19 +79,7 @@ class LastMillenniumHandler : SavedData() {
 		val data = entity.persistentData
 
 		if (!data.contains(PLAYER_RETURN_INFO)) {
-			val targetLevel = level.server.overworld()
-			val spawnPos = targetLevel.sharedSpawnPos
-
-			entity.teleportTo(
-				targetLevel,
-				spawnPos.x + 0.5,
-				spawnPos.y.toDouble(),
-				spawnPos.z + 0.5,
-				emptySet(),
-				entity.yRot,
-				entity.xRot,
-			)
-
+			teleportToOverworldSpawn(entity, level.server.overworld())
 			return
 		}
 
@@ -99,23 +87,42 @@ class LastMillenniumHandler : SavedData() {
 
 		val fromDimString = returnInfo.getString(FROM_DIM)
 		val fromPosLong = returnInfo.getLong(FROM_POS)
-
-		val fromDimKey = ResourceKey.create(
-			Registries.DIMENSION,
-			ResourceLocation.parse(fromDimString)
-		)
-
-		val fromPos = fromPosLong.toBlockPos()
-
-		val targetLevel = level.server.getLevel(fromDimKey) ?: return
+		val fromDimLocation = ResourceLocation.tryParse(fromDimString)
+		val targetLevel = if (fromDimLocation != null) {
+			val fromDimKey = ResourceKey.create(Registries.DIMENSION, fromDimLocation)
+			level.server.getLevel(fromDimKey)
+		} else {
+			null
+		}
 
 		data.remove(PLAYER_RETURN_INFO)
+
+		if (targetLevel == null) {
+			teleportToOverworldSpawn(entity, level.server.overworld())
+			return
+		}
+
+		val fromPos = fromPosLong.toBlockPos()
 
 		entity.teleportTo(
 			targetLevel,
 			fromPos.x + 0.5,
 			fromPos.y.toDouble(),
 			fromPos.z + 0.5,
+			emptySet(),
+			entity.yRot,
+			entity.xRot,
+		)
+	}
+
+	private fun teleportToOverworldSpawn(entity: Entity, overworld: ServerLevel) {
+		val spawnPos = overworld.sharedSpawnPos
+
+		entity.teleportTo(
+			overworld,
+			spawnPos.x + 0.5,
+			spawnPos.y.toDouble(),
+			spawnPos.z + 0.5,
 			emptySet(),
 			entity.yRot,
 			entity.xRot,
