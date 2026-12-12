@@ -22,6 +22,8 @@ object ModMenuLang {
 	const val GP = "tooltip.excessive_utilities.gp"
 	const val GP_COST = "tooltip.excessive_utilities.gp_cost"
 	const val GP_WITH_CAPACITY = "tooltip.excessive_utilities.gp_with_capacity"
+	const val FLUID_EMPTY = "tooltip.excessive_utilities.fluid.empty"
+	const val MB_WITH_CAPACITY = "tooltip.excessive_utilities.mb_with_capacity"
 	const val INFINITE_USES = "tooltip.excessive_utilities.infinite_uses"
 	const val REMAINING_USES = "tooltip.excessive_utilities.remaining_uses"
 	const val BROKEN = "tooltip.excessive_utilities.broken"
@@ -126,6 +128,8 @@ object ModMenuLang {
 			add(GP, "%s GP")
 			add(GP_COST, "GP Cost: %s")
 			add(GP_WITH_CAPACITY, "%1\$s / %2\$s GP")
+			add(FLUID_EMPTY, "Empty")
+			add(MB_WITH_CAPACITY, "%1\$s / %2\$s mB")
 			add(INFINITE_USES, "Infinite Uses")
 			add(REMAINING_USES, "Remaining Uses: %d")
 			add(BROKEN, "Broken")
