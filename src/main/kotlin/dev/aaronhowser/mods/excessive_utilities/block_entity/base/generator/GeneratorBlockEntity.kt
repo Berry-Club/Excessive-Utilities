@@ -73,6 +73,7 @@ abstract class GeneratorBlockEntity(
 
 	override fun clearContent() {
 		super.clearContent()
+		pendingBurnEnergy = 0
 		energyStorage.extractEnergy(energyStorage.energyStored, false)
 	}
 
@@ -113,6 +114,8 @@ abstract class GeneratorBlockEntity(
 		return lastGeneratedEnergyOnTick >= currentTick - 10L
 	}
 
+	// The final paid burn tick can produce more than the space left in the buffer.
+	private var pendingBurnEnergy = 0
 	protected var fePerTick: Int = 0
 	protected var burnTimeRemaining: Int = 0
 
@@ -145,6 +148,11 @@ abstract class GeneratorBlockEntity(
 		}
 
 		val energyPushed = pushOutEnergy(level)
+		if (pendingBurnEnergy > 0) {
+			val restored = energyStorage.receiveEnergy(pendingBurnEnergy, false)
+			pendingBurnEnergy -= restored
+			if (restored > 0) setChanged()
+		}
 
 		val wasLit = blockState.getValue(GeneratorBlock.LIT)
 
@@ -158,7 +166,7 @@ abstract class GeneratorBlockEntity(
 		var success = false
 		var changed = energyPushed
 
-		while (processingTicksRemaining > 0) {
+		while (processingTicksRemaining > 0 && pendingBurnEnergy == 0) {
 			val remainingCapacity = energyStorage.maxEnergyStored - energyStorage.energyStored
 			if (remainingCapacity <= 0) break
 
@@ -182,12 +190,13 @@ abstract class GeneratorBlockEntity(
 					.coerceAtLeast(1)
 			}
 
-			val energyToGenerate = (fePerTick.toLong() * batchTicks)
-				.coerceAtMost(remainingCapacity.toLong())
-				.toInt()
-
-			if (energyToGenerate > 0) {
-				generatedEnergyLastTick += energyStorage.receiveEnergy(energyToGenerate, false)
+			val produced = fePerTick.toLong() * batchTicks
+			if (produced > 0L) {
+				val offered = minOf(produced, remainingCapacity.toLong()).toInt()
+				val accepted = energyStorage.receiveEnergy(offered, false)
+				generatedEnergyLastTick += accepted
+				// batchTicks stops at the first tick that fills the buffer.
+				pendingBurnEnergy = (produced - accepted).toInt()
 			}
 
 			burnTimeRemaining -= batchTicks
@@ -268,6 +277,7 @@ abstract class GeneratorBlockEntity(
 
 		tag.putInt(BURN_TIME_REMAINING_NBT, burnTimeRemaining)
 		tag.putInt(FE_PER_TICK_NBT, fePerTick)
+		if (pendingBurnEnergy > 0) tag.putInt("PendingBurnEnergy", pendingBurnEnergy)
 		tag.saveEnergy(STORED_ENERGY_NBT, energyStorage, registries)
 		tag.saveItems(container, registries)
 	}
@@ -277,6 +287,7 @@ abstract class GeneratorBlockEntity(
 
 		burnTimeRemaining = tag.getInt(BURN_TIME_REMAINING_NBT)
 		fePerTick = tag.getInt(FE_PER_TICK_NBT)
+		pendingBurnEnergy = tag.getInt("PendingBurnEnergy").coerceIn(0, fePerTick.coerceAtLeast(0))
 		tag.loadEnergy(STORED_ENERGY_NBT, energyStorage, registries)
 		tag.loadItems(container, registries)
 	}
