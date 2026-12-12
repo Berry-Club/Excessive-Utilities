@@ -1,8 +1,11 @@
 {
   "parent": "excessive_utilities:guide/activate_sigil",
   "criteria": {
-    "impossible": {
-      "trigger": "minecraft:impossible"
+    "invert_sigil": {
+      "conditions": {
+        "action": "excessive_utilities:guide/invert_sigil"
+      },
+      "trigger": "aaron:player_action"
     }
   },
   "display": {
@@ -22,7 +25,7 @@
   },
   "requirements": [
     [
-      "impossible"
+      "invert_sigil"
     ]
   ],
   "sends_telemetry_event": true
