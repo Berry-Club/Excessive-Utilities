@@ -9,6 +9,7 @@ import dev.aaronhowser.mods.excessive_utilities.config.ClientConfig
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
+import net.minecraft.world.phys.AABB
 import java.awt.Color
 
 class RainbowGeneratorBER(
@@ -30,8 +31,9 @@ class RainbowGeneratorBER(
 
 		if (width <= 0 || length <= 0) return
 
-		val tick = blockEntity.level?.gameTime ?: 0
-		val time = (tick + partialTick) * ClientConfig.CONFIG.rainbowGeneratorTimeFactor.get().toFloat()
+		val tick = blockEntity.level?.gameTime ?: 0L
+		val timeFactor = ClientConfig.CONFIG.rainbowGeneratorTimeFactor.get()
+		val time = (((tick.toDouble() + partialTick.toDouble()) * timeFactor) % 4.0).toFloat()
 
 		val centerColor = getColorFromTime(time)
 		val outerColor = centerColor and 0x00FFFFFF
@@ -58,6 +60,12 @@ class RainbowGeneratorBER(
 		val brightness = 1f
 
 		return Color.HSBtoRGB(hue / 360f, saturation, brightness)
+	}
+
+	override fun getRenderBoundingBox(blockEntity: RainbowGeneratorBlockEntity): AABB {
+		val padding = (ClientConfig.CONFIG.rainbowGeneratorRayLength.get() + ClientConfig.CONFIG.rainbowGeneratorRayWidth.get())
+			.coerceAtLeast(0.5)
+		return AABB(blockEntity.blockPos).inflate(padding)
 	}
 
 }
