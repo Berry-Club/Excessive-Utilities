@@ -20,8 +20,17 @@ class ItemTransferNodeScreen(
 	override fun renderLabels(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int) {
 		super.renderLabels(guiGraphics, mouseX, mouseY)
 
-		val coordinates = "Ping: ${menu.getPingX()}, ${menu.getPingY()}, ${menu.getPingZ()}"
-		guiGraphics.drawString(font, Component.literal(coordinates), 8, 72, LABEL_TEXT_COLOR, false)
+		val message = Component.literal("${menu.getPingX()}, ${menu.getPingY()}, ${menu.getPingZ()}")
+		val msgWidth = font.width(message)
+
+		guiGraphics.drawString(
+			font,
+			message,
+			imageWidth - msgWidth - 5,
+			76,
+			LABEL_TEXT_COLOR,
+			false
+		)
 	}
 
 	companion object {
