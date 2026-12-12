@@ -2,10 +2,11 @@ package dev.aaronhowser.mods.excessive_utilities.block
 
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isServerSide
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toComponent
 import dev.aaronhowser.mods.excessive_utilities.block_entity.FilingCabinetBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMenuLang
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-import net.minecraft.network.chat.Component
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.context.BlockPlaceContext
@@ -65,11 +66,24 @@ class FilingCabinetBlock : Block(Properties.ofFullCopy(Blocks.IRON_BLOCK)), Enti
 
 			if (blockEntity is FilingCabinetBlockEntity) {
 				val count = blockEntity.getItemCount()
-				player.displayClientMessage(Component.literal(count.toString()), false)
+				val capacityStr = "%,d".format(java.util.Locale.ROOT, blockEntity.getMaxAmount())
+				val storedItem = blockEntity.getStoredItem()
+
+				val message = if (storedItem != null && count > 0) {
+					ModMenuLang.FILING_CABINET_STATUS_STORED.toComponent(
+						storedItem.description,
+						"%,d".format(java.util.Locale.ROOT, count),
+						capacityStr
+					)
+				} else {
+					ModMenuLang.FILING_CABINET_STATUS_EMPTY.toComponent(capacityStr)
+				}
+
+				player.displayClientMessage(message, true)
 			}
 		}
 
-		return InteractionResult.SUCCESS
+		return InteractionResult.sidedSuccess(level.isClientSide)
 	}
 
 	companion object {
