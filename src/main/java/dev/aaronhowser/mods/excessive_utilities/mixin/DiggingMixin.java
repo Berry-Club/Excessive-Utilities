@@ -19,8 +19,10 @@ public class DiggingMixin<E extends Warden> {
 			at = @At("HEAD")
 	)
 	private void eu$spawnWake(ServerLevel level, E entity, long gameTime, CallbackInfo ci) {
-		var eyePos = entity.getEyePosition();
-		ItemEntity itemEntity = new ItemEntity(level, eyePos.x, eyePos.y, eyePos.z, new ItemStack(ModItems.WARDENS_WAKE.get()));
-		level.addFreshEntity(itemEntity);
+		if (entity.getRemovalReason() == null) {
+			var eyePos = entity.getEyePosition();
+			ItemEntity itemEntity = new ItemEntity(level, eyePos.x, eyePos.y, eyePos.z, new ItemStack(ModItems.WARDENS_WAKE.get()));
+			level.addFreshEntity(itemEntity);
+		}
 	}
 }
