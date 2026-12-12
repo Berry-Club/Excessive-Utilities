@@ -63,7 +63,7 @@ class CrusherJeiCategory(
 				Component.literal("$formattedChance%"),
 				32, 12
 			)
-				.setPosition(87, 30)
+				.setPosition(87, 34)
 				.setTextAlignment(HorizontalAlignment.CENTER)
 				.setColor(0xFF808080.toInt())
 		}
