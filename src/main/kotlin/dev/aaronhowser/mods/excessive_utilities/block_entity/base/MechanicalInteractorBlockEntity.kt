@@ -83,7 +83,7 @@ abstract class MechanicalInteractorBlockEntity(
 		cooldown -= 1 + container.getItem(UPGRADE_SLOT).count
 		if (cooldown > 0) return
 
-		cooldown += BASE_COOLDOWN
+		cooldown = (cooldown + BASE_COOLDOWN).coerceAtLeast(0)
 		if (redstoneMode == RedstoneMode.ON_PULSE) {
 			pendingPulses--
 		}
