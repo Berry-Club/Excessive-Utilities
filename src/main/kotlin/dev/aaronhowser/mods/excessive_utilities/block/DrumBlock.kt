@@ -1,6 +1,7 @@
 package dev.aaronhowser.mods.excessive_utilities.block
 
 import dev.aaronhowser.mods.excessive_utilities.block_entity.DrumBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.registry.ModBlocks
 import net.minecraft.core.BlockPos
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.ItemInteractionResult
@@ -38,11 +39,16 @@ class DrumBlock : Block(Properties.ofFullCopy(Blocks.IRON_BLOCK)), EntityBlock {
 	}
 
 	override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
-		return SHAPE
+		return if (state.block == ModBlocks.DEMONICALLY_GARGANTUAN_DRUM.get() || state.block == ModBlocks.BEDROCKIUM_DRUM.get()) {
+			LARGE_SHAPE
+		} else {
+			SHAPE
+		}
 	}
 
 	companion object {
 		val SHAPE: VoxelShape = box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0)
+		val LARGE_SHAPE: VoxelShape = box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0)
 	}
 
 }
