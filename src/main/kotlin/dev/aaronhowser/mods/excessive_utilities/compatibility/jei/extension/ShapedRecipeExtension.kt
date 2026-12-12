@@ -32,4 +32,12 @@ class ShapedRecipeExtension<T : ShapedRecipe> : ICraftingCategoryExtension<T> {
 		return recipeHolder.value.isSpecial
 	}
 
+	override fun getWidth(recipeHolder: RecipeHolder<T>): Int {
+		return recipeHolder.value.width
+	}
+
+	override fun getHeight(recipeHolder: RecipeHolder<T>): Int {
+		return recipeHolder.value.height
+	}
+
 }

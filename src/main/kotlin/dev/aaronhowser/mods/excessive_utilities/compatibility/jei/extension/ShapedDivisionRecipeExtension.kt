@@ -37,6 +37,14 @@ class ShapedDivisionRecipeExtension : ICraftingCategoryExtension<ShapedDivisionR
 		return recipeHolder.value.isSpecial
 	}
 
+	override fun getWidth(recipeHolder: RecipeHolder<ShapedDivisionRecipe>): Int {
+		return recipeHolder.value.width
+	}
+
+	override fun getHeight(recipeHolder: RecipeHolder<ShapedDivisionRecipe>): Int {
+		return recipeHolder.value.height
+	}
+
 	private fun getDisplayIngredients(recipe: ShapedDivisionRecipe): List<Ingredient> {
 		return recipe.ingredients.map { ingredient ->
 			val stacks = ingredient.items
