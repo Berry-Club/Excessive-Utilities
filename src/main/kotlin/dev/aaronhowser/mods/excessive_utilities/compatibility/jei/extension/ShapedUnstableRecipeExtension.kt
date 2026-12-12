@@ -35,6 +35,14 @@ class ShapedUnstableRecipeExtension : ICraftingCategoryExtension<ShapedUnstableR
 		return recipeHolder.value.isSpecial
 	}
 
+	override fun getWidth(recipeHolder: RecipeHolder<ShapedUnstableRecipe>): Int {
+		return recipeHolder.value.width
+	}
+
+	override fun getHeight(recipeHolder: RecipeHolder<ShapedUnstableRecipe>): Int {
+		return recipeHolder.value.height
+	}
+
 	private fun getDisplayIngredients(recipe: ShapedUnstableRecipe): List<Ingredient> {
 		return recipe.ingredients.map { ingredient ->
 			val stacks = ingredient.items
