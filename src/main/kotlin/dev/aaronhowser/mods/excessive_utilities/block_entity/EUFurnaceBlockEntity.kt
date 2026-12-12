@@ -40,14 +40,18 @@ class EUFurnaceBlockEntity(
 
 	private var recipeCache: RecipeHolder<SmeltingRecipe>? = null
 	override fun getRecipe(level: Level): RecipeHolder<SmeltingRecipe>? {
-		val input = SingleRecipeInput(container.getItem(INPUT_SLOT))
+		val inputStack = container.getItem(INPUT_SLOT)
+		if (inputStack.isEmpty) {
+			recipeCache = null
+			return null
+		}
+
+		val input = SingleRecipeInput(inputStack)
 
 		val cache = recipeCache
 		if (cache != null) {
 			if (cache.value.matches(input, level)) {
 				return cache
-			} else {
-				recipeCache = null
 			}
 		}
 
@@ -56,7 +60,12 @@ class EUFurnaceBlockEntity(
 			.getOrNull()
 
 		if (recipe == null) {
+			recipeCache = null
 			return null
+		}
+
+		if (cache != null && recipe.id != cache.id) {
+			progress = 0
 		}
 
 		recipeCache = recipe
