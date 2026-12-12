@@ -40,7 +40,10 @@ class BagOfHoldingItem(properties: Properties) : Item(properties) {
 				usedStack.hoverName
 			)
 
-			player.openMenu(menuProvider)
+			player.openMenu(menuProvider) { data ->
+				data.writeUUID(bagId!!)
+				data.writeEnum(usedHand)
+			}
 		}
 
 		return InteractionResultHolder.sidedSuccess(usedStack, level.isClientSide)
