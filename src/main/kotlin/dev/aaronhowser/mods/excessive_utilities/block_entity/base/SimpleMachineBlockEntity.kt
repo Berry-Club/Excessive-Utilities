@@ -90,13 +90,37 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 		energyStorage.extractEnergy(energyStorage.energyStored, false)
 	}
 
-	override fun getGpUsage(): Double {
+	private var currentTickRecipe: RecipeHolder<T>? = null
+	private var useCurrentTickRecipe: Boolean = false
+
+	protected fun getGpUsage(recipe: RecipeHolder<T>?): Double {
+		if (recipe == null) return 0.0
+
 		val level = level ?: return 0.0
-		val hasRecipe = getRecipe(level) != null
-		if (!hasRecipe) return 0.0
+		val feRequired = getFePerTick(recipe)
+		if (energyStorage.energyStored < feRequired) return 0.0
+
+		val stackInInput = container.getItem(INPUT_SLOT)
+		val recipeInput = SingleRecipeInput(stackInInput)
+		if (stackInInput.isEmpty || !recipe.value.matches(recipeInput, level)) return 0.0
+
+		val newOutput = recipe.value.assemble(recipeInput, level.registryAccess())
+		val stackInOutput = container.getItem(OUTPUT_SLOT)
+		if (!canOutputFit(stackInOutput, newOutput)) return 0.0
 
 		val amountUpgrades = container.getItem(UPGRADE_SLOT).count
 		return SpeedUpgradeItem.getGpCost(amountUpgrades)
+	}
+
+	override fun getGpUsage(): Double {
+		val recipe = if (useCurrentTickRecipe) {
+			currentTickRecipe
+		} else {
+			val level = level ?: return 0.0
+			getRecipe(level)
+		}
+
+		return getGpUsage(recipe)
 	}
 
 	abstract val litProperty: Property<Boolean>
@@ -122,27 +146,34 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 		}
 
 	override fun serverTick(level: ServerLevel) {
-		super.serverTick(level)
-		if (getGpUsage() > 0.0 && isOverloaded()) {
+		val recipe = getRecipe(level)
+		currentTickRecipe = recipe
+		useCurrentTickRecipe = true
+		try {
+			super.serverTick(level)
+			if (getGpUsage(recipe) > 0.0 && isOverloaded()) {
+				didWorkLastTick = false
+				updateBlockState(level)
+				return
+			}
+
+			val amountSpeedUpgrades = container.getItem(UPGRADE_SLOT).count
 			didWorkLastTick = false
+			for (processingTick in 0..amountSpeedUpgrades) {
+				if (!stepCraft(level, recipe)) break
+				didWorkLastTick = true
+			}
+
 			updateBlockState(level)
-			return
+		} finally {
+			useCurrentTickRecipe = false
+			currentTickRecipe = null
 		}
-
-		val amountSpeedUpgrades = container.getItem(UPGRADE_SLOT).count
-		didWorkLastTick = false
-		for (processingTick in 0..amountSpeedUpgrades) {
-			if (!stepCraft(level)) break
-			didWorkLastTick = true
-		}
-
-		updateBlockState(level)
 	}
 
 	protected var didWorkLastTick = false
 
-	private fun stepCraft(level: ServerLevel): Boolean {
-		val recipe = getRecipe(level)
+	private fun stepCraft(level: ServerLevel, recipe: RecipeHolder<T>?): Boolean {
 		if (recipe == null) {
 			progress = 0
 			maxProgress = 0
@@ -153,8 +184,14 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 		if (energyStorage.energyStored < feRequired) return false
 
 		val stackInInput = container.getItem(INPUT_SLOT)
+		if (stackInInput.isEmpty) {
+			progress = 0
+			maxProgress = 0
+			return false
+		}
+
 		val recipeInput = SingleRecipeInput(stackInInput)
-		if (stackInInput.isEmpty || !recipe.value.matches(recipeInput, level)) return false
+		if (!recipe.value.matches(recipeInput, level)) return false
 
 		val newOutput = recipe.value.assemble(recipeInput, level.registryAccess())
 		val stackInOutput = container.getItem(OUTPUT_SLOT)
