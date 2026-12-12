@@ -1,6 +1,8 @@
 package dev.aaronhowser.mods.excessive_utilities.menu.base.components
 
 import com.mojang.blaze3d.systems.RenderSystem
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toComponent
+import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMenuLang
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
@@ -95,11 +97,11 @@ class FluidBar(
 
 		val lines = mutableListOf<Component>()
 		if (fluid.isEmpty) {
-			lines.add(Component.literal("Empty"))
+			lines.add(ModMenuLang.FLUID_EMPTY.toComponent())
 		} else {
 			lines.add(fluid.hoverName)
 		}
-		lines.add(Component.literal("$amountString / $capacityString mB"))
+		lines.add(ModMenuLang.MB_WITH_CAPACITY.toComponent(amountString, capacityString))
 
 		guiGraphics.renderComponentTooltip(font, lines, mouseX, mouseY)
 	}
