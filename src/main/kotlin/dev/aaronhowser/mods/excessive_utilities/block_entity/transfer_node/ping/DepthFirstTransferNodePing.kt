@@ -14,6 +14,7 @@ class DepthFirstTransferNodePing(
 
 	private val path = mutableListOf(homePos)
 	private val visitedPositions = mutableSetOf(homePos)
+	private val unvisitedBuffer = ArrayList<Direction>(Direction.entries.size)
 
 	override fun reset() {
 		super.reset()
@@ -23,16 +24,31 @@ class DepthFirstTransferNodePing(
 		visitedPositions.add(homePos)
 	}
 
+	override fun isCurrentPathValid(level: Level): Boolean {
+		return isPathValid(level, path)
+	}
+
 	override fun march(level: Level) {
-		val nextDirections = getMarchableDirections(level).filter { direction ->
-			currentPingPos.relative(direction) !in visitedPositions
+		if (currentPingPos != homePos) {
+			validatePath(level)
 		}
 
-		if (nextDirections.isNotEmpty()) {
-			val nextDirection = nextDirections.random(level.random)
+		val currentVersion = getTopologyVersion(level)
+		val marchable = getMarchableDirections(level, directionBuffer)
+		unvisitedBuffer.clear()
+		for (i in 0 until marchable.size) {
+			val direction = marchable[i]
+			if (currentPingPos.relative(direction) !in visitedPositions) {
+				unvisitedBuffer.add(direction)
+			}
+		}
+
+		if (unvisitedBuffer.isNotEmpty()) {
+			val nextDirection = unvisitedBuffer.random(level.random)
 			move(nextDirection)
 			path.add(currentPingPos)
 			visitedPositions.add(currentPingPos)
+			lastValidatedVersion = currentVersion
 			return
 		}
 
@@ -47,11 +63,19 @@ class DepthFirstTransferNodePing(
 
 			move(nextPos, cameFrom)
 
-			val hasUnvisitedDirection = getMarchableDirections(level).any { direction ->
-				currentPingPos.relative(direction) !in visitedPositions
+			val backtrackMarchable = getMarchableDirections(level, directionBuffer)
+			var hasUnvisitedDirection = false
+			for (i in 0 until backtrackMarchable.size) {
+				if (currentPingPos.relative(backtrackMarchable[i]) !in visitedPositions) {
+					hasUnvisitedDirection = true
+					break
+				}
 			}
 
-			if (hasUnvisitedDirection) return
+			if (hasUnvisitedDirection) {
+				lastValidatedVersion = currentVersion
+				return
+			}
 		}
 
 		reset()

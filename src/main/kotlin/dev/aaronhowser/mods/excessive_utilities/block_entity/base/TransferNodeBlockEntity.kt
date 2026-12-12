@@ -6,6 +6,7 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.loadItems
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.saveItems
 import dev.aaronhowser.mods.excessive_utilities.block.TransferNodeBlock
+import dev.aaronhowser.mods.excessive_utilities.block.TransferPipeBlock
 import dev.aaronhowser.mods.excessive_utilities.block_entity.transfer_node.ping.TransferNodePing
 import dev.aaronhowser.mods.excessive_utilities.config.ServerConfig
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
@@ -44,6 +45,8 @@ abstract class TransferNodeBlockEntity(
 
 	protected var ping = TransferNodePing.SearchMode.RANDOM.create(blockPos, placedOnDirection)
 		private set
+
+	private val pingDirectionsBuffer = ArrayList<Direction>(Direction.entries.size)
 
 	var isRetrieval: Boolean = false
 		set(value) {
@@ -147,6 +150,10 @@ abstract class TransferNodeBlockEntity(
 	override fun serverTick(level: ServerLevel) {
 		refreshEnderFrequencyRegistration()
 		super.serverTick(level)
+
+		if (ping.currentPingPos != blockPos) {
+			ping.validatePath(level)
+		}
 
 		val isOverloaded = isOverloaded() && getGpUsage() > 0.0
 		didWorkThisTick = false
@@ -259,6 +266,10 @@ abstract class TransferNodeBlockEntity(
 			return
 		}
 
+		if (ping.currentPingPos != blockPos && !ping.validatePath(level)) {
+			return
+		}
+
 		pullFromPingPos(level)
 
 		if (getBufferAmount() <= 0 || hasPseudoRoundRobinUpgrade()) {
@@ -274,6 +285,10 @@ abstract class TransferNodeBlockEntity(
 			if (!hasPseudoRoundRobinUpgrade()) {
 				ping.reset()
 			}
+			return
+		}
+
+		if (ping.currentPingPos != blockPos && !ping.validatePath(level)) {
 			return
 		}
 
@@ -315,15 +330,22 @@ abstract class TransferNodeBlockEntity(
 		level: ServerLevel,
 		getCapability: (BlockPos, Direction) -> T?
 	): List<T> {
-		val capabilities = mutableListOf<T>()
-		for (direction in ping.getNextDirections(level)) {
+		var capabilities: MutableList<T>? = null
+		val directions = ping.getNextDirections(level, pingDirectionsBuffer)
+		for (i in 0 until directions.size) {
+			val direction = directions[i]
 			val neighborPos = ping.currentPingPos.relative(direction)
 			if (neighborPos == blockPos || !level.isLoaded(neighborPos)) continue
+
+			val neighborBlock = level.getBlockState(neighborPos).block
+			if (neighborBlock is TransferPipeBlock || neighborBlock is TransferNodeBlock) continue
+
 			val capability = getCapability(neighborPos, direction.opposite) ?: continue
+			if (capabilities == null) capabilities = mutableListOf()
 			capabilities.add(capability)
 		}
 
-		return capabilities
+		return capabilities ?: emptyList()
 	}
 
 	protected open fun getContainerDataCount(): Int = PING_CONTAINER_DATA_SIZE
