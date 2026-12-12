@@ -272,7 +272,9 @@ object ClientEvents {
 			event.toolTip += ModMenuLang.ATHENA_COMPATIBLE.toComponent().withStyle(ChatFormatting.DARK_GRAY)
 		}
 
-		if (stack.isItem(ModItemTagsProvider.NOT_YET_IMPLEMENTED)) {
+		if (stack.item == ModBlocks.ENDER_THERMIC_PUMP.asItem()) {
+			event.toolTip += ModMenuLang.QUARRY_COMPONENT.toComponent().withStyle(ChatFormatting.GOLD)
+		} else if (stack.isItem(ModItemTagsProvider.NOT_YET_IMPLEMENTED)) {
 			event.toolTip += ModMenuLang.NOT_YET_IMPLEMENTED.toComponent().withStyle(ChatFormatting.DARK_RED)
 		}
 	}

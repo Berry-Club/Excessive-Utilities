@@ -309,7 +309,6 @@ class ModItemTagsProvider(
 				ModBlocks.INDEXER.asItem(),
 				ModBlocks.TRANSFER_FILTER.asItem(),
 				ModBlocks.TRANSFER_PIPE_FILTER.asItem(),
-				ModBlocks.ENDER_THERMIC_PUMP.asItem(),
 				ModBlocks.PLAYER_CHEST.asItem(),
 			)
 			.add(

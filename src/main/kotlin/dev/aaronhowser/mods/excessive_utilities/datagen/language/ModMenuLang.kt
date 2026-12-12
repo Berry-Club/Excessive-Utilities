@@ -54,6 +54,7 @@ object ModMenuLang {
 	const val SOUL_RENDING = "attribute.name.excessive_utilities.soul_rending"
 	const val SOUL_RENDING_DESC = "attribute.name.excessive_utilities.soul_rending.desc"
 	const val WARDENS_WAKE = "tooltip.excessive_utilities.wardens_wake"
+	const val QUARRY_COMPONENT = "tooltip.excessive_utilities.quarry_component"
 	const val NOT_YET_IMPLEMENTED = "tooltip.excessive_utilities.not_yet_implented"
 	const val ENDER_FREQUENCY_NAME = "menu.excessive_utilities.ender_frequency.name"
 	const val ENDER_FREQUENCY_PUBLIC = "menu.excessive_utilities.ender_frequency.public"
@@ -179,6 +180,7 @@ object ModMenuLang {
 			add(SOUL_RENDING, "Soul Rending")
 			add(SOUL_RENDING_DESC, "After attacking, the target loses this amount from their maximum health. Their max health is regained with time.")
 			add(WARDENS_WAKE, "Left behind by a Warden that's given up")
+			add(QUARRY_COMPONENT, "Ender Quarry crafting component. Fluid pumping is not implemented.")
 			add(NOT_YET_IMPLEMENTED, "Not Yet Implemented")
 			add(ENDER_FREQUENCY_NAME, "Frequency Name")
 			add(ENDER_FREQUENCY_PUBLIC, "Public")
