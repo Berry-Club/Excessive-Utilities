@@ -82,63 +82,61 @@ object ClientEvents {
 			ItemBlockRenderTypes.setRenderLayer(block, RenderType.translucent())
 		}
 
+		event.enqueueWork {
+			ItemProperties.register(
+				ModItems.GOLDEN_LASSO.get(),
+				EntityLassoItem.HAS_ENTITY,
+				EntityLassoItem::hasEntityPredicate
+			)
 
-	}
+			ItemProperties.register(
+				ModItems.CURSED_LASSO.get(),
+				EntityLassoItem.HAS_ENTITY,
+				EntityLassoItem::hasEntityPredicate
+			)
 
-	@SubscribeEvent
-	fun onModelRegistry(event: ModelEvent.RegisterAdditional) {
-		ItemProperties.register(
-			ModItems.GOLDEN_LASSO.get(),
-			EntityLassoItem.HAS_ENTITY,
-			EntityLassoItem::hasEntityPredicate
-		)
+			ItemProperties.register(
+				ModItems.ANGEL_RING.get(),
+				AngelRingItem.RING_TYPE,
+				AngelRingItem::hasEntityPredicate
+			)
 
-		ItemProperties.register(
-			ModItems.CURSED_LASSO.get(),
-			EntityLassoItem.HAS_ENTITY,
-			EntityLassoItem::hasEntityPredicate
-		)
+			ItemProperties.register(
+				ModItems.ENDER_SHARD.get(),
+				ModItemModelProvider.ENDER_SHARD_COUNT
+			) { stack, level, entity, seed -> stack.count.toFloat() }
 
-		ItemProperties.register(
-			ModItems.ANGEL_RING.get(),
-			AngelRingItem.RING_TYPE,
-			AngelRingItem::hasEntityPredicate
-		)
+			ItemProperties.register(
+				ModItems.WATERING_CAN.get(),
+				WateringCanItem.IS_BROKEN_PREDICATE,
+				WateringCanItem::isBroken
+			)
 
-		ItemProperties.register(
-			ModItems.ENDER_SHARD.get(),
-			ModItemModelProvider.ENDER_SHARD_COUNT
-		) { stack, level, entity, seed -> stack.count.toFloat() }
+			ItemProperties.register(
+				ModItems.MAGICAL_BOOMERANG.get(),
+				MagicalBoomerangItem.THROWN_PREDICATE,
+				MagicalBoomerangItem::isThrown
+			)
 
-		ItemProperties.register(
-			ModItems.WATERING_CAN.get(),
-			WateringCanItem.IS_BROKEN_PREDICATE,
-			WateringCanItem::isBroken
-		)
+			ItemProperties.register(
+				ModItems.COMPOUND_BOW.get(),
+				ResourceLocation.withDefaultNamespace("pull")
+			) { stack, level, entity, seed ->
+				if (entity == null || entity.useItem != stack) {
+					return@register 0f
+				}
 
-		ItemProperties.register(
-			ModItems.MAGICAL_BOOMERANG.get(),
-			MagicalBoomerangItem.THROWN_PREDICATE,
-			MagicalBoomerangItem::isThrown
-		)
-
-		ItemProperties.register(
-			ModItems.COMPOUND_BOW.get(),
-			ResourceLocation.withDefaultNamespace("pull")
-		) { stack, level, entity, seed ->
-			if (entity == null || entity.useItem != stack) {
-				return@register 0f
+				return@register (stack.getUseDuration(entity) - entity.useItemRemainingTicks) / 20f
 			}
 
-			return@register (stack.getUseDuration(entity) - entity.useItemRemainingTicks) / 20f
+			ItemProperties.register(
+				ModItems.COMPOUND_BOW.get(),
+				ResourceLocation.withDefaultNamespace("pulling")
+			) { stack, level, entity, seed ->
+				if (entity != null && entity.isUsingItem && entity.getUseItem() == stack) 1.0f else 0.0f
+			}
 		}
 
-		ItemProperties.register(
-			ModItems.COMPOUND_BOW.get(),
-			ResourceLocation.withDefaultNamespace("pulling")
-		) { stack, level, entity, seed ->
-			if (entity != null && entity.isUsingItem && entity.getUseItem() == stack) 1.0f else 0.0f
-		}
 	}
 
 	@SubscribeEvent
