@@ -24,10 +24,14 @@ class BiomeMarkerItem(properties: Properties) : Item(properties) {
 		val pos = context.clickedPos
 		val biome = level.getBiome(pos)
 
+		if (biome.isHolder(ModBiomeTagsProvider.BIOME_MARKER_BLACKLIST)) {
+			return InteractionResult.FAIL
+		}
+
 		val stack = context.itemInHand
 		stack.set(ModDataComponents.BIOME, biome)
 
-		return InteractionResult.SUCCESS
+		return InteractionResult.sidedSuccess(level.isClientSide)
 	}
 
 	override fun appendHoverText(
