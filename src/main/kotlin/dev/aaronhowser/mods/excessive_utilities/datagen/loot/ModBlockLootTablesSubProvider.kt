@@ -83,7 +83,7 @@ class ModBlockLootTablesSubProvider(
 				pool {
 					rolls(1f)
 					item(ModItems.MOON_STONE)
-					condition(TimeCheck.time(IntRange.range(13000, 23000)))
+					condition(TimeCheck.time(IntRange.range(13000, 23000)).setPeriod(24000L))
 				}
 				pool {
 					rolls(1f)
@@ -98,7 +98,7 @@ class ModBlockLootTablesSubProvider(
 				pool {
 					rolls(1f)
 					item(ModItems.MOON_STONE)
-					condition(TimeCheck.time(IntRange.range(13000, 23000)))
+					condition(TimeCheck.time(IntRange.range(13000, 23000)).setPeriod(24000L))
 				}
 				pool {
 					rolls(1f)

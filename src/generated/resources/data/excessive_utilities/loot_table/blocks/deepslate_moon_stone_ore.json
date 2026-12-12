@@ -6,6 +6,7 @@
       "conditions": [
         {
           "condition": "minecraft:time_check",
+          "period": 24000,
           "value": {
             "max": 23000.0,
             "min": 13000.0
