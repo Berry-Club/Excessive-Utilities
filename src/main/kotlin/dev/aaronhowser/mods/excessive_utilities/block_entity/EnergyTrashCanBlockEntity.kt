@@ -14,7 +14,7 @@ class EnergyTrashCanBlockEntity(
 
 	private val energyStorage: IEnergyStorage =
 		object : IEnergyStorage {
-			override fun receiveEnergy(toReceive: Int, simulate: Boolean): Int = toReceive
+			override fun receiveEnergy(toReceive: Int, simulate: Boolean): Int = toReceive.coerceAtLeast(0)
 			override fun extractEnergy(toExtract: Int, simulate: Boolean): Int = 0
 			override fun getEnergyStored(): Int = 0
 			override fun getMaxEnergyStored(): Int = Int.MAX_VALUE
