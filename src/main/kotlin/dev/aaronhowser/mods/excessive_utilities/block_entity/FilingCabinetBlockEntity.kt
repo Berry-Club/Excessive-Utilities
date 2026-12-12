@@ -67,13 +67,14 @@ class FilingCabinetBlockEntity(
 		val item = storedItem ?: return
 
 		for ((data, count) in storedEntries) {
+			if (count <= 0) continue
+			val baseStack = recreateStack(item, data)
+			val maxStackSize = baseStack.maxStackSize.coerceAtLeast(1)
 			var remaining = count
 			while (remaining > 0) {
-				val stack = recreateStack(item, data)
-				stack.count = remaining.coerceAtMost(stack.maxStackSize)
-
-				Block.popResource(level, worldPosition, stack)
-				remaining -= stack.count
+				val dropCount = remaining.coerceAtMost(maxStackSize)
+				Block.popResource(level, worldPosition, baseStack.copyWithCount(dropCount))
+				remaining -= dropCount
 			}
 		}
 
