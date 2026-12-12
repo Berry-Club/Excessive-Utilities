@@ -27,6 +27,14 @@ class RainbowGeneratorBlockEntity(
 	override fun isValidUpgrade(itemStack: ItemStack): Boolean = false
 	override fun isValidSecondaryInput(itemStack: ItemStack): Boolean = false
 
+	// Full buffers may display readiness, but must not reserve the network generation tick.
+	override fun changeLitState(level: ServerLevel, wasLit: Boolean, shouldBeLit: Boolean) {
+		val owner = ownerUuid
+		val ready = !shouldBeLit && owner != null && energyStorage.energyStored == energyStorage.maxEnergyStored
+				&& RainbowGeneratorHandler.get(level).getGeneratorNetwork(owner).allTypesActive()
+		super.changeLitState(level, wasLit, shouldBeLit || ready)
+	}
+
 	fun hasGeneratedRecently(): Boolean {
 		return lastGeneratedEnergyOnTick >= 0 && isContributingToRainbowGen()
 	}

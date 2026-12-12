@@ -92,30 +92,20 @@ class GeneratorBlock(
 		) {
 			is RainbowGeneratorBlockEntity -> {
 				if (level is ServerLevel) {
-					val handler = RainbowGeneratorHandler.get(level).getGeneratorNetwork(player)
+					val handler = RainbowGeneratorHandler.get(level).getGeneratorNetwork(blockEntity.ownerUuid ?: player.uuid)
 
 					val allTypes = GeneratorType.NON_RAINBOW
 					val activeTypes = handler.getActiveGeneratorTypes()
 
-					val yesComponent = Component.literal("Active: ")
-					val noComponent = Component.literal("Inactive: ")
-
-					var anyActive = false
-					var anyInactive = false
-
-					for (type in allTypes) {
-						if (type in activeTypes) {
-							anyActive = true
-							yesComponent.append("${type.name}, ")
-						} else {
-							anyInactive = true
-							noComponent.append("${type.name}, ")
-						}
-					}
+					val (activeList, inactiveList) = allTypes.partition { it in activeTypes }
 
 					player.tell(Component.literal("Rainbow Generator Status: "))
-					if (anyActive) player.tell(yesComponent)
-					if (anyInactive) player.tell(noComponent)
+					if (activeList.isNotEmpty()) {
+						player.tell(Component.literal("Active: ${activeList.joinToString(", ") { it.name }}"))
+					}
+					if (inactiveList.isNotEmpty()) {
+						player.tell(Component.literal("Inactive: ${inactiveList.joinToString(", ") { it.name }}"))
+					}
 				}
 
 				return InteractionResult.sidedSuccess(level.isClientSide)

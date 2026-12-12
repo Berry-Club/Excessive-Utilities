@@ -109,6 +109,7 @@ abstract class GeneratorBlockEntity(
 
 	protected var lastGeneratedEnergyOnTick: Long = -1L
 	open fun isContributingToRainbowGen(): Boolean {
+		if (isRemoved) return false
 		val currentTick = level?.gameTime ?: return false
 		return lastGeneratedEnergyOnTick >= currentTick - 10L
 	}
@@ -126,8 +127,7 @@ abstract class GeneratorBlockEntity(
 	override fun onLoad() {
 		super.onLoad()
 		val serverLevel = level as? ServerLevel ?: return
-		addToNetwork(serverLevel)
-		addedToNetwork = true
+		addedToNetwork = addToNetwork(serverLevel)
 	}
 
 	override fun setRemoved() {
@@ -140,8 +140,7 @@ abstract class GeneratorBlockEntity(
 		generatedEnergyLastTick = 0
 
 		if (!addedToNetwork || level.gameTime % 20 == 0L) {
-			addToNetwork(level)
-			addedToNetwork = true
+			addedToNetwork = addToNetwork(level)
 		}
 
 		val energyPushed = pushOutEnergy(level)
@@ -235,10 +234,11 @@ abstract class GeneratorBlockEntity(
 		return pushedAny
 	}
 
-	protected open fun addToNetwork(level: ServerLevel) {
-		val owner = ownerUuid ?: return
+	protected open fun addToNetwork(level: ServerLevel): Boolean {
+		val owner = ownerUuid ?: return false
 		val network = RainbowGeneratorHandler.get(level).getGeneratorNetwork(owner)
 		network.addGenerator(this)
+		return true
 	}
 
 	protected open fun effectOnSuccess(level: ServerLevel) {}
