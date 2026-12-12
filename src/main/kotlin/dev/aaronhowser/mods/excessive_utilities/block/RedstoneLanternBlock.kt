@@ -21,9 +21,8 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
 
-//TODO: The model for the numbers etc
 class RedstoneLanternBlock : Block(
-	Properties.ofFullCopy(Blocks.STONE)
+	Properties.ofFullCopy(Blocks.STONE).noOcclusion()
 ) {
 
 	init {
@@ -51,7 +50,7 @@ class RedstoneLanternBlock : Block(
 		}
 
 		level.setBlockAndUpdate(pos, state.setValue(POWER, newPower))
-		return InteractionResult.SUCCESS
+		return InteractionResult.sidedSuccess(level.isClientSide)
 	}
 
 	override fun isSignalSource(state: BlockState): Boolean = true
