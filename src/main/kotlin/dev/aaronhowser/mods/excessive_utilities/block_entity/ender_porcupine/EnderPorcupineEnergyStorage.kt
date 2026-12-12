@@ -8,22 +8,28 @@ class EnderPorcupineEnergyStorage(
 	private val direction: Direction?
 ) : IEnergyStorage {
 
-	private fun getTarget(): IEnergyStorage? = porcupine.findTargetEnergyHandler(direction)
-
 	override fun receiveEnergy(maxReceive: Int, simulate: Boolean): Int {
-		return getTarget()?.receiveEnergy(maxReceive, simulate) ?: 0
+		return porcupine.withTargetEnergyHandler(direction, 0) { it.receiveEnergy(maxReceive, simulate) }
 	}
 
 	override fun extractEnergy(maxExtract: Int, simulate: Boolean): Int {
-		return getTarget()?.extractEnergy(maxExtract, simulate) ?: 0
+		return porcupine.withTargetEnergyHandler(direction, 0) { it.extractEnergy(maxExtract, simulate) }
 	}
 
-	override fun getEnergyStored(): Int = getTarget()?.energyStored ?: 0
+	override fun getEnergyStored(): Int {
+		return porcupine.withTargetEnergyHandler(direction, 0) { it.energyStored }
+	}
 
-	override fun getMaxEnergyStored(): Int = getTarget()?.maxEnergyStored ?: 0
+	override fun getMaxEnergyStored(): Int {
+		return porcupine.withTargetEnergyHandler(direction, 0) { it.maxEnergyStored }
+	}
 
-	override fun canExtract(): Boolean = getTarget()?.canExtract() ?: false
+	override fun canExtract(): Boolean {
+		return porcupine.withTargetEnergyHandler(direction, false) { it.canExtract() }
+	}
 
-	override fun canReceive(): Boolean = getTarget()?.canReceive() ?: false
+	override fun canReceive(): Boolean {
+		return porcupine.withTargetEnergyHandler(direction, false) { it.canReceive() }
+	}
 
 }

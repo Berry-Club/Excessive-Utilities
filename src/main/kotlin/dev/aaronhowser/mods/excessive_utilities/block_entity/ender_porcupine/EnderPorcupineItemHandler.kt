@@ -9,24 +9,28 @@ class EnderPorcupineItemHandler(
 	private val direction: Direction?
 ) : IItemHandler {
 
-	private fun getTarget(): IItemHandler? = porcupine.findTargetItemHandler(direction)
+	override fun getSlots(): Int {
+		return porcupine.withTargetItemHandler(direction, 0) { it.slots }
+	}
 
-	override fun getSlots(): Int = getTarget()?.slots ?: 0
-
-	override fun getStackInSlot(slot: Int): ItemStack = getTarget()?.getStackInSlot(slot) ?: ItemStack.EMPTY
+	override fun getStackInSlot(slot: Int): ItemStack {
+		return porcupine.withTargetItemHandler(direction, ItemStack.EMPTY) { it.getStackInSlot(slot) }
+	}
 
 	override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
-		return getTarget()?.insertItem(slot, stack, simulate) ?: stack
+		return porcupine.withTargetItemHandler(direction, stack) { it.insertItem(slot, stack, simulate) }
 	}
 
 	override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
-		return getTarget()?.extractItem(slot, amount, simulate) ?: ItemStack.EMPTY
+		return porcupine.withTargetItemHandler(direction, ItemStack.EMPTY) { it.extractItem(slot, amount, simulate) }
 	}
 
-	override fun getSlotLimit(slot: Int): Int = getTarget()?.getSlotLimit(slot) ?: 0
+	override fun getSlotLimit(slot: Int): Int {
+		return porcupine.withTargetItemHandler(direction, 0) { it.getSlotLimit(slot) }
+	}
 
 	override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
-		return getTarget()?.isItemValid(slot, stack) ?: false
+		return porcupine.withTargetItemHandler(direction, false) { it.isItemValid(slot, stack) }
 	}
 
 }
