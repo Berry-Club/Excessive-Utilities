@@ -2321,9 +2321,9 @@ class ModRecipeProvider(
 		frosty("ice", Items.ICE.asIngredient(), 40, 20 * 2) // 2 seconds
 		frosty("packed_ice", Items.PACKED_ICE.asIngredient(), 40, 20 * 2 * 9) // 18 seconds
 		frosty("blue_ice", Items.BLUE_ICE.asIngredient(), 40, 20 * 2 * 9 * 9) // 162 seconds
-		frosty("snowball", Items.SNOWBALL.asIngredient(), 40, 5) // 5 seconds
-		frosty("snow_block", Items.SNOW_BLOCK.asIngredient(), 40, 20) // 20 seconds
-		frosty("snow", Items.SNOW.asIngredient(), 40, 3) // 3 seconds
+		frosty("snowball", Items.SNOWBALL.asIngredient(), 40, 5) // 5 ticks
+		frosty("snow_block", Items.SNOW_BLOCK.asIngredient(), 40, 20) // 20 ticks
+		frosty("snow", Items.SNOW.asIngredient(), 40, 3) // 3 ticks
 
 		fun magmatic(name: String, ingredient: SizedFluidIngredient, fePerTick: Int, duration: Int) {
 			MagmaticFuelRecipeBuilder(ingredient, fePerTick, duration).save(recipeOutput, modLoc(name))
