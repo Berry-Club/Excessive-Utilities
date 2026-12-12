@@ -13,6 +13,7 @@ import dev.aaronhowser.mods.excessive_utilities.recipe.machine.QedRecipe
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlocks
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
@@ -29,6 +30,7 @@ import net.minecraft.world.item.crafting.RecipeHolder
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import net.neoforged.neoforge.items.IItemHandler
 
 class QedBlockEntity(
 	pos: BlockPos,
@@ -50,6 +52,8 @@ class QedBlockEntity(
 				}
 			}
 		}
+
+	fun getItemHandler(direction: Direction?): IItemHandler = itemHandler
 
 	private var amountNearbyCrystals = 0
 	private var progress = 0
