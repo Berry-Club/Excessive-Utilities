@@ -14,8 +14,8 @@ class GreekFireEffect : MobEffect(
 	}
 
 	override fun applyEffectTick(livingEntity: LivingEntity, amplifier: Int): Boolean {
-		if (livingEntity.remainingFireTicks == 0) {
-			livingEntity.remainingFireTicks = 15
+		if (!livingEntity.level().isClientSide && !livingEntity.fireImmune() && livingEntity.remainingFireTicks <= 0) {
+			livingEntity.igniteForTicks(15)
 		}
 
 		return true
