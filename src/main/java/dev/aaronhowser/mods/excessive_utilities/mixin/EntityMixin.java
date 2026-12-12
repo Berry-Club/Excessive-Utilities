@@ -19,6 +19,7 @@ public abstract class EntityMixin {
 	private float eu$lowerCursedMobSoundPitch(float pitch) {
 		Entity entity = (Entity) (Object) this;
 		if (!CurseHandler.INSTANCE.isCursed(entity)) return pitch;
+		if (!ServerConfig.Companion.getCONFIG_SPEC().isLoaded()) return pitch;
 
 		float pitchReduction = ServerConfig.CONFIG
 				.getCursedMobSoundPitchReduction()
