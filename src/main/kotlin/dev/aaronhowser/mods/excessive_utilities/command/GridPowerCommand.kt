@@ -278,6 +278,9 @@ object GridPowerCommand : AaronCommandHelper {
 	}
 
 	private fun getProfileName(source: CommandSourceStack, playerUuid: UUID): String? {
+		val onlineName = source.server.playerList.getPlayer(playerUuid)?.gameProfile?.name
+		if (onlineName != null) return onlineName
+
 		val profileCache = source.server.profileCache ?: return null
 		return profileCache.get(playerUuid).orElse(null)?.name
 	}
