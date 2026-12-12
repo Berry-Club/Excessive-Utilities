@@ -84,6 +84,7 @@ class TrashCanBlockEntity(
 
 	override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.loadAdditional(tag, registries)
+		filterContainer.clearContent()
 		ContainerHelper.loadAllItems(tag, filterContainer.items, registries)
 	}
 
