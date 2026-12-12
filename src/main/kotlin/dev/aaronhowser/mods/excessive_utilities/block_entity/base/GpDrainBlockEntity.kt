@@ -34,8 +34,7 @@ abstract class GpDrainBlockEntity(
 			override fun getDisplayStack(): ItemStack = blockState.block.getDefaultInstance()
 			override fun getDisplayName(): Component = blockState.block.name
 			override fun getDisplayText(): Component {
-				val amount = getAmount()
-				val formattedAmount = "%.2f".format(amount)
+				val formattedAmount = GridPowerContribution.formatAmount(getAmount())
 				return ModMenuLang.GP_AT_POS.toComponent(formattedAmount, pos.x, pos.y, pos.z)
 			}
 		}

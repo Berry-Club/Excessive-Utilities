@@ -13,6 +13,7 @@ import snownee.jade.api.IBlockComponentProvider
 import snownee.jade.api.IServerDataProvider
 import snownee.jade.api.ITooltip
 import snownee.jade.api.config.IPluginConfig
+import java.util.Locale
 
 object QuantumQuarryProvider : IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
 	private val UID = ExcessiveUtilities.modResource("quantum_quarry")
@@ -61,7 +62,7 @@ object QuantumQuarryProvider : IBlockComponentProvider, IServerDataProvider<Bloc
 		tooltip.add(
 			Component.translatable(
 				"jade.excessive_utilities.quantum_quarry.mined",
-				String.format("%,d", mined)
+				String.format(Locale.ROOT, "%,d", mined)
 			).withStyle(ChatFormatting.GRAY)
 		)
 

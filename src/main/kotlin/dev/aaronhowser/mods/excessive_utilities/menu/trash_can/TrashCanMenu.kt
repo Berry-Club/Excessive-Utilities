@@ -4,6 +4,7 @@ import dev.aaronhowser.mods.aaron.menu.MenuWithInventory
 import dev.aaronhowser.mods.aaron.menu.components.ContainerSlot
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.excessive_utilities.block_entity.TrashCanBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.item.ItemFilterItem
 import dev.aaronhowser.mods.excessive_utilities.registry.ModItems
 import dev.aaronhowser.mods.excessive_utilities.registry.ModMenuTypes
 import net.minecraft.world.Container
@@ -61,7 +62,12 @@ class TrashCanMenu(
 
 	private fun createTrashSlot(index: Int, x: Int, y: Int): Slot {
 		return object : Slot(trashBuffer, index, x, y) {
-			override fun mayPlace(stack: ItemStack): Boolean = !stack.isItem(ModItems.ITEM_FILTER)
+			override fun mayPlace(stack: ItemStack): Boolean {
+				if (stack.isItem(ModItems.ITEM_FILTER)) return false
+				val filterStack = filterContainer.getItem(TrashCanBlockEntity.FILTER_SLOT)
+				if (filterStack.isEmpty) return true
+				return ItemFilterItem.passesFilter(filterStack, stack)
+			}
 		}
 	}
 
