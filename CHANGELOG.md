@@ -4,76 +4,72 @@
 
 ### Added
 
-- Added Filter slots to the Trash Can, Trash Chest, and Fluid Trash Can (#106)
+- Trash Cans, Trash Chests, and Fluid Trash Cans now have Filter slots (#106)
 - Added Jade support (#80)
-- Added JEI recipe click areas and input transfers for machine menus
+- You can now click to see recipes and move ingredients into machines with JEI
 
 ### Changed
 
-- The Ender Quarry now visually displays its status (running, finished, etc) (#79)
-- The Quantum Quarry waits for the target chunk and its neighbors to finish generating before mining (#108)
+- The Ender Quarry now shows what it's doing (running, finished, etc) and stops mining if it has nowhere to put items (#79)
+- The Quantum Quarry waits for the chunk it's about to mine and the ones around it to finish generating (#108)
 	- It's also less laggy now
-- The Ender Quarry pauses mining when it has nowhere to put items (#79)
-- The Redstone Clock runs by default and pauses while powered by redstone
-- Rainbow Stone requires an active Rainbow Generator (#2)
-	- This is done by a new optional field in the Resonator's recipe json
+- The Redstone Clock now runs by default. Give it a redstone signal to stop it
+- Rainbow Stone now needs a running Rainbow Generator (#2)
+	- This uses a new optional field in the Resonator's recipe JSON
 - Spikes can now be enchanted (#32)
-- Creative Drums provide an infinite amount, rather than simply having a very high storage
-- Rebalanced Division Sigil chest loot (#68)
-- Filing Cabinet inventories can now be accessed more efficiently by automation
-- Batched processing for generators with Speed Upgrades to reduce server tick work (#103)
-- Spikes now deal their own new damage type, rather than reusing the cactus one (#113)
+- Spikes now have their own damage type instead of using cactus damage (#113)
+- Creative Drums are now actually infinite
+- Adjusted how often Division Sigils show up in loot chests (#68)
+- Made Filing Cabinets more efficient when accessed by automation
+- Generators with Speed Upgrades now do more work in one go, which saves some server tick time (#103)
 - Added a Crusher recipe for Copper Ore (#114)
-- Improved many wiki pages
+- Cleaned up a bunch of wiki pages
 
 ### Fixed
 
-- Fixed Spikes using a bad collision shape, which stops them from hurting mobs sometimes (#109)
-- Disabled Transfer Pipe connections are now respected from both sides (#107)
-- Item Transfer Nodes keep any items the destination rejects in their buffer. They also apply filters to crafted output and cap it at the item's stack limit.
-- Fluid Transfer Nodes check each tank for a fluid that passes the filter and fits in the buffer. When sending to multiple tanks, they use only the fluid still left in the buffer.
-- Energy Transfer Nodes respect a single pull limit across all adjacent sources and save changes to their stored FE.
-- Transfer Node screens show the current pipe search coordinates. Fluid Transfer Nodes also show the current contents of their buffer.
-- Fixed Item and Fluid Filters stopping at the first nonmatching entry (#110)
-- Fixed Item Filters matching the wrong items when ignoring components (#110)
-- Fixed crashes with nested Fluid Filters (#110)
-- Fixed idle Transfer Nodes sending unnecessary particle packets (#110)
-- Wireless FE Transmitters count only connections that can accept power toward their Grid Power cost and pause delivery when the grid is overloaded.
-- Wireless FE Transmitters recheck targets before sending power so they can account for replaced or unloaded blocks.
-- Fixed Wireless FE Batteries losing stored energy on reload
-- Fixed machine outputs that could exceed stack limits (#105)
-- The EU Furnace uses FE each time it advances a recipe, including extra processing steps from Speed Upgrades. It pauses when it runs out of FE or the output is full.
-- Fixed the EU Furnace failing to save changes to its stored FE
-- The Heating Coil spends its configured FE cost when a regular furnace starts a new burn.
-- The Culinary Generator rejects food that would produce no usable energy and handles unusually high food values without overflowing its output rate.
-- The Potion Generator stops tracing a brewing chain when it encounters a potion twice or reaches 12 steps, preventing its power calculation from overflowing.
-- Fixed the Disenchantment Generator's energy calculation overflowing with extreme enchantment values
-- Fixed the Overclocked Generator's power output overflowing with very long-burning fuels
-- Mechanical Miners recover drops picked up by their fake player.
-- Mechanical Miners and Mechanical Users that cost no Grid Power can operate during a grid overload.
-- Fixed Peaceful Table damage calculations and made sword wear persist
+- Fixed Spikes sometimes failing to hurt mobs because of their collision shape (#109)
+- Fixed Transfer Pipes ignoring disabled connections from the other side (#107)
+- Fixed a bunch of Transfer Node issues
+	- Item Transfer Nodes keep items in the buffer if the destination won't take them. They also filter what they craft and respect the item's stack size
+	- Fluid Transfer Nodes check every tank for fluid that matches the filter and fits in the buffer. They also keep track of how much is left when filling multiple tanks
+	- Energy Transfer Nodes use one pull limit across all the blocks they're pulling from and save changes to their stored FE
+	- The screens now show where the node is searching. Fluid Transfer Nodes also show what's in their buffer
+	- Idle Transfer Nodes no longer send particle packets for no reason (#110)
+- Fixed Item and Fluid Filters giving up on the first entry that didn't match (#110)
+	- Also fixed Item Filters matching the wrong items when set to ignore components, and crashes with nested Fluid Filters
+- Wireless FE Transmitters only spend Grid Power on connections that can actually take FE, and stop sending if the grid is overloaded
+	- They also check the target again before sending FE, in case the block was replaced or unloaded
+- Fixed Wireless FE Batteries losing their stored FE on reload
+- Fixed machines making stacks bigger than the item allows (#105)
+- Fixed the EU Furnace using FE incorrectly
+	- It now uses FE for every step of the recipe, including the extra steps from Speed Upgrades
+	- It stops if it runs out of FE or the output is full, and saves changes to its stored FE
+- Fixed Heating Coils skipping their configured FE cost when a regular furnace starts a new burn
+- Fixed Culinary Generators accepting food that gives no usable energy or overflowing their output rate with really high food values
+- Fixed Potion Generators overflowing their power calculation
+	- They stop following the brewing chain if they see the same potion twice or hit 12 steps
+- Fixed Disenchantment Generators overflowing with really high enchantment levels and Overclocked Generators overflowing with really long burn times
+- Fixed Mechanical Miners losing drops that their fake player picked up
+- Mechanical Miners and Mechanical Users that don't use Grid Power can keep working when the grid is overloaded
+- Fixed the Peaceful Table's damage calculation and made it save sword wear
 - Fixed the Ender Collector's saved range
-- Fixed the Ender Porcupine's offset bounds
-- Restored the Ender Porcupine's Grid Power cost
-- Quantum Quarry Actuators only forward energy to a loaded Quantum Quarry.
-- Fixed crystals failing to drop from regular and deepslate redstone ore
-- Failed lasso releases leave the captured entity in the lasso.
-- Watering Cans can refill when empty and can use their last full dose of water.
-- Anvil enchantment stacking now caps enchantments at level 255 and cancels operations that would change nothing.
-- The Last Millennium's chunk distance config now accepts its default of 1024.
-- Corrected block and item tags, including the glass, pickaxe-mining, planks, and Grid Power display tags.
-- Fixed Ender Quarry beam rendering
-- Fixed range rendering for the Ender Collector and Ender Porcupine
-- Fixed lighting on flat Transfer Nodes
-- Fixed Angel Ring wing transitions
-- The Sound Muffler leaves non-positional audio alone.
-- The ring HUD finds the first ring that still needs charging.
-- Fixed Fluid Filter screen alignment
-- Fixed machine screen alignment
+- Fixed the Ender Porcupine's offset limits and restored its Grid Power cost
+- Quantum Quarry Actuators only pass FE along if the quarry is loaded
+- Fixed crystals not dropping from regular or deepslate redstone ore
+- Fixed lassos losing the captured mob if it couldn't be released
+- Fixed Watering Cans getting stuck empty and refusing to use the last bit of water (even when there was enough for one more use)
+- Fixed anvil enchantment stacking going past level 255 or letting you do a combine that changes nothing
+- Fixed The Last Millennium's chunk distance config rejecting its own default of 1024
+- Fixed some block and item tags (glass, pickaxe mining, planks, Grid Power display, etc)
+- Fixed the Ender Quarry beam and the range previews for the Ender Collector and Ender Porcupine
+- Fixed the lighting on flat Transfer Nodes
+- Fixed Angel Ring wings not transitioning properly
+- The Sound Muffler now leaves sounds that don't have a position alone
+- The ring HUD now shows the first ring that still needs charging
+- Fixed some alignment issues on the Fluid Filter and machine screens
 - Fixed the Quantum Quarry's block counter losing precision
-- Fixed Transfer Pipe models
-- Fixed Spikes models
-- Added the missing latch to the Mini Chest model
+- Fixed Transfer Pipe and Spikes models
+- Put the missing latch back on the Mini Chest
 
 # 1.12.0
 
