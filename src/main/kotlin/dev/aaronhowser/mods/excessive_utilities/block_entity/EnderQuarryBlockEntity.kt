@@ -529,84 +529,43 @@ class EnderQuarryBlockEntity(
 	}
 
 	private fun trySetBoundariesFromFences(level: ServerLevel, fencePos: BlockPos): Boolean {
-		val firstFenceState = level.getBlockState(fencePos)
-		if (!firstFenceState.isBlock(BlockTags.FENCES)) return false
+		val neighborPos = BlockPos.MutableBlockPos()
 
-		fun isValidFence(level: Level, checkedPos: BlockPos): Boolean {
-			val state = level.getBlockState(checkedPos)
-			if (!state.isBlock(BlockTags.FENCES)) return false
+		// A fence can also have an arm pointing into the quarry or another solid block.
+		// Follow the two neighboring fence posts, ignoring decorative arms.
+		fun nextFenceDirection(pos: BlockPos, incoming: Direction?): Direction? {
+			val state = level.getBlockState(pos)
+			if (!state.isBlock(BlockTags.FENCES)
+				|| !state.hasProperty(FenceBlock.NORTH) || !state.hasProperty(FenceBlock.EAST)
+				|| !state.hasProperty(FenceBlock.SOUTH) || !state.hasProperty(FenceBlock.WEST)
+			) return null
 
-			val hasProperties = state.hasProperty(FenceBlock.NORTH)
-					&& state.hasProperty(FenceBlock.EAST)
-					&& state.hasProperty(FenceBlock.SOUTH)
-					&& state.hasProperty(FenceBlock.WEST)
-
-			if (!hasProperties) return false
-
-			val adjacentFences = Direction.Plane.HORIZONTAL
-				.count { dir ->
-					val stateThere = level.getBlockState(checkedPos.relative(dir))
-					stateThere.isBlock(BlockTags.FENCES)
-				}
-
-			return adjacentFences == 2
+			var count = 0
+			var next: Direction? = null
+			for (dir in Direction.Plane.HORIZONTAL) {
+				neighborPos.setWithOffset(pos, dir)
+				if (!level.getBlockState(neighborPos).isBlock(BlockTags.FENCES)) continue
+				count++
+				if (dir != incoming?.opposite && next == null) next = dir
+			}
+			return if (count == 2) next else null
 		}
 
-		val dirToProperty = mapOf(
-			Direction.NORTH to FenceBlock.NORTH,
-			Direction.EAST to FenceBlock.EAST,
-			Direction.SOUTH to FenceBlock.SOUTH,
-			Direction.WEST to FenceBlock.WEST
-		)
-
-		val firstDirection = dirToProperty
-			.entries
-			.firstOrNull { (_, property) -> firstFenceState.getValue(property) }
-			?.key
-			?: return false
-
-		var currentDirection = firstDirection
-		var amountTurns = 0
-
-		val corners = mutableListOf(fencePos)
-
+		var direction = nextFenceDirection(fencePos, null) ?: return false
+		val corners = ArrayList<BlockPos>(4)
 		val currentPos = fencePos.mutable()
-		var iterations = 0
-
 		val maxFences = ServerConfig.CONFIG.enderQuarryFencePerimeterLimit.get()
-
-		while (iterations < maxFences) {
-			iterations++
-
-			currentPos.move(currentDirection)
-			val currentState = level.getBlockState(currentPos)
-
-			if (!isValidFence(level, currentPos)) return false
-
-			val property = dirToProperty[currentDirection] ?: return false
-			val canKeepGoing = currentState.getValue(property)
-
-			if (!canKeepGoing) {
-				val nextDirection = dirToProperty
-					.entries
-					.firstOrNull { (dir, property) ->
-						dir != currentDirection.opposite && currentState.getValue(property)
-					}
-					?.key
-					?: return false
-
-				currentDirection = nextDirection
-				amountTurns++
-
-				if (amountTurns > 4) return false
-
+		for (step in 0 until maxFences) {
+			currentPos.move(direction)
+			val next = nextFenceDirection(currentPos, direction) ?: return false
+			if (next != direction) {
+				if (corners.size == 4) return false
 				corners.add(currentPos.immutable())
+				direction = next
 			}
-
 			if (currentPos == fencePos) break
 		}
-
-		if (corners.size < 4) return false
+		if (currentPos != fencePos || corners.size != 4) return false
 
 		val minX = corners.minOf(BlockPos::getX)
 		val minZ = corners.minOf(BlockPos::getZ)
