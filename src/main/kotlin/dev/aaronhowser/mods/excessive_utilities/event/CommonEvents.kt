@@ -23,6 +23,7 @@ import dev.aaronhowser.mods.excessive_utilities.effect.SecondChanceEffect
 import dev.aaronhowser.mods.excessive_utilities.entity.FlatTransferNodeEntity
 import dev.aaronhowser.mods.excessive_utilities.handler.CurseHandler
 import dev.aaronhowser.mods.excessive_utilities.handler.DepthsHandler
+import dev.aaronhowser.mods.excessive_utilities.handler.LastMillenniumHandler
 import dev.aaronhowser.mods.excessive_utilities.handler.SoulRendHandler
 import dev.aaronhowser.mods.excessive_utilities.handler.division_sigil.DivisionSigilActivation
 import dev.aaronhowser.mods.excessive_utilities.handler.division_sigil.DivisionSigilInversion
@@ -36,6 +37,7 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.entity.npc.Villager
 import net.minecraft.world.inventory.AnvilMenu
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.enchantment.EnchantmentHelper
@@ -368,6 +370,10 @@ object CommonEvents {
 
 		if (entity is ItemEntity) {
 			NetherLavaDunkConversion.tryConvert(entity)
+		}
+
+		if (entity is Villager && entity.level().dimension() == LastMillenniumHandler.LEVEL_KEY) {
+			LastMillenniumHandler.tickLastVillager(entity)
 		}
 
 		CurseHandler.spawnParticles(entity)
