@@ -44,6 +44,7 @@ class ResonatorBlockEntity(
 	override fun getGpUsage(): Double {
 		val level = level ?: return 0.0
 		val recipe = getRecipe(level) ?: return 0.0
+		if (!canOutputFit(level, recipe)) return 0.0
 
 		val amountSpeedUpgrades = getSpeedUpgrades()
 
@@ -99,7 +100,7 @@ class ResonatorBlockEntity(
 			return
 		}
 
-		if (isOverloaded()) return
+		if (isOverloaded() || !canOutputFit(level, recipe)) return
 
 		progress += 1 + getSpeedUpgrades()
 
@@ -150,7 +151,7 @@ class ResonatorBlockEntity(
 			if (!network.hasActiveRainbowGenerator()) return null
 		}
 
-		return if (canOutputFit(level, recipe)) recipe else null
+		return recipe
 	}
 
 	fun getProgress(): Int = progress
