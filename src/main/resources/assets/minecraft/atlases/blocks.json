@@ -1,0 +1,11 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^excessive_utilities$",
+        "path": "^item/kikoku_sheath$"
+      }
+    }
+  ]
+}
