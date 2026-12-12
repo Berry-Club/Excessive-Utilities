@@ -18,17 +18,18 @@ object CurseHandler {
 	val ATTACK_ATTRIBUTE_MODIFIER = ExcessiveUtilities.modResource("cursed_attack")
 	val SPEED_ATTRIBUTE_MODIFIER = ExcessiveUtilities.modResource("cursed_speed")
 
-	fun isCursed(entity: Entity): Boolean = entity.getData(ModAttachmentTypes.IS_CURSED)
+	fun isCursed(entity: Entity): Boolean = entity.getExistingDataOrNull(ModAttachmentTypes.IS_CURSED) == true
 
 	fun setCursed(entity: LivingEntity, value: Boolean) {
 		if (isCursed(entity) == value) return
-		entity.setData(ModAttachmentTypes.IS_CURSED, value)
 
 		val attackAttribute = entity.getAttribute(Attributes.ATTACK_DAMAGE)
 		val speedAttribute = entity.getAttribute(Attributes.MOVEMENT_SPEED)
 
 		if (value) {
-			attackAttribute?.addPermanentModifier(
+			entity.setData(ModAttachmentTypes.IS_CURSED, true)
+
+			attackAttribute?.addOrReplacePermanentModifier(
 				AttributeModifier(
 					ATTACK_ATTRIBUTE_MODIFIER,
 					ServerConfig.CONFIG.cursedEarthBonusStrength.get(),
@@ -36,7 +37,7 @@ object CurseHandler {
 				)
 			)
 
-			speedAttribute?.addPermanentModifier(
+			speedAttribute?.addOrReplacePermanentModifier(
 				AttributeModifier(
 					SPEED_ATTRIBUTE_MODIFIER,
 					ServerConfig.CONFIG.cursedEarthBonusSpeed.get(),
@@ -44,6 +45,7 @@ object CurseHandler {
 				)
 			)
 		} else {
+			entity.removeData(ModAttachmentTypes.IS_CURSED)
 			attackAttribute?.removeModifier(ATTACK_ATTRIBUTE_MODIFIER)
 			speedAttribute?.removeModifier(SPEED_ATTRIBUTE_MODIFIER)
 		}
