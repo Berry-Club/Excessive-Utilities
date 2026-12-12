@@ -1396,7 +1396,7 @@ class ModBlockStateProvider(
 		getVariantBuilder(block)
 			.forAllStates {
 				val powered = it.getValue(RedstoneClockBlock.POWERED)
-				val model = if (powered) modelOn else modelOff
+				val model = if (powered) modelOff else modelOn
 
 				ConfiguredModel
 					.builder()
