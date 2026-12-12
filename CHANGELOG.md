@@ -13,7 +13,7 @@
 - The Ender Quarry now shows what it's doing (running, finished, etc) and stops mining if it has nowhere to put items (#79)
 - The Quantum Quarry waits for the chunk it's about to mine and the ones around it to finish generating (#108)
 	- It's also less laggy now
-- The Redstone Clock now runs by default. Give it a redstone signal to stop it
+- The Redstone Clock now runs by default, and stops when powered
 - Rainbow Stone now needs a running Rainbow Generator (#2)
 	- This uses a new optional field in the Resonator's recipe JSON
 - Spikes can now be enchanted (#32)
@@ -21,7 +21,7 @@
 - Creative Drums are now actually infinite
 - Adjusted how often Division Sigils show up in loot chests (#68)
 - Made Filing Cabinets more efficient when accessed by automation
-- Generators with Speed Upgrades now do more work in one go, which saves some server tick time (#103)
+- Generators with Speed Upgrades are now less laggy (#103)
 - Added a Crusher recipe for Copper Ore (#114)
 - Cleaned up a bunch of wiki pages
 
@@ -30,11 +30,11 @@
 - Fixed Spikes sometimes failing to hurt mobs because of their collision shape (#109)
 - Fixed Transfer Pipes ignoring disabled connections from the other side (#107)
 - Fixed a bunch of Transfer Node issues
-	- Item Transfer Nodes keep items in the buffer if the destination won't take them. They also filter what they craft and respect the item's stack size
+	- Item Transfer Nodes keep items in the buffer if the destination won't take them. They also filter with the World Interaction Upgrade and respect the item's stack size
 	- Fluid Transfer Nodes check every tank for fluid that matches the filter and fits in the buffer. They also keep track of how much is left when filling multiple tanks
 	- Energy Transfer Nodes use one pull limit across all the blocks they're pulling from and save changes to their stored FE
 	- The screens now show where the node is searching. Fluid Transfer Nodes also show what's in their buffer
-	- Idle Transfer Nodes no longer send particle packets for no reason (#110)
+	- Idle Transfer Nodes no longer send particle packets (#110)
 - Fixed Item and Fluid Filters giving up on the first entry that didn't match (#110)
 	- Also fixed Item Filters matching the wrong items when set to ignore components, and crashes with nested Fluid Filters
 - Wireless FE Transmitters only spend Grid Power on connections that can actually take FE, and stop sending if the grid is overloaded
@@ -51,7 +51,7 @@
 - Fixed Disenchantment Generators overflowing with really high enchantment levels and Overclocked Generators overflowing with really long burn times
 - Fixed Mechanical Miners losing drops that their fake player picked up
 - Mechanical Miners and Mechanical Users that don't use Grid Power can keep working when the grid is overloaded
-- Fixed the Peaceful Table's damage calculation and made it save sword wear
+- Fixed the Peaceful Table's damage calculation, and marked the sword's chest as changed so it saves
 - Fixed the Ender Collector's saved range
 - Fixed the Ender Porcupine's offset limits and restored its Grid Power cost
 - Quantum Quarry Actuators only pass FE along if the quarry is loaded
