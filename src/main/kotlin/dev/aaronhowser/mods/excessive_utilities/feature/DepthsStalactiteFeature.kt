@@ -22,6 +22,8 @@ class DepthsStalactiteFeature : Feature<NoneFeatureConfiguration>(NoneFeatureCon
 
 		for (x in chunkMinX until chunkMinX + 16) {
 			for (z in chunkMinZ until chunkMinZ + 16) {
+				if (DepthsAncientCityPlacement.isInReservedCityArea(level.seed, x, z)) continue
+
 				val random = RandomSource.create(level.seed + x * 341873128712L + z * 132897987541L)
 				if (random.nextFloat() > STALACTITE_CHANCE) continue
 
