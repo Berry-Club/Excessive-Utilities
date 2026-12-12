@@ -467,7 +467,6 @@ object CommonEvents {
 
 	@SubscribeEvent
 	fun onIncomingDamage(event: LivingIncomingDamageEvent) {
-		SecondChanceEffect.cancelDeath(event)
 		SoulRendHandler.handleIncomingDamage(event)
 		OilyEffect.handleIncomingDamage(event)
 	}
@@ -484,6 +483,7 @@ object CommonEvents {
 
 	@SubscribeEvent
 	fun onEntityDeath(event: LivingDeathEvent) {
+		SecondChanceEffect.cancelDeath(event)
 		DivisionSigilActivation.handleEntityDeath(event)
 		DivisionSigilInversion.handleEntityDeath(event)
 		InversionRitualActor.handleDeath(event)

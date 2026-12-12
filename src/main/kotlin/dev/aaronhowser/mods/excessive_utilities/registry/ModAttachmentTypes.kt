@@ -46,6 +46,15 @@ object ModAttachmentTypes {
 				.build()
 		)
 
+	val USED_SECOND_CHANCE: DeferredHolder<AttachmentType<*>, AttachmentType<Boolean>> =
+		register(
+			"used_second_chance",
+			AttachmentType
+				.builder(Supplier { false })
+				.serialize(Codec.BOOL)
+				.build()
+		)
+
 	private fun <T> register(name: String, type: AttachmentType<T>): DeferredHolder<AttachmentType<*>, AttachmentType<T>> {
 		return ATTACHMENT_TYPE_REGISTRY.register(name, Supplier { type })
 	}
