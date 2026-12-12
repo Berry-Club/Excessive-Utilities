@@ -13,6 +13,7 @@ import mezz.jei.api.recipe.category.AbstractRecipeCategory
 import mezz.jei.api.registration.IRecipeRegistration
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.PotionItem
 import net.minecraft.world.item.alchemy.PotionContents
 import net.minecraft.world.item.alchemy.Potions
 import net.minecraft.world.level.Level
@@ -64,6 +65,7 @@ class PotionFuelJeiCategory(
 				.ingredientManager
 				.allItemStacks
 				.asSequence()
+				.filter { it.item is PotionItem }
 				.mapNotNull { stack ->
 					val steps = PotionGeneratorBlockEntity.getBrewingSteps(level, stack)
 
