@@ -188,7 +188,11 @@ class EnderQuarryBlockEntity(
 			return
 		}
 
+		val oldProgress = progressThroughBlock
+		val oldTarget = targetPos
 		progressMine(level)
+		// Moving the target already dirties the block entity through its setter.
+		if (oldTarget == targetPos && oldProgress != progressThroughBlock) setChanged()
 	}
 
 	private fun updateStatus(level: ServerLevel, reason: StatusReason) {
@@ -710,6 +714,8 @@ class EnderQuarryBlockEntity(
 
 	override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.saveAdditional(tag, registries)
+		tag.putDouble("BlockProgress", minOf(progressThroughBlock, 1.0))
+		tag.putDouble("EnergyRemainder", feProgress)
 
 		ContainerHelper.saveAllItems(tag, bufferContainer.items, registries)
 
@@ -740,6 +746,8 @@ class EnderQuarryBlockEntity(
 
 	override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.loadAdditional(tag, registries)
+		progressThroughBlock = tag.getDouble("BlockProgress").takeIf { it in 0.0..1.0 } ?: 0.0
+		feProgress = tag.getDouble("EnergyRemainder").takeIf { it >= 0.0 && it < 1.0 } ?: 0.0
 
 		ContainerHelper.loadAllItems(tag, bufferContainer.items, registries)
 
