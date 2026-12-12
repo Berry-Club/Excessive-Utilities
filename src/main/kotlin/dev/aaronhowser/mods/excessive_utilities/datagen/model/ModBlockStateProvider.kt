@@ -2881,25 +2881,23 @@ class ModBlockStateProvider(
 		val base = ModBlocks.FILING_CABINET.get()
 		val advanced = ModBlocks.ADVANCED_FILING_CABINET.get()
 
+		val baseSide = modLoc("block/filing_cabinet/base_side")
+		val baseFront = modLoc("block/filing_cabinet/base_front")
+		val baseBack = modLoc("block/filing_cabinet/base_back")
 		val modelBase = models()
-			.orientable(
-				name(base),
-				modLoc("block/filing_cabinet/base_side"),
-				modLoc("block/filing_cabinet/base_front"),
-				modLoc("block/filing_cabinet/base_side"),
-			)
+			.cube(name(base), baseSide, baseSide, baseFront, baseBack, baseSide, baseSide)
+			.particle(baseSide)
 
+		val advancedSide = modLoc("block/filing_cabinet/advanced_side")
+		val advancedFront = modLoc("block/filing_cabinet/advanced_front")
+		val advancedBack = modLoc("block/filing_cabinet/advanced_back")
 		val modelAdvanced = models()
-			.orientable(
-				name(advanced),
-				modLoc("block/filing_cabinet/advanced_side"),
-				modLoc("block/filing_cabinet/advanced_front"),
-				modLoc("block/filing_cabinet/advanced_side"),
-			)
+			.cube(name(advanced), advancedSide, advancedSide, advancedFront, advancedBack, advancedSide, advancedSide)
+			.particle(advancedSide)
 
 		getVariantBuilder(base)
 			.forAllStates {
-				val facing = it.getValue(MiniChestBlock.FACING)
+				val facing = it.getValue(FilingCabinetBlock.FACING)
 
 				val yRotation = when (facing) {
 					Direction.NORTH -> 0
@@ -2918,7 +2916,7 @@ class ModBlockStateProvider(
 
 		getVariantBuilder(advanced)
 			.forAllStates {
-				val facing = it.getValue(MiniChestBlock.FACING)
+				val facing = it.getValue(FilingCabinetBlock.FACING)
 
 				val yRotation = when (facing) {
 					Direction.NORTH -> 0
