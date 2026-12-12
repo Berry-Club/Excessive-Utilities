@@ -1,5 +1,11 @@
 package dev.aaronhowser.mods.excessive_utilities.block
 
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.phys.BlockHitResult
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isFluid
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.nextRange
@@ -63,25 +69,19 @@ class EnderLilyBlock : CropBlock(Properties.ofFullCopy(Blocks.WHEAT)) {
 	}
 
 	override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
-		if (!ServerConfig.CONFIG.funnyEnderLilyTeleporting.get()) return
+		if (level.isClientSide || !ServerConfig.CONFIG.funnyEnderLilyTeleporting.get()) return
 
 		for (dir in Direction.entries) {
 			val posThere = pos.relative(dir)
 			val stateThere = level.getBlockState(posThere)
-			val fluidStateThere = level.getFluidState(posThere)
 
-			val shouldTeleport = fluidStateThere.isFluid(Tags.Fluids.WATER)
-					|| stateThere.getOptionalValue(BlockStateProperties.WATERLOGGED).getOrDefault(false)
-					|| stateThere.getOptionalValue(BlockStateProperties.MOISTURE).getOrDefault(0) > 0
-
-			if (shouldTeleport) {
+			if (isWaterOrMoist(level, posThere, stateThere)) {
 				val success = teleportAway(level, pos, state)
 				if (success) {
 					return
 				}
 			}
 		}
-
 	}
 
 	override fun updateShape(
@@ -92,15 +92,11 @@ class EnderLilyBlock : CropBlock(Properties.ofFullCopy(Blocks.WHEAT)) {
 		currentPos: BlockPos,
 		facingPos: BlockPos
 	): BlockState {
-		if (ServerConfig.CONFIG.funnyEnderLilyTeleporting.get()) {
-			val shouldTeleportAway = level.getFluidState(facingPos).isFluid(Tags.Fluids.WATER)
-					|| facingState.getOptionalValue(BlockStateProperties.WATERLOGGED).getOrDefault(false)
-					|| facingState.getOptionalValue(BlockStateProperties.MOISTURE).getOrDefault(0) > 0
-
-			if (shouldTeleportAway) {
+		if (!level.isClientSide && ServerConfig.CONFIG.funnyEnderLilyTeleporting.get()) {
+			if (isWaterOrMoist(level, facingPos, facingState)) {
 				val success = teleportAway(level, currentPos, state)
 				if (success) {
-					return state
+					return Blocks.AIR.defaultBlockState()
 				}
 			}
 		}
@@ -110,9 +106,18 @@ class EnderLilyBlock : CropBlock(Properties.ofFullCopy(Blocks.WHEAT)) {
 
 	companion object {
 
+		private fun isWaterOrMoist(level: LevelReader, pos: BlockPos, state: BlockState): Boolean {
+			return level.getFluidState(pos).isFluid(Tags.Fluids.WATER)
+					|| state.getOptionalValue(BlockStateProperties.WATERLOGGED).getOrDefault(false)
+					|| state.getOptionalValue(BlockStateProperties.MOISTURE).getOrDefault(0) > 0
+		}
+
 		/** Removes the original */
 		fun teleportAway(level: LevelAccessor, lilyPos: BlockPos, lilyState: BlockState): Boolean {
+			if (level.isClientSide) return false
+
 			val mutable = lilyPos.mutable()
+			val neighborPos = BlockPos.MutableBlockPos()
 			val radius = 16
 
 			for (i in 0 until 1000) {
@@ -122,22 +127,36 @@ class EnderLilyBlock : CropBlock(Properties.ofFullCopy(Blocks.WHEAT)) {
 					lilyPos.z + level.random.nextRange(-radius, radius)
 				)
 
+				if (mutable == lilyPos) continue
+				if (level.isOutsideBuildHeight(mutable) || !level.hasChunkAt(mutable)) continue
+
 				val stateThere = level.getBlockState(mutable)
-				if (stateThere.canBeReplaced() && lilyState.canSurvive(level, mutable)) {
-					level.setBlock(mutable, lilyState, 3)
+				if (!stateThere.canBeReplaced() || !level.getFluidState(mutable).isEmpty) continue
+				if (!lilyState.canSurvive(level, mutable)) continue
 
-					level.playSound(
-						null,
-						lilyPos,
-						SoundEvents.ENDERMAN_TELEPORT,
-						SoundSource.BLOCKS,
-						1f,
-						1f
-					)
-
-					level.removeBlock(lilyPos, false)
-					return true
+				var nearWater = false
+				for (dir in Direction.entries) {
+					neighborPos.setWithOffset(mutable, dir)
+					if (!level.hasChunkAt(neighborPos) || isWaterOrMoist(level, neighborPos, level.getBlockState(neighborPos))) {
+						nearWater = true
+						break
+					}
 				}
+				if (nearWater) continue
+
+				if (!level.setBlock(mutable, lilyState, 3)) continue
+
+				level.playSound(
+					null,
+					lilyPos,
+					SoundEvents.ENDERMAN_TELEPORT,
+					SoundSource.BLOCKS,
+					1f,
+					1f
+				)
+
+				level.removeBlock(lilyPos, false)
+				return true
 			}
 
 			return false
@@ -145,4 +164,15 @@ class EnderLilyBlock : CropBlock(Properties.ofFullCopy(Blocks.WHEAT)) {
 
 	}
 
+	override fun useWithoutItem(
+		state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult
+	): InteractionResult {
+		if (!isMaxAge(state)) return InteractionResult.PASS
+		if (!level.isClientSide && level.mayInteract(player, pos)
+			&& level.getBlockState(pos) == state && level.setBlock(pos, getStateForAge(0), Block.UPDATE_CLIENTS)
+		) {
+			popResource(level, pos, ItemStack(Items.ENDER_PEARL))
+		}
+		return InteractionResult.sidedSuccess(level.isClientSide)
+	}
 }
