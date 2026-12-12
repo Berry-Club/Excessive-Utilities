@@ -10,6 +10,9 @@ import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.phys.Vec3
+import kotlin.math.cos
+import kotlin.math.sin
 
 class MagnumTorchBER(
 	val context: BlockEntityRendererProvider.Context
@@ -28,17 +31,10 @@ class MagnumTorchBER(
 
 		val radius = ServerConfig.CONFIG.magnumTorchRadius.get().toDouble()
 
-		val minX = -radius
-		val minY = -radius
-		val minZ = -radius
-		val maxX = radius + 1
-		val maxY = radius + 1
-		val maxZ = radius + 1
-
-		AaronRenderUtil.renderCubeWireframeThroughWalls(
+		renderSphereWireframeThroughWalls(
 			poseStack,
-			minX, minY, minZ,
-			maxX, maxY, maxZ,
+			bufferSource,
+			radius,
 			color = 0x66FFFFFF
 		)
 
@@ -60,6 +56,56 @@ class MagnumTorchBER(
 
 	override fun getViewDistance(): Int {
 		return Int.MAX_VALUE
+	}
+
+	companion object {
+		private const val SPHERE_SEGMENTS = 64
+
+		fun renderSphereWireframeThroughWalls(
+			poseStack: PoseStack,
+			bufferSource: MultiBufferSource,
+			radius: Double,
+			color: Int
+		) {
+			val step = (Math.PI * 2.0) / SPHERE_SEGMENTS
+
+			for (i in 0 until SPHERE_SEGMENTS) {
+				val a1 = i * step
+				val a2 = (i + 1) * step
+
+				val c1 = radius * cos(a1)
+				val s1 = radius * sin(a1)
+				val c2 = radius * cos(a2)
+				val s2 = radius * sin(a2)
+
+				// XZ plane
+				AaronRenderUtil.renderLineThroughWalls(
+					poseStack,
+					bufferSource,
+					Vec3(0.5 + c1, 0.5, 0.5 + s1),
+					Vec3(0.5 + c2, 0.5, 0.5 + s2),
+					color
+				)
+
+				// XY plane
+				AaronRenderUtil.renderLineThroughWalls(
+					poseStack,
+					bufferSource,
+					Vec3(0.5 + c1, 0.5 + s1, 0.5),
+					Vec3(0.5 + c2, 0.5 + s2, 0.5),
+					color
+				)
+
+				// YZ plane
+				AaronRenderUtil.renderLineThroughWalls(
+					poseStack,
+					bufferSource,
+					Vec3(0.5, 0.5 + c1, 0.5 + s1),
+					Vec3(0.5, 0.5 + c2, 0.5 + s2),
+					color
+				)
+			}
+		}
 	}
 
 }

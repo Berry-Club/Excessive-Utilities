@@ -28,17 +28,10 @@ class ChandelierBER(
 
 		val radius = ServerConfig.CONFIG.chandelierRadius.get().toDouble()
 
-		val minX = -radius
-		val minY = -radius
-		val minZ = -radius
-		val maxX = radius + 1
-		val maxY = radius + 1
-		val maxZ = radius + 1
-
-		AaronRenderUtil.renderCubeWireframeThroughWalls(
+		MagnumTorchBER.renderSphereWireframeThroughWalls(
 			poseStack,
-			minX, minY, minZ,
-			maxX, maxY, maxZ,
+			bufferSource,
+			radius,
 			color = 0x66FFFFFF
 		)
 
