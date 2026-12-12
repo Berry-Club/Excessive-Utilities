@@ -118,8 +118,10 @@ class TransferNodeBlock(
 
 	fun canConnectTo(level: Level, pipePos: BlockPos, direction: Direction): Boolean {
 		val neighborPos = pipePos.relative(direction)
+		if (!level.isLoaded(neighborPos)) return false
 
-		val neighborBlock = level.getBlockState(neighborPos).block
+		val neighborState = level.getBlockState(neighborPos)
+		val neighborBlock = neighborState.block
 		if (neighborBlock is TransferPipeBlock) return true
 		if (neighborBlock is TransferNodeBlock) return true
 
