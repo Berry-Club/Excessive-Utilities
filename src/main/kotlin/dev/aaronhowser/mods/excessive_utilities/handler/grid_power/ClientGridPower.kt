@@ -11,4 +11,9 @@ object ClientGridPower {
 	val RENDER_FORMAT = DecimalFormat("#,##0.##")
 	fun format(amount: Double): String = RENDER_FORMAT.format(amount)
 
+	fun reset() {
+		capacity = 0.0
+		usage = 0.0
+	}
+
 }
