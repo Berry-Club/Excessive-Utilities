@@ -59,8 +59,10 @@ class CrusherBlockEntity(
 	fun getItemHandler(direction: Direction?): IItemHandler = itemHandler
 
 	override fun getGpUsage(): Double {
-		val isCrafting = recipeCache != null
-		if (!isCrafting) return 0.0
+		if (level == null) return 0.0
+		val recipe = getRecipe()?.value ?: return 0.0
+		if (!canOutputFit(recipe)) return 0.0
+		if (energyStorage.energyStored < recipe.fePerTick) return 0.0
 
 		val amountUpgrades = container.getItem(UPGRADE_SLOT).count
 		return SpeedUpgradeItem.getGpCost(amountUpgrades)
@@ -68,6 +70,13 @@ class CrusherBlockEntity(
 
 	private var progress: Int = 0
 	private var maxProgress: Int = 0
+
+	override fun onLoad() {
+		super.onLoad()
+		if (level?.isClientSide == false) {
+			getRecipe()
+		}
+	}
 
 	override fun serverTick(level: ServerLevel) {
 		super.serverTick(level)
@@ -83,6 +92,7 @@ class CrusherBlockEntity(
 				progress = 0
 				setChanged()
 			}
+			maxProgress = 0
 			updateBlockState(isCrafting = false)
 			return
 		}
@@ -190,20 +200,22 @@ class CrusherBlockEntity(
 		if (cache != null) {
 			val recipeInput = SingleRecipeInput(input)
 			if (cache.value.matches(recipeInput, level)) {
-				return if (canOutputFit(cache.value)) cache else null
-			} else {
-				recipeCache = null
+				maxProgress = cache.value.ticks.coerceAtLeast(1)
+				return cache
 			}
 		}
 
 		val recipe = CrusherRecipe.getRecipe(level, input)
-		if (recipe == null || !canOutputFit(recipe.value)) {
+		if (recipe == null) {
 			recipeCache = null
 			return null
 		}
 
-		if (recipe.id != recipeCache?.id) {
-			recipeCache = recipe
+		val previousRecipe = recipeCache
+		recipeCache = recipe
+		maxProgress = recipe.value.ticks.coerceAtLeast(1)
+
+		if (previousRecipe != null && recipe.id != previousRecipe.id) {
 			progress = 0
 			setChanged()
 		}
