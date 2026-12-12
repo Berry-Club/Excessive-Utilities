@@ -46,23 +46,23 @@ class ShapedDivisionRecipe(
 		for (i in list.indices) {
 			val stack = input.getItem(i)
 
-			if (stack.hasCraftingRemainingItem()) {
-				list[i] = stack.craftingRemainingItem
-			}
-
 			if (stack.isItem(ModItems.DIVISION_SIGIL)) {
 				if (DivisionSigilItem.isInverted(stack)) {
-					list[i] = stack.copy()
-					break
+					list[i] = stack.copyWithCount(1)
+					continue
 				}
 
 				val remainingUses = stack.getOrDefault(ModDataComponents.REMAINING_USES, 0)
 				if (remainingUses > 0) {
-					val newStack = stack.copy()
+					val newStack = stack.copyWithCount(1)
 					newStack.set(ModDataComponents.REMAINING_USES, remainingUses - 1)
 					list[i] = newStack
-					break
+					continue
 				}
+			}
+
+			if (stack.hasCraftingRemainingItem()) {
+				list[i] = stack.craftingRemainingItem
 			}
 		}
 
