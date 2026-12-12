@@ -7,10 +7,13 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.excessive_utilities.block_entity.ender_porcupine.EnderPorcupineBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.config.ClientConfig
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
+import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.HitResult
 
 class EnderPorcupineBER(
 	val context: BlockEntityRendererProvider.Context
@@ -25,7 +28,13 @@ class EnderPorcupineBER(
 		packedOverlay: Int
 	) {
 		val player = AaronClientUtil.localPlayer ?: return
-		if (!player.isHolding { it.isItem(ModItemTagsProvider.RENDER_ENDER_PORCUPINE_WHILE_HOLDING) }) return
+		val isHoldingRenderItem = player.isHolding { it.isItem(ModItemTagsProvider.RENDER_ENDER_PORCUPINE_WHILE_HOLDING) }
+		val hitResult = Minecraft.getInstance().hitResult
+		val isLookingAtPorcupine = hitResult is BlockHitResult &&
+			hitResult.type == HitResult.Type.BLOCK &&
+			hitResult.blockPos == blockEntity.blockPos
+
+		if (!isHoldingRenderItem && !isLookingAtPorcupine) return
 
 		val offset = blockEntity.getCurrentOffset()
 
@@ -45,12 +54,19 @@ class EnderPorcupineBER(
 		val minOffset = blockEntity.minimumOffset
 		val maxOffset = blockEntity.maximumOffset
 
+		val minX = minOf(minOffset.x, maxOffset.x).toDouble()
+		val minY = minOf(minOffset.y, maxOffset.y).toDouble()
+		val minZ = minOf(minOffset.z, maxOffset.z).toDouble()
+		val maxX = maxOf(minOffset.x, maxOffset.x).toDouble() + 1.0
+		val maxY = maxOf(minOffset.y, maxOffset.y).toDouble() + 1.0
+		val maxZ = maxOf(minOffset.z, maxOffset.z).toDouble() + 1.0
+
 		val searchVolumeColor = ClientConfig.CONFIG.enderPorcupineSearchVolumeColor.get()
 
 		AaronRenderUtil.renderCubeWireframeThroughWalls(
 			poseStack,
-			minOffset.x.toDouble(), minOffset.y.toDouble(), minOffset.z.toDouble(),
-			maxOffset.x.toDouble() + 1.0, maxOffset.y.toDouble() + 1.0, maxOffset.z.toDouble() + 1.0,
+			minX, minY, minZ,
+			maxX, maxY, maxZ,
 			searchVolumeColor
 		)
 
