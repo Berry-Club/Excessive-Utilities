@@ -1,8 +1,12 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "front": "excessive_utilities:block/filing_cabinet/advanced_front",
-    "side": "excessive_utilities:block/filing_cabinet/advanced_side",
-    "top": "excessive_utilities:block/filing_cabinet/advanced_side"
+    "down": "excessive_utilities:block/filing_cabinet/advanced_side",
+    "east": "excessive_utilities:block/filing_cabinet/advanced_side",
+    "north": "excessive_utilities:block/filing_cabinet/advanced_front",
+    "particle": "excessive_utilities:block/filing_cabinet/advanced_side",
+    "south": "excessive_utilities:block/filing_cabinet/advanced_back",
+    "up": "excessive_utilities:block/filing_cabinet/advanced_side",
+    "west": "excessive_utilities:block/filing_cabinet/advanced_side"
   }
 }
