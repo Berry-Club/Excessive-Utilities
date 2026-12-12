@@ -30,6 +30,8 @@ import dev.aaronhowser.mods.excessive_utilities.handler.grid_power.GridPowerHand
 import dev.aaronhowser.mods.excessive_utilities.handler.key_handler.KeyHandler
 import dev.aaronhowser.mods.excessive_utilities.handler.rainbow_generator.RainbowGeneratorHandler
 import dev.aaronhowser.mods.excessive_utilities.item.*
+import dev.aaronhowser.mods.excessive_utilities.item.component.FluidFilterComponent
+import dev.aaronhowser.mods.excessive_utilities.item.component.ItemFilterComponent
 import dev.aaronhowser.mods.excessive_utilities.packet.ModPacketHandler
 import dev.aaronhowser.mods.excessive_utilities.registry.*
 import net.minecraft.core.component.DataComponents
@@ -48,6 +50,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.event.AddReloadListenerEvent
 import net.neoforged.neoforge.event.AnvilUpdateEvent
 import net.neoforged.neoforge.event.RegisterCommandsEvent
+import net.neoforged.neoforge.event.TagsUpdatedEvent
 import net.neoforged.neoforge.event.VanillaGameEvent
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent
@@ -509,6 +512,14 @@ object CommonEvents {
 	@SubscribeEvent
 	fun registerReloadListeners(event: AddReloadListenerEvent) {
 		event.addListener(InversionRitualEnemyWeight.ReloadListener())
+	}
+
+	@SubscribeEvent
+	fun onTagsUpdated(event: TagsUpdatedEvent) {
+		if (event.shouldUpdateStaticData()) {
+			ItemFilterComponent.invalidateTagCache()
+			FluidFilterComponent.invalidateTagCache()
+		}
 	}
 
 	@SubscribeEvent
