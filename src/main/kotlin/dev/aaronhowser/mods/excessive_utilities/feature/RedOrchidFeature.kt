@@ -1,9 +1,9 @@
 package dev.aaronhowser.mods.excessive_utilities.feature
 
-import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.shuffle
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlocks
 import net.minecraft.core.BlockPos
+import net.minecraft.core.SectionPos
 import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.CropBlock
@@ -28,22 +28,50 @@ class RedOrchidFeature : Feature<NoneFeatureConfiguration>(NoneFeatureConfigurat
 
 		val minY = maxOf(level.minBuildHeight, MIN_REDSTONE_ORE_Y)
 		val maxY = minOf(level.maxBuildHeight - 2, MAX_REDSTONE_ORE_Y)
+		if (minY > maxY) return false
 
-		val volume = BlockPos.betweenClosed(
-			chunkPos.minBlockX, minY, chunkPos.minBlockZ,
-			chunkPos.maxBlockX, maxY, chunkPos.maxBlockZ
-		)
+		val chunk = level.getChunk(chunkPos.x, chunkPos.z)
+		val minSection = chunk.getSectionIndex(minY)
+		val maxSection = chunk.getSectionIndex(maxY)
+		val baseX = chunkPos.minBlockX
+		val baseZ = chunkPos.minBlockZ
+		val abovePos = BlockPos.MutableBlockPos()
 
-		for (pos in volume) {
-			if (!level.getBlockState(pos).isBlock(Tags.Blocks.ORES_REDSTONE)) continue
+		for (sectionIndex in minSection..maxSection) {
+			val section = chunk.getSection(sectionIndex)
+			if (section.hasOnlyAir()) continue
+			if (!section.maybeHas { it.`is`(Tags.Blocks.ORES_REDSTONE) }) continue
 
-			val orchidPos = pos.above()
-			if (!level.isEmptyBlock(orchidPos)) continue
+			val sectionMinY = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(sectionIndex))
+			val startY = maxOf(minY, sectionMinY)
+			val endY = minOf(maxY, sectionMinY + 15)
 
-			candidates += orchidPos.immutable()
+			for (y in startY..endY) {
+				val localY = y - sectionMinY
+				for (localZ in 0 until 16) {
+					val worldZ = baseZ + localZ
+					for (localX in 0 until 16) {
+						if (!section.getBlockState(localX, localY, localZ).`is`(Tags.Blocks.ORES_REDSTONE)) continue
+
+						val worldX = baseX + localX
+						val isEmptyAbove = if (localY < 15) {
+							section.getBlockState(localX, localY + 1, localZ).isAir
+						} else {
+							abovePos.set(worldX, y + 1, worldZ)
+							level.isEmptyBlock(abovePos)
+						}
+						if (!isEmptyAbove) continue
+
+						abovePos.set(worldX, y + 1, worldZ)
+						candidates += abovePos.immutable()
+					}
+				}
+			}
 		}
 
 		if (candidates.isEmpty()) return false
+		// Match BlockPos.betweenClosed ordering before the seeded shuffle.
+		candidates.sortWith(compareBy<BlockPos>({ it.z }, { it.y }, { it.x }))
 		candidates.shuffle(random)
 
 		var placed = false
