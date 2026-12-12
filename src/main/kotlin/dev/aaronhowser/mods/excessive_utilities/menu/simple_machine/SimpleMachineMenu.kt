@@ -2,7 +2,9 @@ package dev.aaronhowser.mods.excessive_utilities.menu.simple_machine
 
 import dev.aaronhowser.mods.aaron.menu.MenuWithInventory
 import dev.aaronhowser.mods.aaron.menu.components.ContainerSlot
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.SimpleMachineBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.registry.ModMenuTypes
 import net.minecraft.world.Container
 import net.minecraft.world.SimpleContainer
@@ -10,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerData
 import net.minecraft.world.inventory.SimpleContainerData
+import net.minecraft.world.item.ItemStack
 
 class SimpleMachineMenu(
 	containerId: Int,
@@ -22,7 +25,15 @@ class SimpleMachineMenu(
 			this(
 				containerId,
 				playerInventory,
-				SimpleContainer(SimpleMachineBlockEntity.CONTAINER_SIZE),
+				object : SimpleContainer(SimpleMachineBlockEntity.CONTAINER_SIZE) {
+					override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
+						return when (slot) {
+							SimpleMachineBlockEntity.INPUT_SLOT -> true
+							SimpleMachineBlockEntity.UPGRADE_SLOT -> stack.isItem(ModItemTagsProvider.SPEED_UPGRADES)
+							else -> false
+						}
+					}
+				},
 				SimpleContainerData(SimpleMachineBlockEntity.CONTAINER_DATA_SIZE)
 			)
 

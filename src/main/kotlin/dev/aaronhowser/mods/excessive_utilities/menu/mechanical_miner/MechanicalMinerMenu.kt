@@ -4,6 +4,8 @@ import dev.aaronhowser.mods.aaron.menu.components.ContainerSlot
 
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.excessive_utilities.block_entity.MechanicalMinerBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.block_entity.base.MechanicalInteractorBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.menu.base.BaseMechanicalInteractorMenu
 import dev.aaronhowser.mods.excessive_utilities.registry.ModMenuTypes
 import net.minecraft.world.Container
@@ -31,7 +33,15 @@ class MechanicalMinerMenu(
 			this(
 				containerId,
 				playerInventory,
-				SimpleContainer(MechanicalMinerBlockEntity.CONTAINER_SIZE),
+				object : SimpleContainer(MechanicalMinerBlockEntity.CONTAINER_SIZE) {
+					override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
+						return when (slot) {
+							MechanicalInteractorBlockEntity.UPGRADE_SLOT -> stack.isItem(ModItemTagsProvider.SPEED_UPGRADES)
+							MechanicalMinerBlockEntity.ENCHANTMENT_SLOT -> stack.isItem(Items.ENCHANTED_BOOK)
+							else -> true
+						}
+					}
+				},
 				SimpleContainerData(MechanicalMinerBlockEntity.MENU_DATA_SIZE)
 			)
 
