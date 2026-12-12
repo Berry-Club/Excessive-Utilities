@@ -37,6 +37,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.inventory.AnvilMenu
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.item.enchantment.ItemEnchantments
@@ -482,13 +483,16 @@ object CommonEvents {
 		UnstableIngotItem.handleCraftEvent(event)
 	}
 
+	private val COLORED_COAL_ITEMS: Set<Item> by lazy {
+		ModBlocks.COLORED_COAL_BLOCKS.values
+			.map { it.asItem() }
+			.toSet()
+	}
+
 	@SubscribeEvent
 	fun onRegisterFuels(event: FurnaceFuelBurnTimeEvent) {
-		for (block in ModBlocks.COLORED_COAL_BLOCKS.values) {
-			if (event.itemStack.isItem(block.asItem())) {
-				event.burnTime = 16000
-				return
-			}
+		if (event.itemStack.item in COLORED_COAL_ITEMS) {
+			event.burnTime = 16000
 		}
 	}
 
