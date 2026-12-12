@@ -12,13 +12,49 @@ class RandomTransferNodePing(
 
 	override val searchMode: SearchMode = SearchMode.RANDOM
 
+	private val path = mutableListOf(homePos)
+	private val pathIndex = mutableMapOf(homePos to 0)
+
+	override fun reset() {
+		super.reset()
+		path.clear()
+		path.add(homePos)
+		pathIndex.clear()
+		pathIndex[homePos] = 0
+	}
+
+	override fun isCurrentPathValid(level: Level): Boolean {
+		return isPathValid(level, path)
+	}
+
 	override fun march(level: Level) {
-		val nextDirections = getMarchableDirections(level)
+		if (currentPingPos != homePos) {
+			validatePath(level)
+		}
+
+		val currentVersion = getTopologyVersion(level)
+		val nextDirections = getMarchableDirections(level, directionBuffer)
 		if (nextDirections.isEmpty()) {
 			reset()
 			return
 		}
 
 		move(nextDirections.random(level.random))
+		recordStep(currentPingPos)
+		lastValidatedVersion = currentVersion
+	}
+
+	private fun recordStep(pos: BlockPos) {
+		val existingIndex = pathIndex[pos]
+		if (existingIndex != null) {
+			for (i in path.lastIndex downTo existingIndex + 1) {
+				val removed = path.removeAt(i)
+				pathIndex.remove(removed)
+			}
+			return
+		}
+
+		pathIndex[pos] = path.size
+		path.add(pos)
 	}
 }

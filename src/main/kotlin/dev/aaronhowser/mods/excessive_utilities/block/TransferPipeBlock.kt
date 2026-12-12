@@ -1,7 +1,9 @@
 package dev.aaronhowser.mods.excessive_utilities.block
 
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isServerSide
+import dev.aaronhowser.mods.excessive_utilities.block_entity.transfer_node.ping.TransferNodePing
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.util.StringRepresentable
@@ -55,10 +57,28 @@ class TransferPipeBlock : Block(Properties.of().strength(0.5f).noOcclusion()) {
 		neighborPos: BlockPos
 	): BlockState {
 		if (level is Level) {
-			return updateConnections(level, pos, state)
+			val newState = updateConnections(level, pos, state)
+			if (hasLostTraversableConnection(state, newState)) {
+				TransferNodePing.invalidateTopology(level)
+			}
+			return newState
 		}
 
 		return state
+	}
+
+	override fun onRemove(
+		state: BlockState,
+		level: Level,
+		pos: BlockPos,
+		newState: BlockState,
+		movedByPiston: Boolean
+	) {
+		if (!state.isBlock(newState.block) || hasLostTraversableConnection(state, newState)) {
+			TransferNodePing.invalidateTopology(level)
+		}
+
+		super.onRemove(state, level, pos, newState, movedByPiston)
 	}
 
 	override fun useItemOn(
@@ -190,6 +210,7 @@ class TransferPipeBlock : Block(Properties.of().strength(0.5f).noOcclusion()) {
 			val newState = updateConnections(level, pipePos, state.setValue(property, targetConnection))
 			level.setBlockAndUpdate(pipePos, newState)
 
+			TransferNodePing.invalidateTopology(level)
 			val neighborPos = pipePos.relative(direction)
 			val neighborState = level.getBlockState(neighborPos)
 			if (neighborState.block is TransferPipeBlock) {
@@ -201,6 +222,18 @@ class TransferPipeBlock : Block(Properties.of().strength(0.5f).noOcclusion()) {
 				)
 				level.setBlockAndUpdate(neighborPos, updatedNeighbor)
 			}
+		}
+
+		private fun hasLostTraversableConnection(oldState: BlockState, newState: BlockState): Boolean {
+			if (!oldState.isBlock(newState.block)) return true
+
+			for (property in CONNECTIONS) {
+				if (oldState.getValue(property).allowsTravel && !newState.getValue(property).allowsTravel) {
+					return true
+				}
+			}
+
+			return false
 		}
 	}
 

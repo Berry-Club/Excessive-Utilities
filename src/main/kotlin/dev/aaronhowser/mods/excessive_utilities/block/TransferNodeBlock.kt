@@ -1,9 +1,11 @@
 package dev.aaronhowser.mods.excessive_utilities.block
 
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
 import dev.aaronhowser.mods.excessive_utilities.block.base.GpDrainBlock
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.GpDrainBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.TransferNodeBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.transfer_node.FluidTransferNodeBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.block_entity.transfer_node.ping.TransferNodePing
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -76,6 +78,20 @@ class TransferNodeBlock(
 		}
 
 		return state
+	}
+
+	override fun onRemove(
+		state: BlockState,
+		level: Level,
+		pos: BlockPos,
+		newState: BlockState,
+		movedByPiston: Boolean
+	) {
+		if (!state.isBlock(newState.block) || newState.getValue(PLACED_ON) != state.getValue(PLACED_ON)) {
+			TransferNodePing.invalidateTopology(level)
+		}
+
+		super.onRemove(state, level, pos, newState, movedByPiston)
 	}
 
 	override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
