@@ -220,7 +220,14 @@ class DepthsHandler : SavedData() {
 		}
 
 		fun handleGrue(player: ServerPlayer) {
+			if (player.isCreative || player.isSpectator) return
+
 			val interval = ServerConfig.CONFIG.deepDarkDamageInterval.get()
+			if (interval <= 0) return
+
+			val damageAmount = ServerConfig.CONFIG.deepDarkDamageAmount.get().toFloat()
+			if (damageAmount <= 0f) return
+
 			val level = player.serverLevel()
 			if (level.gameTime % interval != 0L) return
 
@@ -228,7 +235,6 @@ class DepthsHandler : SavedData() {
 			val safeLightLevel = ServerConfig.CONFIG.deepDarkSafeLightLevel.get()
 			if (lightLevel >= safeLightLevel) return
 
-			val damageAmount = ServerConfig.CONFIG.deepDarkDamageAmount.get().toFloat()
 			val damageSource = player.damageSources().source(ModDamageTypeProvider.DARKNESS)
 
 			player.hurt(damageSource, damageAmount)
