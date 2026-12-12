@@ -77,40 +77,53 @@ class WirelessFeTransmitterBlockEntity(
 		destinationCache.clear()
 
 		val radius = ServerConfig.CONFIG.wirelessFeTransmitterRange.get()
+		val minX = blockPos.x - radius
+		val maxX = blockPos.x + radius
+		val minY = blockPos.y - radius
+		val maxY = blockPos.y + radius
+		val minZ = blockPos.z - radius
+		val maxZ = blockPos.z + radius
 
-		val blocks = BlockPos.betweenClosed(
-			blockPos.offset(-radius, -radius, -radius),
-			blockPos.offset(radius, radius, radius)
-		)
+		val minChunkX = minX shr 4
+		val maxChunkX = maxX shr 4
+		val minChunkZ = minZ shr 4
+		val maxChunkZ = maxZ shr 4
 
-		val directions = listOf(null, *Direction.entries.toTypedArray())
+		// Snapshot positions before capability queries. Providers may mutate a chunk.
+		val candidates = mutableListOf<BlockPos>()
+		for (chunkX in minChunkX..maxChunkX) {
+			for (chunkZ in minChunkZ..maxChunkZ) {
+				val chunk = level.chunkSource.getChunkNow(chunkX, chunkZ) ?: continue
+				for (pos in chunk.blockEntitiesPos) {
+					if (pos == blockPos) continue
+					if (pos.x !in minX..maxX || pos.y !in minY..maxY || pos.z !in minZ..maxZ) continue
+					candidates += pos.immutable()
+				}
+			}
+		}
 
-		posLoop@
-		for (pos in blocks) {
-			if (pos == blockPos) continue
+		// BlockPos.betweenClosed advances X first. Keep the same priority when FE is scarce.
+		candidates.sortWith(compareBy<BlockPos>({ it.z }, { it.y }, { it.x }))
+		for (pos in candidates) {
 			if (!level.isLoaded(pos)) continue
-
 			val stateThere = level.getBlockState(pos)
 			if (stateThere.isAir || !stateThere.hasBlockEntity()) continue
 			if (stateThere.isBlock(ModBlockTagsProvider.FE_TRANSMITTER_BLACKLIST)) continue
 
-			for (direction in directions) {
+			for (direction in DIRECTIONS) {
 				@Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
-				val energyHandler = level.getCapability(
-					Capabilities.EnergyStorage.BLOCK,
-					pos,
-					direction
-				)
-
-				if (energyHandler != null && energyHandler.canReceive()) {
-					destinationCache.add(pos.immutable() to direction)
-					continue@posLoop
+				val handler = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, direction)
+				if (handler != null && handler.canReceive()) {
+					destinationCache.add(pos to direction)
+					break
 				}
 			}
 		}
 	}
 
 	companion object {
+		private val DIRECTIONS: Array<Direction?> = arrayOf(null, *Direction.entries.toTypedArray())
+
 		fun getEnergyCapability(transmitter: WirelessFeTransmitterBlockEntity, direction: Direction?): IEnergyStorage? {
 			return transmitter.getEnergyStorage()
 		}
