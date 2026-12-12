@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level
 class MagicalAppleItem(properties: Properties) : Item(properties) {
 
 	override fun finishUsingItem(stack: ItemStack, level: Level, livingEntity: LivingEntity): ItemStack {
-		if (livingEntity is Player) {
+		if (!level.isClientSide && livingEntity is Player) {
 			livingEntity.enchantmentSeed = level.random.nextInt()
 			livingEntity.tell(ModMessageLang.EAT_MAGICAL_APPLE.toComponent())
 		}
