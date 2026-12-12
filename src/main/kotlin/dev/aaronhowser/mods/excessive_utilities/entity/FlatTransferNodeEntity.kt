@@ -6,6 +6,8 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isServerSide
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toVec3
 import dev.aaronhowser.mods.excessive_utilities.config.ServerConfig
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
+import dev.aaronhowser.mods.excessive_utilities.item.FluidFilterItem
+import dev.aaronhowser.mods.excessive_utilities.item.ItemFilterItem
 import dev.aaronhowser.mods.excessive_utilities.menu.flat_transfer_node.FlatTransferNodeMenu
 import dev.aaronhowser.mods.excessive_utilities.registry.ModEntityTypes
 import dev.aaronhowser.mods.excessive_utilities.registry.ModItems
@@ -28,6 +30,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.phys.AABB
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent
+import net.neoforged.neoforge.fluids.FluidStack
 import net.neoforged.neoforge.fluids.capability.IFluidHandler
 import net.neoforged.neoforge.items.IItemHandler
 import net.neoforged.neoforge.items.ItemHandlerHelper
@@ -136,6 +139,20 @@ class FlatTransferNodeEntity(
 		super.remove(reason)
 	}
 
+	private fun passesItemFilter(stack: ItemStack): Boolean {
+		val filterStack = container.getItem(0)
+		if (!filterStack.isItem(ModItems.ITEM_FILTER)) return true
+
+		return ItemFilterItem.passesFilter(filterStack, stack)
+	}
+
+	private fun passesFluidFilter(stack: FluidStack): Boolean {
+		val filterStack = container.getItem(0)
+		if (!filterStack.isItem(ModItems.FLUID_FILTER)) return true
+
+		return FluidFilterItem.passesFilter(filterStack, stack)
+	}
+
 	private fun transferFluid(level: ServerLevel) {
 		val source = originFluidHandler ?: return
 		val target = targetFluidHandler ?: return
@@ -144,7 +161,7 @@ class FlatTransferNodeEntity(
 
 		for (i in 0 until source.tanks) {
 			val fluidToMove = source.getFluidInTank(i).copy()
-			if (fluidToMove.isEmpty) continue
+			if (fluidToMove.isEmpty || !passesFluidFilter(fluidToMove)) continue
 
 			val copy = fluidToMove.copyWithAmount(1000)
 			val splitCopy = copy.split(amountToMove)
@@ -168,7 +185,7 @@ class FlatTransferNodeEntity(
 
 		for (i in 0 until source.slots) {
 			val simPull = source.extractItem(i, amountToMove, true)
-			if (simPull.isEmpty) continue
+			if (simPull.isEmpty || !passesItemFilter(simPull)) continue
 
 			val stackToMove = simPull.copy()
 
@@ -208,6 +225,7 @@ class FlatTransferNodeEntity(
 		isItemNode = compound.getBoolean(IS_ITEM_NODE_TAG)
 		val directionString = compound.getString(AIMING_TAG)
 		aiming = Direction.byName(directionString) ?: Direction.NORTH
+		container.clearContent()
 		ContainerHelper.loadAllItems(compound, container.items, registryAccess())
 	}
 
@@ -223,6 +241,14 @@ class FlatTransferNodeEntity(
 
 		const val IS_ITEM_NODE_TAG = "IsItemNode"
 		const val AIMING_TAG = "Aiming"
+
+		fun isValidFilter(isItemNode: Boolean, stack: ItemStack): Boolean {
+			return if (isItemNode) {
+				stack.isItem(ModItems.ITEM_FILTER)
+			} else {
+				stack.isItem(ModItems.FLUID_FILTER)
+			}
+		}
 
 		fun getNodeAt(level: Level, blockPos: BlockPos, direction: Direction): FlatTransferNodeEntity? {
 			return level.getEntitiesOfClass(
@@ -300,11 +326,7 @@ class FlatTransferNodeEntity(
 		}
 
 		override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
-			return if (isItemNode) {
-				stack.isItem(ModItems.ITEM_FILTER)
-			} else {
-				stack.isItem(ModItems.FLUID_FILTER)
-			}
+			return isValidFilter(isItemNode, stack)
 		}
 
 	}
