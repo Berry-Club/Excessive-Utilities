@@ -10,6 +10,7 @@ import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModItemLang
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.item.AngelRingItem
 import dev.aaronhowser.mods.excessive_utilities.item.BiomeMarkerItem
+import dev.aaronhowser.mods.excessive_utilities.item.SunCrystalItem
 import dev.aaronhowser.mods.excessive_utilities.item.component.OpiniumCoreContentsComponent
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
@@ -84,6 +85,18 @@ object ModCreativeModeTabs {
 							item.withComponent(
 								ModDataComponents.ENERGY.get(),
 								ServerConfig.CONFIG.heatingCoilMaxEnergy.get()
+							)
+						)
+
+						continue
+					}
+
+					if (item == ModItems.SUN_CRYSTAL.get()) {
+						output.accept(item)
+						output.accept(
+							item.withComponent(
+								ModDataComponents.CHARGE.get(),
+								SunCrystalItem.MAX_CHARGE
 							)
 						)
 
