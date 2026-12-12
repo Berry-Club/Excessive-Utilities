@@ -29,7 +29,9 @@ class LastMillenniumHandler : SavedData() {
 
 	fun teleportIntoDimension(entity: Entity, target: UUID) {
 		val level = entity.level() as? ServerLevel ?: return
+		val targetLevel = getLastMillenniumLevel(level) ?: return
 		val chunkPos = getChunk(target)
+		if (!placeStructureIfNeeded(targetLevel, chunkPos)) return
 
 		val data = entity.persistentData
 		val returnInfo = CompoundTag()
@@ -37,9 +39,6 @@ class LastMillenniumHandler : SavedData() {
 		returnInfo.putLong(FROM_POS, entity.blockPosition().asLong())
 		data.put(PLAYER_RETURN_INFO, returnInfo)
 
-		val targetLevel = getLastMillenniumLevel(level)
-
-		placeStructureIfNeeded(targetLevel, chunkPos)
 
 		val targetPos = chunkPos.getMiddleBlockPosition(64).bottomCenter
 
@@ -54,16 +53,16 @@ class LastMillenniumHandler : SavedData() {
 		)
 	}
 
-	private fun placeStructureIfNeeded(tlmLevel: ServerLevel, chunkPos: ChunkPos) {
+	private fun placeStructureIfNeeded(tlmLevel: ServerLevel, chunkPos: ChunkPos): Boolean {
 		val minPos = chunkPos.worldPosition.atY(63)
 		val portalPos = minPos.offset(8, 0, 8)
 
 		val blockState = tlmLevel.getBlockState(portalPos)
-		if (blockState.isBlock(ModBlocks.LAST_MILLENNIUM_PORTAL)) return
+		if (blockState.isBlock(ModBlocks.LAST_MILLENNIUM_PORTAL)) return true
 
-		val structure = tlmLevel.structureManager.get(STRUCTURE).get()
+		val structure = tlmLevel.structureManager.get(STRUCTURE).orElse(null) ?: return false
 
-		structure.placeInWorld(
+		return structure.placeInWorld(
 			tlmLevel,
 			minPos,
 			BlockPos.ZERO,
@@ -241,8 +240,8 @@ class LastMillenniumHandler : SavedData() {
 			return storage.computeIfAbsent(factory, SAVED_DATA_NAME)
 		}
 
-		fun getLastMillenniumLevel(level: ServerLevel): ServerLevel {
-			return level.server.getLevel(LEVEL_KEY)!!
+		fun getLastMillenniumLevel(level: ServerLevel): ServerLevel? {
+			return level.server.getLevel(LEVEL_KEY)
 		}
 	}
 }
