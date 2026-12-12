@@ -1,6 +1,7 @@
 package dev.aaronhowser.mods.excessive_utilities.block
 
 import dev.aaronhowser.mods.aaron.block.SimpleContainerBlock
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.MechanicalInteractorBlockEntity
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -68,6 +69,23 @@ class MechanicalInteractorBlock(
 			this.blockEntityType(),
 			MechanicalInteractorBlockEntity::tick
 		)
+	}
+
+	override fun onPlace(
+		state: BlockState,
+		level: Level,
+		pos: BlockPos,
+		oldState: BlockState,
+		movedByPiston: Boolean
+	) {
+		super.onPlace(state, level, pos, oldState, movedByPiston)
+
+		if (!oldState.isBlock(state.block)) {
+			val blockEntity = level.getBlockEntity(pos)
+			if (blockEntity is MechanicalInteractorBlockEntity) {
+				blockEntity.updateRedstoneState(level.hasNeighborSignal(pos))
+			}
+		}
 	}
 
 	override fun neighborChanged(
