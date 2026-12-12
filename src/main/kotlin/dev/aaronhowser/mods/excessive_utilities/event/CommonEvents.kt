@@ -380,6 +380,11 @@ object CommonEvents {
 		val rightStack = event.right
 
 		if (leftStack.isItem(ModItemTagsProvider.INFINITE_ENCHANT_STACKING) && rightStack.isItem(Items.ENCHANTED_BOOK)) {
+			if (leftStack.count != 1) {
+				event.isCanceled = true
+				return
+			}
+
 			val currentEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(leftStack)
 			val bookEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(rightStack)
 			if (bookEnchantments.isEmpty) return
@@ -413,6 +418,11 @@ object CommonEvents {
 				operationCost += enchantmentCost.coerceAtMost(Long.MAX_VALUE - operationCost)
 			}
 
+			if (!hasChanges) {
+				event.isCanceled = true
+				return
+			}
+
 			val output = leftStack.copy()
 			EnchantmentHelper.setEnchantments(output, newEnchantments.toImmutable())
 
@@ -421,17 +431,10 @@ object CommonEvents {
 				if (leftStack.has(DataComponents.CUSTOM_NAME)) {
 					output.remove(DataComponents.CUSTOM_NAME)
 					operationCost += 1L.coerceAtMost(Long.MAX_VALUE - operationCost)
-					hasChanges = true
 				}
 			} else if (requestedName != leftStack.hoverName.string) {
 				output.set(DataComponents.CUSTOM_NAME, Component.literal(requestedName))
 				operationCost += 1L.coerceAtMost(Long.MAX_VALUE - operationCost)
-				hasChanges = true
-			}
-
-			if (!hasChanges) {
-				event.isCanceled = true
-				return
 			}
 
 			val previousRepairCost = maxOf(
