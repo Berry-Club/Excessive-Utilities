@@ -13,8 +13,10 @@ class FireMillBlockEntity(
 	blockState: BlockState
 ) : GpSourceBlockEntity(ModBlockEntityTypes.FIRE_MILL.get(), pos, blockState) {
 
+	private val belowPos: BlockPos = worldPosition.below()
+
 	override fun getGpGeneration(): Double {
-		val stateBelow = level?.getBlockState(worldPosition.below()) ?: return 0.0
+		val stateBelow = level?.getBlockState(belowPos) ?: return 0.0
 
 		return if (stateBelow.isBlock(BlockTags.FIRE)) {
 			ServerConfig.CONFIG.fireMillGeneration.get()

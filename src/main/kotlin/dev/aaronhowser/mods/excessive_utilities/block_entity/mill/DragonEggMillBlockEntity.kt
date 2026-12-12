@@ -13,8 +13,10 @@ class DragonEggMillBlockEntity(
 	blockState: BlockState
 ) : GpSourceBlockEntity(ModBlockEntityTypes.DRAGON_EGG_MILL.get(), pos, blockState) {
 
+	private val abovePos: BlockPos = worldPosition.above()
+
 	override fun getGpGeneration(): Double {
-		val stateAbove = level?.getBlockState(worldPosition.above()) ?: return 0.0
+		val stateAbove = level?.getBlockState(abovePos) ?: return 0.0
 
 		return if (stateAbove.isBlock(ModBlockTagsProvider.VALID_FOR_DRAGON_EGG_MILL)) {
 			ServerConfig.CONFIG.dragonEggMillGeneration.get()

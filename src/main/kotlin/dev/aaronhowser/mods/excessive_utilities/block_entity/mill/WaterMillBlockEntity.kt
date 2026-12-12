@@ -5,7 +5,6 @@ import dev.aaronhowser.mods.excessive_utilities.block_entity.base.GpSourceBlockE
 import dev.aaronhowser.mods.excessive_utilities.config.ServerConfig
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
 import net.minecraft.core.BlockPos
-import net.minecraft.core.Direction
 import net.minecraft.tags.FluidTags
 import net.minecraft.world.level.block.state.BlockState
 
@@ -14,17 +13,23 @@ class WaterMillBlockEntity(
 	blockState: BlockState
 ) : GpSourceBlockEntity(ModBlockEntityTypes.WATER_MILL.get(), pos, blockState) {
 
+	private val horizontalNeighbors: Array<BlockPos> = arrayOf(
+		worldPosition.north(),
+		worldPosition.east(),
+		worldPosition.south(),
+		worldPosition.west()
+	)
+
 	override fun getGpGeneration(): Double {
 		val level = level ?: return 0.0
 
-		val amountTouchingWater = Direction.Plane.HORIZONTAL
-			.stream()
-			.filter { dir ->
-				val fluidStateThere = level.getFluidState(worldPosition.relative(dir))
-				fluidStateThere.isFluid(FluidTags.WATER) && !fluidStateThere.isSource
+		var amountTouchingWater = 0
+		for (neighborPos in horizontalNeighbors) {
+			val fluidStateThere = level.getFluidState(neighborPos)
+			if (fluidStateThere.isFluid(FluidTags.WATER) && !fluidStateThere.isSource) {
+				amountTouchingWater++
 			}
-			.count()
-			.toInt()
+		}
 
 		return amountTouchingWater * ServerConfig.CONFIG.waterMillGenerationPerSide.get()
 	}
