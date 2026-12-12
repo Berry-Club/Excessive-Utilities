@@ -1,6 +1,7 @@
 package dev.aaronhowser.mods.excessive_utilities.block_entity
 
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
+import dev.aaronhowser.mods.excessive_utilities.block.EnderQuarryUpgradeBlock
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.EnderQuarryUpgradeType
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlocks
@@ -31,15 +32,20 @@ class EnderQuarryUpgradeBlockEntity(
 
 	fun getQuarryPos(): BlockPos? {
 		val level = level ?: return null
-		val parent = parentBlock ?: return null
+		val visited = mutableSetOf(blockPos)
+		var currentPos: BlockPos? = parentBlock
+		var depth = 0
 
-		if (level.getBlockState(parent).isBlock(ModBlocks.ENDER_QUARRY)) {
-			return parent
-		}
+		while (currentPos != null && depth < MAX_PARENT_DEPTH) {
+			if (!visited.add(currentPos)) return null
 
-		val parentBe = level.getBlockEntity(parent)
-		if (parentBe is EnderQuarryUpgradeBlockEntity) {
-			return parentBe.getQuarryPos()
+			if (level.getBlockState(currentPos).isBlock(ModBlocks.ENDER_QUARRY)) {
+				return currentPos
+			}
+
+			val parentBe = level.getBlockEntity(currentPos) as? EnderQuarryUpgradeBlockEntity ?: return null
+			currentPos = parentBe.parentBlock
+			depth++
 		}
 
 		return null
@@ -58,15 +64,21 @@ class EnderQuarryUpgradeBlockEntity(
 	override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.loadAdditional(tag, registries)
 
-		upgradeType = EnderQuarryUpgradeType.valueOf(tag.getString(UPGRADE_TYPE_TAG))
+		val upgradeTypeId = tag.getString(UPGRADE_TYPE_TAG)
+		upgradeType = EnderQuarryUpgradeType.entries.firstOrNull { it.id == upgradeTypeId }
+			?: (blockState.block as? EnderQuarryUpgradeBlock)?.type
+			?: EnderQuarryUpgradeType.NONE
 		if (tag.contains(PARENT_POS_TAG)) {
 			parentBlock = BlockPos.of(tag.getLong(PARENT_POS_TAG))
+		} else {
+			parentBlock = null
 		}
 	}
 
 	companion object {
 		const val UPGRADE_TYPE_TAG = "UpgradeType"
 		const val PARENT_POS_TAG = "ParentPos"
+		const val MAX_PARENT_DEPTH = 16
 	}
 
 }
