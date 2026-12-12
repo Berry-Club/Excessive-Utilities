@@ -58,59 +58,76 @@ class FlatTransferNodeEntity(
 	private val container: SimpleContainer = FlatTransferNodeContainer()
 
 	val originItemHandler: IItemHandler?
-		get() = level()
-			.getCapability(
+		get() {
+			val level = level()
+			val originPos = blockPosition()
+			if (!level.isLoaded(originPos)) return null
+			return level.getCapability(
 				Capabilities.ItemHandler.BLOCK,
-				blockPosition(),
+				originPos,
 				aiming
 			)
+		}
 	val targetItemHandler: IItemHandler?
-		get() = level()
-			.getCapability(
+		get() {
+			val level = level()
+			val targetPos = blockPosition().relative(aiming)
+			if (!level.isLoaded(targetPos)) return null
+			return level.getCapability(
 				Capabilities.ItemHandler.BLOCK,
-				blockPosition().relative(aiming),
+				targetPos,
 				aiming.opposite
 			)
+		}
 
 	val originFluidHandler: IFluidHandler?
-		get() = level().getCapability(
-			Capabilities.FluidHandler.BLOCK,
-			blockPosition(),
-			aiming
-		)
+		get() {
+			val level = level()
+			val originPos = blockPosition()
+			if (!level.isLoaded(originPos)) return null
+			return level.getCapability(
+				Capabilities.FluidHandler.BLOCK,
+				originPos,
+				aiming
+			)
+		}
 	val targetFluidHandler: IFluidHandler?
-		get() = level().getCapability(
-			Capabilities.FluidHandler.BLOCK,
-			blockPosition().relative(aiming),
-			aiming.opposite
-		)
+		get() {
+			val level = level()
+			val targetPos = blockPosition().relative(aiming)
+			if (!level.isLoaded(targetPos)) return null
+			return level.getCapability(
+				Capabilities.FluidHandler.BLOCK,
+				targetPos,
+				aiming.opposite
+			)
+		}
 
 	override fun tick() {
 		super.tick()
 
 		val level = level()
 		if (level is ServerLevel) {
-			if (tryBreak(level)) {
-				discard()
-				return
-			}
+			if (!level.isLoaded(blockPosition())) return
 
 			if (isItemNode) {
-				transferItem(level)
+				val source = originItemHandler
+				if (source == null) {
+					discard()
+					return
+				}
+
+				transferItem(level, source)
 			} else {
-				transferFluid(level)
+				val source = originFluidHandler
+				if (source == null) {
+					discard()
+					return
+				}
+
+				transferFluid(level, source)
 			}
 		}
-	}
-
-	private fun tryBreak(level: ServerLevel): Boolean {
-		val shouldBreak = if (isItemNode) {
-			originItemHandler == null
-		} else {
-			originFluidHandler == null
-		}
-
-		return shouldBreak
 	}
 
 	fun getAsItemStack(): ItemStack {
@@ -136,8 +153,7 @@ class FlatTransferNodeEntity(
 		super.remove(reason)
 	}
 
-	private fun transferFluid(level: ServerLevel) {
-		val source = originFluidHandler ?: return
+	private fun transferFluid(level: ServerLevel, source: IFluidHandler) {
 		val target = targetFluidHandler ?: return
 
 		var amountToMove = ServerConfig.CONFIG.flatFluidTransferNodeSpeed.get()
@@ -160,8 +176,7 @@ class FlatTransferNodeEntity(
 		}
 	}
 
-	private fun transferItem(level: ServerLevel) {
-		val source = originItemHandler ?: return
+	private fun transferItem(level: ServerLevel, source: IItemHandler) {
 		val target = targetItemHandler ?: return
 
 		var amountToMove = ServerConfig.CONFIG.flatItemTransferNodeSpeed.get()
@@ -228,7 +243,7 @@ class FlatTransferNodeEntity(
 			return level.getEntitiesOfClass(
 				FlatTransferNodeEntity::class.java,
 				AABB(blockPos)
-			).firstOrNull { it.aiming == direction }
+			).firstOrNull { it.blockPosition() == blockPos && it.aiming == direction }
 		}
 
 		@Suppress("FoldInitializerAndIfToElvis")
@@ -254,8 +269,7 @@ class FlatTransferNodeEntity(
 			node.isItemNode = isItemNode
 			node.aiming = direction
 
-			level.addFreshEntity(node)
-			return node
+			return if (level.addFreshEntity(node)) node else null
 		}
 
 		fun handleRightClickBlock(event: PlayerInteractEvent.RightClickBlock) {
