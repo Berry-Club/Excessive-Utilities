@@ -32,8 +32,8 @@ class TesseractBEWLR : BlockEntityWithoutLevelRenderer(
 		packedLight: Int,
 		packedOverlay: Int
 	) {
-		val gameTime = AaronClientUtil.localLevel?.gameTime ?: 0
-		val time = gameTime + Minecraft.getInstance().timer.gameTimeDeltaTicks
+		val gameTime = AaronClientUtil.localLevel?.gameTime ?: 0L
+		val time = gameTime.toDouble() + Minecraft.getInstance().timer.gameTimeDeltaTicks.toDouble()
 		val vertexConsumer = buffer.getBuffer(RenderType.lines())
 
 		poseStack.withPose {
@@ -53,107 +53,112 @@ class TesseractBEWLR : BlockEntityWithoutLevelRenderer(
 	}
 
 	companion object {
+		private const val AMOUNT_SQUARES = 4
+		private val SQUARE_HALF_SIZES = FloatArray(AMOUNT_SQUARES)
+		private val SQUARE_ZS = FloatArray(AMOUNT_SQUARES)
+		private val SQUARE_COLORS = IntArray(AMOUNT_SQUARES)
 
 		private fun renderCyclingSquares(
 			poseStack: PoseStack,
 			vertexConsumer: VertexConsumer,
-			time: Float
+			time: Double
 		) {
-			val amountSquares = 4
-			val phaseStep = Mth.TWO_PI / amountSquares
+			val phaseStep = (Math.PI * 2) / AMOUNT_SQUARES
 
 			val speed = ClientConfig.CONFIG.tesseractSpeed.get()
 			val innerColor = ClientConfig.CONFIG.tesseractInnerColor.get()
 			val outerColor = ClientConfig.CONFIG.tesseractOuterColor.get()
+			val baseAngle = (speed * time) % (Math.PI * 2)
 
-			val squares = buildList {
-				for (i in 0 until amountSquares) {
-					val phaseOffset = phaseStep * i
+			for (i in 0 until AMOUNT_SQUARES) {
+				val phaseOffset = phaseStep * i
 
-					val loopAngle = speed * time + phaseOffset
-					val rawLoopProgress = (loopAngle + Math.PI / 2) / (Math.PI * 2)
-					val loopProgress = (rawLoopProgress - floor(rawLoopProgress)).toFloat()
+				val loopAngle = baseAngle + phaseOffset
+				val rawLoopProgress = (loopAngle + Math.PI / 2) / (Math.PI * 2)
+				val loopProgress = (rawLoopProgress - floor(rawLoopProgress)).toFloat()
 
-					val scale = when (loopProgress) {
-						in 0.0f..0.125f -> {
-							val shrinkProgress = Mth.inverseLerp(loopProgress, 0f, 0.125f)
-							Mth.lerp(shrinkProgress, 0.75f, 0.5f)
-						}
-
-						in 0.125f..0.375f -> 0.5f
-
-						in 0.375f..0.5f -> {
-							val growProgress = Mth.inverseLerp(loopProgress, 0.375f, 0.5f)
-							Mth.lerp(growProgress, 0.5f, 0.75f)
-						}
-
-						// 0.5 = it hit the other side
-
-						else -> {
-							val arcProgress = Mth.inverseLerp(loopProgress, 0.5f, 1f)
-							Mth.lerp(sin(arcProgress * Math.PI).toFloat(), 0.75f, 1f)
-						}
+				val scale = when (loopProgress) {
+					in 0.0f..0.125f -> {
+						val shrinkProgress = Mth.inverseLerp(loopProgress, 0f, 0.125f)
+						Mth.lerp(shrinkProgress, 0.75f, 0.5f)
 					}
 
-					val dz = if (loopProgress <= 0.5) {
-						2 * loopProgress
-					} else {
-						val rawDepth = 2 - 2 * loopProgress
-						val outerProgress = Mth.inverseLerp(loopProgress, 0.5f, 1f)
-						val cubeDepth = 0.5f + if (outerProgress < 0.5f) scale / 2 else -scale / 2
-						val cubeBlend = abs(sin(outerProgress * Math.PI * 2)).toFloat()
+					in 0.125f..0.375f -> 0.5f
 
-						Mth.lerp(cubeBlend, rawDepth, cubeDepth)
+					in 0.375f..0.5f -> {
+						val growProgress = Mth.inverseLerp(loopProgress, 0.375f, 0.5f)
+						Mth.lerp(growProgress, 0.5f, 0.75f)
 					}
 
-					val color = if (i < amountSquares / 2) {
-						innerColor
-					} else {
-						outerColor
-					}
+					// 0.5 = it hit the other side
 
-					add(Square(0.5f * scale, -dz, color))
+					else -> {
+						val arcProgress = Mth.inverseLerp(loopProgress, 0.5f, 1f)
+						Mth.lerp(sin(arcProgress * Math.PI).toFloat(), 0.75f, 1f)
+					}
 				}
-			}
 
-			for (i in squares.indices) {
-				val square = squares[i]
-				val nextSquare = squares[(i + 1) % squares.size]
+				val dz = if (loopProgress <= 0.5) {
+					2 * loopProgress
+				} else {
+					val rawDepth = 2 - 2 * loopProgress
+					val outerProgress = Mth.inverseLerp(loopProgress, 0.5f, 1f)
+					val cubeDepth = 0.5f + if (outerProgress < 0.5f) scale / 2 else -scale / 2
+					val cubeBlend = abs(sin(outerProgress * Math.PI * 2)).toFloat()
 
-				renderSquare(poseStack, vertexConsumer, square.halfSize, square.z, square.colorARgb)
+					Mth.lerp(cubeBlend, rawDepth, cubeDepth)
+				}
 
-				val armColor = if (square.colorARgb == nextSquare.colorARgb) {
-					square.colorARgb
+				val color = if (i < AMOUNT_SQUARES / 2) {
+					innerColor
 				} else {
 					outerColor
 				}
 
-				renderCornerArms(poseStack, vertexConsumer, square, nextSquare, armColor)
+				SQUARE_HALF_SIZES[i] = 0.5f * scale
+				SQUARE_ZS[i] = -dz
+				SQUARE_COLORS[i] = color
+			}
+
+			for (i in 0 until AMOUNT_SQUARES) {
+				val nextIndex = (i + 1) % AMOUNT_SQUARES
+				val halfSize = SQUARE_HALF_SIZES[i]
+				val z = SQUARE_ZS[i]
+				val color = SQUARE_COLORS[i]
+				val nextHalfSize = SQUARE_HALF_SIZES[nextIndex]
+				val nextZ = SQUARE_ZS[nextIndex]
+				val nextColor = SQUARE_COLORS[nextIndex]
+
+				renderSquare(poseStack, vertexConsumer, halfSize, z, color)
+
+				val armColor = if (color == nextColor) {
+					color
+				} else {
+					outerColor
+				}
+
+				renderCornerArms(poseStack, vertexConsumer, halfSize, z, nextHalfSize, nextZ, armColor)
 			}
 		}
-
-		private data class Square(
-			val halfSize: Float,
-			val z: Float,
-			val colorARgb: Int
-		)
 
 		private fun renderCornerArms(
 			poseStack: PoseStack,
 			vertexConsumer: VertexConsumer,
-			square: Square,
-			otherSquare: Square,
+			halfSize: Float,
+			z: Float,
+			otherHalfSize: Float,
+			otherZ: Float,
 			color: Int
 		) {
-			val min = -square.halfSize
-			val max = square.halfSize
-			val otherMin = -otherSquare.halfSize
-			val otherMax = otherSquare.halfSize
+			val min = -halfSize
+			val max = halfSize
+			val otherMin = -otherHalfSize
+			val otherMax = otherHalfSize
 
-			line(poseStack, vertexConsumer, min, min, square.z, otherMin, otherMin, otherSquare.z, color)
-			line(poseStack, vertexConsumer, max, min, square.z, otherMax, otherMin, otherSquare.z, color)
-			line(poseStack, vertexConsumer, max, max, square.z, otherMax, otherMax, otherSquare.z, color)
-			line(poseStack, vertexConsumer, min, max, square.z, otherMin, otherMax, otherSquare.z, color)
+			line(poseStack, vertexConsumer, min, min, z, otherMin, otherMin, otherZ, color)
+			line(poseStack, vertexConsumer, max, min, z, otherMax, otherMin, otherZ, color)
+			line(poseStack, vertexConsumer, max, max, z, otherMax, otherMax, otherZ, color)
+			line(poseStack, vertexConsumer, min, max, z, otherMin, otherMax, otherZ, color)
 		}
 
 		private fun renderSquare(
