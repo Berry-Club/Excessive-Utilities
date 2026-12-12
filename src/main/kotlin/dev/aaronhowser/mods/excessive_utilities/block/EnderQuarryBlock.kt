@@ -79,7 +79,7 @@ class EnderQuarryBlock : SimpleContainerBlock(Properties.ofFullCopy(Blocks.OBSID
 			}
 		}
 
-		return InteractionResult.SUCCESS
+		return InteractionResult.sidedSuccess(level.isClientSide)
 	}
 
 	enum class QuarryState(val id: String) : StringRepresentable {
