@@ -29,27 +29,16 @@ class ModItemTagsProvider(
 			.add(
 				ModItems.POWER_MANAGER,
 				ModItems.RESONATING_REDSTONE_CRYSTAL,
+				ModItems.EYE_OF_REDSTONE,
 				ModItems.RING_OF_THE_FLYING_SQUID,
 				ModItems.ANGEL_RING,
 				ModItems.CHICKEN_WING_RING,
 				ModItems.RED_COAL,
 			)
-			.add(
-				ModBlocks.MANUAL_MILL.asItem(),
-				ModBlocks.WATER_MILL.asItem(),
-				ModBlocks.WIND_MILL.asItem(),
-				ModBlocks.FIRE_MILL.asItem(),
-				ModBlocks.LAVA_MILL.asItem(),
-				ModBlocks.SOLAR_PANEL.asItem(),
-				ModBlocks.LUNAR_PANEL.asItem(),
-				ModBlocks.DRAGON_EGG_MILL.asItem(),
-				ModBlocks.CREATIVE_MILL.asItem(),
-				ModBlocks.RESONATOR.asItem(),
-				ModBlocks.WIRELESS_FE_TRANSMITTER.asItem(),
-			)
 			.addTags(
 				SPEED_UPGRADES
 			)
+		copy(ModBlockTagsProvider.RENDER_GP_WHILE_LOOKING_AT, RENDER_GP_WHILE_HOLDING)
 
 		tag(PISTONS)
 			.add(
