@@ -40,17 +40,33 @@ class HealingAxeItem(properties: Properties) : AxeItem(UnstableTier, properties)
 		entity: Entity
 	): Boolean {
 		if (entity.level().isClientSide || entity !is LivingEntity) return false
+		if (!entity.isAlive || entity.isDeadOrDying) return false
 
 		val isUndead = entity.isEntity(EntityTypeTags.UNDEAD)
 		val selfHurtDamage = ServerConfig.CONFIG.healingAxeHealthTransferAmount.get().toFloat()
 
 		if (isUndead) {
-			entity.hurt(player.damageSources().playerAttack(player), selfHurtDamage * 4f)
-		} else {
-			entity.heal(selfHurtDamage)
-		}
+			val attackScale = player.getAttackStrengthScale(0.5f)
+			player.resetAttackStrengthTicker()
 
-		player.hurt(player.damageSources().playerAttack(player), selfHurtDamage)
+			val hurtSucceeded = entity.hurt(
+				player.damageSources().playerAttack(player),
+				selfHurtDamage * 4f * attackScale
+			)
+
+			if (hurtSucceeded && !player.hasInfiniteMaterials()) {
+				player.hurt(player.damageSources().magic(), selfHurtDamage)
+			}
+		} else {
+			val healthBefore = entity.health
+			entity.heal(selfHurtDamage)
+			val healedAmount = entity.health - healthBefore
+			player.resetAttackStrengthTicker()
+
+			if (healedAmount > 0f && !player.hasInfiniteMaterials()) {
+				player.hurt(player.damageSources().magic(), selfHurtDamage)
+			}
+		}
 
 		return true
 	}
