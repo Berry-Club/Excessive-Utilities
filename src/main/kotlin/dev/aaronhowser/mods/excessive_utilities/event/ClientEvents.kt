@@ -20,6 +20,7 @@ import dev.aaronhowser.mods.excessive_utilities.config.ClientConfig
 import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMenuLang
 import dev.aaronhowser.mods.excessive_utilities.datagen.model.ModItemModelProvider
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
+import dev.aaronhowser.mods.excessive_utilities.handler.grid_power.ClientGridPower
 import dev.aaronhowser.mods.excessive_utilities.handler.key_handler.ClientKeyHandler
 import dev.aaronhowser.mods.excessive_utilities.item.*
 import dev.aaronhowser.mods.excessive_utilities.registry.*
@@ -246,6 +247,11 @@ object ClientEvents {
 	@SubscribeEvent
 	fun beforeClientTick(event: ClientTickEvent.Pre) {
 		ClientKeyHandler.updateControls()
+	}
+
+	@SubscribeEvent
+	fun onClientLogout(event: ClientPlayerNetworkEvent.LoggingOut) {
+		ClientGridPower.reset()
 	}
 
 	@SubscribeEvent
