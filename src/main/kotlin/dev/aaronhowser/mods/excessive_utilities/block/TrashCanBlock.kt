@@ -108,10 +108,7 @@ class TrashCanBlock(
 			box(1.0, 10.0, 1.0, 15.0, 14.0, 15.0)
 		)
 
-		val CHEST_SHAPE: VoxelShape = Shapes.or(
-			box(2.0, 0.0, 2.0, 14.0, 10.0, 14.0),
-			box(1.0, 10.0, 1.0, 15.0, 14.0, 15.0)
-		)
+		val CHEST_SHAPE: VoxelShape = box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0)
 	}
 
 	enum class Type(
