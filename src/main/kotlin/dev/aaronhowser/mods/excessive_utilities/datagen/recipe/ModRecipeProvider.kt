@@ -2458,6 +2458,11 @@ class ModRecipeProvider(
 		)
 
 		recipe(
+			Tags.Items.ORES_COPPER.asIngredient(),
+			Items.RAW_COPPER.withCount(4)
+		)
+
+		recipe(
 			Tags.Items.ORES_REDSTONE.asIngredient(),
 			Items.REDSTONE.withCount(8)
 		)
