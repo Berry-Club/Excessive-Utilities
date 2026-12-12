@@ -111,32 +111,28 @@ class DepthsHandler : SavedData() {
 		val data = entity.persistentData
 
 		if (!data.contains(PLAYER_RETURN_INFO)) {
-			val targetLevel = level.server.overworld()
-			val spawnPos = targetLevel.sharedSpawnPos
-
-			entity.teleportTo(
-				targetLevel,
-				spawnPos.x + 0.5,
-				spawnPos.y.toDouble(),
-				spawnPos.z + 0.5,
-				emptySet(),
-				entity.yRot,
-				entity.xRot,
-			)
-
+			teleportToOverworldSpawn(entity, level.server.overworld())
 			return
 		}
 
 		val returnInfo = data.getCompound(PLAYER_RETURN_INFO)
-		val fromDimKey = ResourceKey.create(
-			Registries.DIMENSION,
-			ResourceLocation.parse(returnInfo.getString(FROM_DIM))
-		)
+		val fromDimLocation = ResourceLocation.tryParse(returnInfo.getString(FROM_DIM))
+		val targetLevel = if (fromDimLocation != null) {
+			val fromDimKey = ResourceKey.create(Registries.DIMENSION, fromDimLocation)
+			level.server.getLevel(fromDimKey)
+		} else {
+			null
+		}
 
-		val targetLevel = level.server.getLevel(fromDimKey) ?: return
 		val targetPortalPos = returnInfo.getLong(FROM_PORTAL_POS).toBlockPos()
 
 		data.remove(PLAYER_RETURN_INFO)
+
+		if (targetLevel == null) {
+			teleportToOverworldSpawn(entity, level.server.overworld())
+			return
+		}
+
 		teleportAbovePortal(entity, targetLevel, targetPortalPos)
 	}
 
@@ -182,6 +178,20 @@ class DepthsHandler : SavedData() {
 				targetPos.x,
 				targetPos.y,
 				targetPos.z,
+				emptySet(),
+				entity.yRot,
+				entity.xRot,
+			)
+		}
+
+		private fun teleportToOverworldSpawn(entity: Entity, overworld: ServerLevel) {
+			val spawnPos = overworld.sharedSpawnPos
+
+			entity.teleportTo(
+				overworld,
+				spawnPos.x + 0.5,
+				spawnPos.y.toDouble(),
+				spawnPos.z + 0.5,
 				emptySet(),
 				entity.yRot,
 				entity.xRot,
