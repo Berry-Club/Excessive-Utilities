@@ -24,24 +24,12 @@ class PurgingEffect : MobEffect(
 			return true
 		}
 
-		removeOtherEffects(livingEntity)
-
 		if (livingEntity is Player) {
 			livingEntity.foodData.foodLevel = 0
 			livingEntity.foodData.setSaturation(0f)
 		}
 
 		return true
-	}
-
-	private fun removeOtherEffects(livingEntity: LivingEntity) {
-		val effectsToRemove = livingEntity.activeEffects
-			.map { it.effect }
-			.filterNot { it.isHolder(ModMobEffectTagsProvider.PURGING_BLACKLIST) }
-
-		for (effect in effectsToRemove) {
-			livingEntity.removeEffect(effect)
-		}
 	}
 
 	private fun spawnVomitParticles(livingEntity: LivingEntity, amplifier: Int) {
@@ -72,6 +60,18 @@ class PurgingEffect : MobEffect(
 				velocity.y,
 				velocity.z
 			)
+		}
+	}
+
+	companion object {
+		fun removeOtherEffects(livingEntity: LivingEntity) {
+			val effectsToRemove = livingEntity.activeEffects
+				.map { it.effect }
+				.filterNot { it.isHolder(ModMobEffectTagsProvider.PURGING_BLACKLIST) }
+
+			for (effect in effectsToRemove) {
+				livingEntity.removeEffect(effect)
+			}
 		}
 	}
 
