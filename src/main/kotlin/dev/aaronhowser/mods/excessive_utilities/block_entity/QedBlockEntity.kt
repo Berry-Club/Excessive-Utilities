@@ -51,6 +51,7 @@ class QedBlockEntity(
 			}
 		}
 
+	private var needsCrystalScan = true
 	private var amountNearbyCrystals = 0
 	private var progress = 0
 		set(value) {
@@ -63,7 +64,8 @@ class QedBlockEntity(
 	private var maxProgress = 0
 
 	private fun serverTick(level: ServerLevel) {
-		if (level.gameTime % 60 == 0L) {
+		if (needsCrystalScan || level.gameTime % 60 == 0L) {
+			needsCrystalScan = false
 			updateNearbyCrystals(level)
 		}
 
@@ -154,6 +156,7 @@ class QedBlockEntity(
 		)
 
 		val count = blocks.count { pos ->
+			if (!level.hasChunkAt(pos)) return@count false
 			val stateThere = level.getBlockState(pos)
 			stateThere.isBlock(ModBlocks.ENDER_FLUX_CRYSTAL)
 		}
