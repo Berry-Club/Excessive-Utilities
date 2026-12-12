@@ -3,6 +3,8 @@ package dev.aaronhowser.mods.excessive_utilities.block_entity.base
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.getDefaultInstance
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.getUuidOrNull
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.putUuidIfNotNull
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toComponent
+import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMenuLang
 import dev.aaronhowser.mods.excessive_utilities.handler.grid_power.GridPowerContribution
 import dev.aaronhowser.mods.excessive_utilities.handler.grid_power.GridPowerHandler
 import net.minecraft.core.BlockPos
@@ -32,8 +34,8 @@ abstract class GpSourceBlockEntity(
 			override fun getDisplayStack(): ItemStack = blockState.block.getDefaultInstance()
 			override fun getDisplayName(): Component = blockState.block.name
 			override fun getDisplayText(): Component {
-				val amount = getAmount()
-				return Component.literal("$amount at ${worldPosition.x}, ${worldPosition.y}, ${worldPosition.z}")
+				val formattedAmount = GridPowerContribution.formatAmount(getAmount())
+				return ModMenuLang.GP_AT_POS.toComponent(formattedAmount, worldPosition.x, worldPosition.y, worldPosition.z)
 			}
 		}
 
