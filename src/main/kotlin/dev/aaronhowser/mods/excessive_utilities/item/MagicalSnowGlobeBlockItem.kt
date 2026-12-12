@@ -26,8 +26,9 @@ class MagicalSnowGlobeBlockItem(properties: Properties) : BlockItem(ModBlocks.MA
 		slotId: Int,
 		isSelected: Boolean
 	) {
-		if (level.gameTime % 200 != 0L) return
+		if (level.isClientSide || level.gameTime % 200 != 0L) return
 		val progress = stack.get(ModDataComponents.MAGICAL_SNOW_GLOBE_PROGRESS) ?: return
+		if (progress.isComplete) return
 
 		val biomeIsIn = level.getBiome(entity.blockPosition())
 		val newProgress = progress.getWithComplete(biomeIsIn) ?: return
