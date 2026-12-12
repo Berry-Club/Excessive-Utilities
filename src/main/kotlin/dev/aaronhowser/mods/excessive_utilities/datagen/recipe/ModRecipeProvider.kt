@@ -839,16 +839,6 @@ class ModRecipeProvider(
 		).save(recipeOutput)
 
 		shapedRecipe(
-			ModBlocks.PLAYER_CHEST,
-			"SSS,SES,SRS",
-			mapOf(
-				'S' to ModBlocks.STONEBURNT.asIngredient(),
-				'E' to Tags.Items.CHESTS_ENDER.asIngredient(),
-				'R' to ModItems.RESONATING_REDSTONE_CRYSTAL.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapedRecipe(
 			ModItems.PIPE_WRENCH,
 			" DI, IR,I  ",
 			mapOf(
@@ -899,18 +889,6 @@ class ModRecipeProvider(
 		).save(recipeOutput)
 
 		shapedRecipe(
-			ModBlocks.TRANSFER_FILTER,
-			4,
-			"RFR,SPS",
-			mapOf(
-				'R' to Tags.Items.DUSTS_REDSTONE.asIngredient(),
-				'F' to ModItems.ITEM_FILTER.asIngredient(),
-				'S' to Tags.Items.STONES.asIngredient(),
-				'P' to ModBlocks.TRANSFER_PIPE.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapedRecipe(
 			ModBlocks.FLUID_TRANSFER_NODE,
 			4,
 			"RPR,SCS",
@@ -931,26 +909,6 @@ class ModRecipeProvider(
 				'P' to ModBlocks.TRANSFER_PIPE.asIngredient(),
 				'G' to Tags.Items.INGOTS_GOLD.asIngredient(),
 				'B' to Tags.Items.STORAGE_BLOCKS_REDSTONE.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapedRecipe(
-			ModBlocks.INDEXER,
-			"SRS,SFS,SRS",
-			mapOf(
-				'S' to ModBlocks.STONEBURNT.asIngredient(),
-				'R' to ModItems.RESONATING_REDSTONE_CRYSTAL.asIngredient(),
-				'F' to Items.ITEM_FRAME.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapedRecipe(
-			ModItems.INDEXER_REMOTE,
-			"SES,SFS,SES",
-			mapOf(
-				'S' to Tags.Items.STONES.asIngredient(),
-				'E' to ModItems.EYE_OF_REDSTONE.asIngredient(),
-				'F' to Items.ITEM_FRAME.asIngredient()
 			)
 		).save(recipeOutput)
 
@@ -1316,38 +1274,6 @@ class ModRecipeProvider(
 		).save(recipeOutput)
 
 		shapedRecipe(
-			ModBlocks.TERRAFORMER,
-			"ECE,RPR",
-			mapOf(
-				'E' to Tags.Items.ENDER_PEARLS.asIngredient(),
-				'C' to ModBlocks.CLIMOGRAPH_BASE_UNIT.asIngredient(),
-				'R' to Tags.Items.DUSTS_REDSTONE.asIngredient(),
-				'P' to Items.REPEATER.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapedRecipe(
-			ModBlocks.ANTENNA,
-			"E E,ISI, I ",
-			mapOf(
-				'E' to Blocks.END_ROD.asIngredient(),
-				'I' to Tags.Items.INGOTS_IRON.asIngredient(),
-				'S' to ItemTags.SAPLINGS.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapedRecipe(
-			ModBlocks.CLIMOGRAPH_BASE_UNIT,
-			"IDI,SMS,IDI",
-			mapOf(
-				'I' to Tags.Items.INGOTS_IRON.asIngredient(),
-				'D' to Tags.Items.GEMS_DIAMOND.asIngredient(),
-				'S' to ItemTags.SAPLINGS.asIngredient(),
-				'M' to ModBlocks.MACHINE_BLOCK.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapedRecipe(
 			ModItems.FLAT_TRANSFER_NODE_ITEMS,
 			8,
 			"A, ,N",
@@ -1374,21 +1300,6 @@ class ModRecipeProvider(
 				'S' to Tags.Items.STRINGS.asIngredient(),
 				'E' to Tags.Items.ENDER_PEARLS.asIngredient(),
 				'M' to ModItems.POWER_MANAGER.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapedRecipe(
-			ModItems.LUX_SABER,
-			"EGE,ECE,ERE",
-			mapOf(
-				'E' to ModItems.EVIL_INFUSED_IRON_INGOT.asIngredient(),
-				'G' to Tags.Items.GLASS_BLOCKS.asIngredient(),
-				'C' to ModItems.SUN_CRYSTAL
-					.asIngredient(
-						ModDataComponents.CHARGE.get(),
-						SunCrystalItem.MAX_CHARGE
-					),
-				'R' to ModItems.RESONATING_REDSTONE_CRYSTAL.asIngredient()
 			)
 		).save(recipeOutput)
 
@@ -1829,25 +1740,6 @@ class ModRecipeProvider(
 		).save(recipeOutput)
 
 		shapelessRecipe(
-			ModBlocks.TRANSFER_PIPE_FILTER,
-			4,
-			listOf(
-				ModBlocks.TRANSFER_PIPE.asIngredient(),
-				ModItems.ITEM_FILTER.asIngredient(),
-				Tags.Items.DUSTS_REDSTONE.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapelessRecipe(
-			ModBlocks.SCANNER,
-			listOf(
-				Blocks.OBSERVER.asIngredient(),
-				Tags.Items.DUSTS_REDSTONE.asIngredient(),
-				Items.SPIDER_EYE.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapelessRecipe(
 			ModBlocks.MECHANICAL_MINER,
 			listOf(
 				Blocks.DROPPER.asIngredient(),
@@ -1869,69 +1761,6 @@ class ModRecipeProvider(
 			ModBlocks.MINI_CHEST,
 			9,
 			listOf(Tags.Items.CHESTS_WOODEN.asIngredient())
-		).save(recipeOutput)
-
-		shapelessRecipe(
-			ModBlocks.COOLER,
-			listOf(
-				ModBlocks.CLIMOGRAPH_BASE_UNIT.asIngredient(),
-				Items.SNOWBALL.asIngredient(),
-				Items.SNOWBALL.asIngredient(),
-			)
-		).save(recipeOutput)
-
-		shapelessRecipe(
-			ModBlocks.HUMIDIFIER,
-			listOf(
-				ModBlocks.CLIMOGRAPH_BASE_UNIT.asIngredient(),
-				Items.WATER_BUCKET.asIngredient(),
-				Items.WATER_BUCKET.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapelessRecipe(
-			ModBlocks.DEHUMIDIFIER,
-			listOf(
-				ModBlocks.CLIMOGRAPH_BASE_UNIT.asIngredient(),
-				Tags.Items.SANDS.asIngredient(),
-				Tags.Items.SANDS.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapelessRecipe(
-			ModBlocks.HEATER,
-			listOf(
-				ModBlocks.CLIMOGRAPH_BASE_UNIT.asIngredient(),
-				Items.LAVA_BUCKET.asIngredient(),
-				Items.LAVA_BUCKET.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapelessRecipe(
-			ModBlocks.DEHOSTILIFIER,
-			listOf(
-				ModBlocks.CLIMOGRAPH_BASE_UNIT.asIngredient(),
-				Items.MYCELIUM.asIngredient(),
-				Items.MYCELIUM.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapelessRecipe(
-			ModBlocks.MAGIC_ABSORPTION,
-			listOf(
-				ModBlocks.MAGICAL_WOOD.asIngredient(),
-				ItemTags.ANVIL.asIngredient(),
-				ItemTags.ANVIL.asIngredient()
-			)
-		).save(recipeOutput)
-
-		shapelessRecipe(
-			ModBlocks.MAGIC_INFUSER,
-			listOf(
-				ModBlocks.MAGICAL_WOOD.asIngredient(),
-				Items.ENCHANTING_TABLE.asIngredient(),
-				Items.ENCHANTING_TABLE.asIngredient()
-			)
 		).save(recipeOutput)
 
 		shapelessRecipe(
@@ -2724,24 +2553,6 @@ class ModRecipeProvider(
 			)
 			.define('I', ModItems.UNSTABLE_INGOT.asIngredient())
 			.define('O', Tags.Items.OBSIDIANS_NORMAL.asIngredient())
-			.save(recipeOutput)
-
-		unstable(ModItems.PRECISION_SHEARS)
-			.pattern(
-				"AI",
-				"IA"
-			)
-			.define('I', ModItems.UNSTABLE_INGOT.asIngredient())
-			.define('A', ModBlocks.ANGEL_BLOCK.asIngredient())
-			.save(recipeOutput)
-
-		unstable(ModItems.SONAR_GOGGLES)
-			.pattern(
-				"III",
-				"EIE"
-			)
-			.define('I', ModItems.UNSTABLE_INGOT.asIngredient())
-			.define('E', Items.ENDER_EYE.asIngredient())
 			.save(recipeOutput)
 
 		fun division(output: ItemStack, inversion: ShapedDivisionRecipe.Inversion = ShapedDivisionRecipe.Inversion.EITHER): SpecialShapedRecipeBuilder {
