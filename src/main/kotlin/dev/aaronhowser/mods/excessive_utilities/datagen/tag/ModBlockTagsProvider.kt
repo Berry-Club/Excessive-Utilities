@@ -501,6 +501,8 @@ class ModBlockTagsProvider(
 			.add(*ModBlocks.COLORED_LAPIS_BLOCKS.values.toTypedArray())
 			.add(*ModBlocks.COLORED_OBSIDIANS.values.toTypedArray())
 			.add(*ModBlocks.COLORED_QUARTZES.values.toTypedArray())
+			.add(*ModBlocks.COLORED_GLOWSTONES.values.toTypedArray())
+			.add(*ModBlocks.COLORED_REDSTONE_LAMPS.values.toTypedArray())
 			.add(*ModBlocks.COLORED_SOUL_SANDS.values.toTypedArray())
 			.add(*ModBlocks.LAPIS_CAELESTI.values.toTypedArray())
 
