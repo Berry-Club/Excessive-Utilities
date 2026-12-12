@@ -45,11 +45,8 @@ abstract class TransferNodeBlockEntity(
 	protected var ping = TransferNodePing.SearchMode.RANDOM.create(blockPos, placedOnDirection)
 		private set
 
-	var isRetrieval: Boolean = false
-		set(value) {
-			field = value
-			setChanged()
-		}
+	val isRetrieval: Boolean
+		get() = (blockState.block as? TransferNodeBlock)?.isRetrieval == true
 
 	protected var didWorkThisTick: Boolean = false
 
@@ -352,8 +349,6 @@ abstract class TransferNodeBlockEntity(
 	override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.saveAdditional(tag, registries)
 
-		tag.putBoolean(IS_RETRIEVAL_NBT, isRetrieval)
-
 		if (!upgradeContainer.isEmpty) {
 			val upgradeTag = CompoundTag()
 			upgradeTag.saveItems(upgradeContainer, registries)
@@ -364,8 +359,6 @@ abstract class TransferNodeBlockEntity(
 
 	override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.loadAdditional(tag, registries)
-
-		isRetrieval = tag.getBoolean(IS_RETRIEVAL_NBT)
 
 		if (tag.contains(UPGRADES_NBT)) {
 			val upgradeTag = tag.getCompound(UPGRADES_NBT)
@@ -382,7 +375,6 @@ abstract class TransferNodeBlockEntity(
 		const val Z_DATA_INDEX = 2
 
 		const val UPGRADES_NBT = "Upgrades"
-		const val IS_RETRIEVAL_NBT = "IsRetrieval"
 	}
 
 	private inner class TransferNodeUpgradeContainer : ImprovedSimpleContainer(this, UPGRADE_CONTAINER_SIZE) {

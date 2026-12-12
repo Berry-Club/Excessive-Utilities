@@ -2,16 +2,13 @@ package dev.aaronhowser.mods.excessive_utilities.block
 
 import dev.aaronhowser.mods.excessive_utilities.block.base.GpDrainBlock
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.GpDrainBlockEntity
-import dev.aaronhowser.mods.excessive_utilities.block_entity.base.TransferNodeBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.transfer_node.FluidTransferNodeBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.MenuProvider
-import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -105,14 +102,6 @@ class TransferNodeBlock(
 			Type.ITEM -> ModBlockEntityTypes.ITEM_TRANSFER_NODE.get()
 			Type.FLUID -> ModBlockEntityTypes.FLUID_TRANSFER_NODE.get()
 			Type.ENERGY -> ModBlockEntityTypes.ENERGY_TRANSFER_NODE.get()
-		}
-	}
-
-	override fun setPlacedBy(level: Level, pos: BlockPos, state: BlockState, placer: LivingEntity?, stack: ItemStack) {
-		val blockEntity = level.getBlockEntity(pos)
-		if (blockEntity is TransferNodeBlockEntity && placer != null) {
-			blockEntity.ownerUuid = placer.uuid
-			blockEntity.isRetrieval = isRetrieval
 		}
 	}
 
