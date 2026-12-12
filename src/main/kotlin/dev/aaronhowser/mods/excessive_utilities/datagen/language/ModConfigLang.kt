@@ -22,6 +22,8 @@ object ModConfigLang {
 		addConfig(ServerConfig.CONFIG.conveyorBeltSpeed, "Conveyor Belt Speed")
 		addConfig(ServerConfig.CONFIG.funnyEnderLilyTeleporting, "Funny Ender Lily Teleporting")
 		addConfig(ServerConfig.CONFIG.enderPorcupineMarchTime, "Ender Porcupine March Time (ticks)")
+		addConfig(ServerConfig.CONFIG.tlmChunkDistance, "The Last Millennium Chunk Distance")
+		addConfig(ServerConfig.CONFIG.oilyFireDamageFactor, "Oily Fire Damage Factor")
 
 		addConfig("healing_axe", "Healing Axe")
 		addConfig(ServerConfig.CONFIG.healingAxeChancePerTick, "Healing Axe Chance per Tick")
