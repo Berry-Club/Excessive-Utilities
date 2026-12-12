@@ -249,6 +249,11 @@ object ClientEvents {
 	}
 
 	@SubscribeEvent
+	fun onClientLogoutResetKeys(event: ClientPlayerNetworkEvent.LoggingOut) {
+		ClientKeyHandler.reset()
+	}
+
+	@SubscribeEvent
 	fun onPlaySound(event: PlaySoundEvent) {
 		SoundMufflerBlockEntity.handleSoundSourceEvent(event)
 	}
