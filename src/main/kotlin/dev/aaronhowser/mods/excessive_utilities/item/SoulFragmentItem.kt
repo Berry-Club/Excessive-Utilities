@@ -24,8 +24,11 @@ class SoulFragmentItem(properties: Properties) : Item(properties) {
 		val stack = player.getItemInHand(usedHand)
 
 		if (level.isServerSide && !player.isFakePlayer) {
-			SoulDebt.absorbSoulFragment(player, 1)
-			stack.shrink(1)
+			if (SoulDebt.absorbSoulFragment(player, 1)) {
+				stack.consume(1, player)
+			} else {
+				return InteractionResultHolder.fail(stack)
+			}
 		}
 
 		return InteractionResultHolder.sidedSuccess(stack, level.isClientSide)

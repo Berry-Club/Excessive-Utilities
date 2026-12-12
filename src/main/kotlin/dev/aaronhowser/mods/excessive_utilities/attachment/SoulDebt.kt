@@ -27,8 +27,8 @@ data class SoulDebt(
 
 		val ATTRIBUTE_MODIFIER_NAME = ExcessiveUtilities.modResource("soul_debt")
 
-		fun absorbSoulFragment(player: Player, amount: Int) {
-			changeSoulFragmentAmount(player, amount)
+		fun absorbSoulFragment(player: Player, amount: Int): Boolean {
+			return changeSoulFragmentAmount(player, amount)
 		}
 
 		fun removeSoulFragment(player: Player, amount: Int): Boolean {
@@ -36,16 +36,23 @@ data class SoulDebt(
 		}
 
 		fun changeSoulFragmentAmount(player: Player, amount: Int): Boolean {
+			val maxHealthAttribute = player.getAttribute(Attributes.MAX_HEALTH) ?: return false
 			val healthPerFragment = ServerConfig.CONFIG.healthPerSoulFragment.get()
 			val healthMod = amount * healthPerFragment
 
-			val currentMaxHealth = player.getAttributeValue(Attributes.MAX_HEALTH)
-			if (currentMaxHealth + healthMod <= 0) {
+			val current = player.getData(ModAttachmentTypes.SOUL_DEBT).netSoulFragments
+			val newAmount = current + amount
+
+			if (healthMod < 0.0 && maxHealthAttribute.baseValue + newAmount * healthPerFragment <= 0.0) {
 				return false
 			}
 
-			val current = player.getData(ModAttachmentTypes.SOUL_DEBT).netSoulFragments
-			player.setData(ModAttachmentTypes.SOUL_DEBT, SoulDebt(current + amount))
+			val currentMaxHealth = player.getAttributeValue(Attributes.MAX_HEALTH)
+			if (currentMaxHealth + healthMod <= 0.0) {
+				return false
+			}
+
+			player.setData(ModAttachmentTypes.SOUL_DEBT, SoulDebt(newAmount))
 
 			updateSoulDebt(player)
 			return true
@@ -59,15 +66,19 @@ data class SoulDebt(
 				maxHealthAttribute.removeModifier(ATTRIBUTE_MODIFIER_NAME)
 			}
 
-			if (netSoulFragments == 0) return
+			if (netSoulFragments != 0) {
+				val modifier = AttributeModifier(
+					ATTRIBUTE_MODIFIER_NAME,
+					netSoulFragments.toDouble() * ServerConfig.CONFIG.healthPerSoulFragment.get(),
+					AttributeModifier.Operation.ADD_VALUE
+				)
 
-			val modifier = AttributeModifier(
-				ATTRIBUTE_MODIFIER_NAME,
-				netSoulFragments.toDouble() * ServerConfig.CONFIG.healthPerSoulFragment.get(),
-				AttributeModifier.Operation.ADD_VALUE
-			)
+				maxHealthAttribute.addPermanentModifier(modifier)
+			}
 
-			maxHealthAttribute.addPermanentModifier(modifier)
+			if (player.health > player.maxHealth) {
+				player.health = player.maxHealth
+			}
 		}
 
 		fun onRespawn(event: PlayerEvent.PlayerRespawnEvent) {
@@ -78,20 +89,23 @@ data class SoulDebt(
 
 			when (ServerConfig.CONFIG.soulFragmentResetOnDeath.get()) {
 				OnDeathConfig.KEEP -> {
-					// do nothing
+					// Keep existing SoulDebt attachment
 				}
 
 				OnDeathConfig.RESET -> {
 					player.setData(ModAttachmentTypes.SOUL_DEBT, SoulDebt(0))
-					updateSoulDebt(player)
 				}
 
 				OnDeathConfig.REMOVE_NEGATIVE -> {
 					if (debt.netSoulFragments < 0) {
 						player.setData(ModAttachmentTypes.SOUL_DEBT, SoulDebt(0))
-						updateSoulDebt(player)
 					}
 				}
+			}
+
+			updateSoulDebt(player)
+			if (player.health > player.maxHealth) {
+				player.health = player.maxHealth
 			}
 		}
 	}
