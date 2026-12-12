@@ -389,6 +389,7 @@ class EnderQuarryBlockEntity(
 				&& ServerConfig.CONFIG.eqWorldHoleIgnoresBlacklist.get()
 
 		if (state.isAir
+			|| (!hasWorldHoleUpgrade && state == ServerConfig.CONFIG.enderQuarryReplacementBlock.defaultBlockState())
 			|| state.isBlock(ModBlockTagsProvider.ENDER_QUARRY_WORLD_HOLE_BLACKLIST)
 			|| (!ignoresBlacklist && state.isBlock(ModBlockTagsProvider.ENDER_QUARRY_BLACKLIST))
 		) return false
