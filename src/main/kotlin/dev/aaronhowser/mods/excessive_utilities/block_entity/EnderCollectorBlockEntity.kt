@@ -48,16 +48,29 @@ class EnderCollectorBlockEntity(
 
 		val aabb = AABB(blockPos).inflate(radius)
 		val itemEntities = level.getEntitiesOfClass(ItemEntity::class.java, aabb)
+		var pickedUpAny = false
 
 		for (itemEntity in itemEntities) {
+			if (!itemEntity.isAlive || itemEntity.item.isEmpty) continue
+
 			val stack = itemEntity.item
 			val countBefore = stack.count
 
-			val remaining = ItemHandlerHelper.insertItemStacked(itemHandler, stack, false)
+			val remaining = ItemHandlerHelper.insertItemStacked(itemHandler, stack.copy(), false)
 			val countAfter = remaining.count
 
 			if (countBefore == countAfter) continue
 
+			pickedUpAny = true
+
+			if (remaining.isEmpty) {
+				itemEntity.discard()
+			} else {
+				itemEntity.item = remaining
+			}
+		}
+
+		if (pickedUpAny) {
 			level.playSound(
 				null,
 				this.blockPos,
@@ -66,18 +79,13 @@ class EnderCollectorBlockEntity(
 				0.2f,
 				level.random.nextRange(0.6f, 3.4f)
 			)
-
-			if (remaining.isEmpty) {
-				itemEntity.discard()
-			} else {
-				itemEntity.item = remaining
-			}
 		}
 	}
 
 	private fun getItemHandler(level: ServerLevel): IItemHandler? {
 		val facing = blockState.getValue(EnderCollectorBlock.FACING)
 		val targetPos = worldPosition.relative(facing.opposite)
+		if (!level.isLoaded(targetPos)) return null
 		return level.getCapability(Capabilities.ItemHandler.BLOCK, targetPos, facing)
 	}
 
