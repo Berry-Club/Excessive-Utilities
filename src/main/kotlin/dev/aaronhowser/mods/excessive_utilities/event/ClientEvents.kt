@@ -22,6 +22,8 @@ import dev.aaronhowser.mods.excessive_utilities.datagen.model.ModItemModelProvid
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.handler.key_handler.ClientKeyHandler
 import dev.aaronhowser.mods.excessive_utilities.item.*
+import dev.aaronhowser.mods.excessive_utilities.recipe.machine.WorldInteractionFluidRecipe
+import dev.aaronhowser.mods.excessive_utilities.recipe.machine.WorldInteractionItemRecipe
 import dev.aaronhowser.mods.excessive_utilities.registry.*
 import net.minecraft.ChatFormatting
 import net.minecraft.client.renderer.ItemBlockRenderTypes
@@ -280,6 +282,12 @@ object ClientEvents {
 	@SubscribeEvent
 	fun addEntityRenderLayers(event: EntityRenderersEvent.AddLayers) {
 		CuriosRendererRegistry.register(ModItems.ANGEL_RING.get(), ::AngelWingRenderer)
+	}
+
+	@SubscribeEvent
+	fun onRecipesUpdated(event: RecipesUpdatedEvent) {
+		WorldInteractionItemRecipe.invalidateCache()
+		WorldInteractionFluidRecipe.invalidateCache()
 	}
 
 }

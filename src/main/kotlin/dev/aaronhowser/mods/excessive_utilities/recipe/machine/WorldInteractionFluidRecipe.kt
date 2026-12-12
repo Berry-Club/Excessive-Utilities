@@ -9,11 +9,14 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
+import net.minecraft.server.packs.resources.ResourceManager
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.*
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.neoforged.neoforge.fluids.FluidStack
+import java.lang.ref.WeakReference
 import java.util.*
 
 class WorldInteractionFluidRecipe(
@@ -52,7 +55,14 @@ class WorldInteractionFluidRecipe(
 			}
 		}
 
-		return !(requiredBlockBehind != null && !requiredBlockBehind.test(input.blockBehind))
+		if (requiredBlockBehind != null) {
+			val blockBehind = input.blockBehind ?: return false
+			if (!requiredBlockBehind.test(blockBehind)) {
+				return false
+			}
+		}
+
+		return true
 	}
 
 	override fun canCraftInDimensions(width: Int, height: Int): Boolean = true
@@ -63,11 +73,21 @@ class WorldInteractionFluidRecipe(
 	override fun getType(): RecipeType<*> = ModRecipeTypes.WORLD_INTERACTION_FLUID.get()
 
 	companion object {
+		private val cacheLock = Any()
+		private val cachedRecipesByManager =
+			mutableListOf<Pair<WeakReference<RecipeManager>, List<RecipeHolder<WorldInteractionFluidRecipe>>>>()
+
+		fun invalidateCache() {
+			synchronized(cacheLock) {
+				cachedRecipesByManager.clear()
+			}
+		}
+
 		fun getRecipe(
 			level: Level,
 			onBlock: BlockState,
 			adjacentBlocks: List<BlockState>,
-			blockBehind: BlockState
+			blockBehind: BlockState?
 		): WorldInteractionFluidRecipe? {
 			val input = Input(onBlock, adjacentBlocks, blockBehind)
 
@@ -80,22 +100,45 @@ class WorldInteractionFluidRecipe(
 
 		// Sort recipes so the most specific ones are checked first
 		fun getAllRecipes(recipeManager: RecipeManager): List<RecipeHolder<WorldInteractionFluidRecipe>> {
-			return recipeManager.getAllRecipesFor(ModRecipeTypes.WORLD_INTERACTION_FLUID.get())
-				.sortedWith(compareByDescending<RecipeHolder<WorldInteractionFluidRecipe>> {
-					it.value.optionalRequiredOnBlock.isPresent
-				}.thenByDescending {
-					it.value.requiredAdjacentBlocks.size
-				}.thenByDescending {
-					it.value.optionalRequiredBlockBehind.isPresent
+			synchronized(cacheLock) {
+				val iterator = cachedRecipesByManager.iterator()
+				while (iterator.hasNext()) {
+					val (managerRef, cachedRecipes) = iterator.next()
+					val cachedManager = managerRef.get()
+					if (cachedManager == null) {
+						iterator.remove()
+					} else if (cachedManager === recipeManager) {
+						return cachedRecipes
+					}
 				}
-				)
+
+				val sorted = recipeManager.getAllRecipesFor(ModRecipeTypes.WORLD_INTERACTION_FLUID.get())
+					.sortedWith(
+						compareByDescending<RecipeHolder<WorldInteractionFluidRecipe>> {
+							it.value.optionalRequiredOnBlock.isPresent
+						}.thenByDescending {
+							it.value.requiredAdjacentBlocks.size
+						}.thenByDescending {
+							it.value.optionalRequiredBlockBehind.isPresent
+						}
+					)
+				val immutable = if (sorted.isEmpty()) emptyList() else Collections.unmodifiableList(sorted)
+				cachedRecipesByManager.add(WeakReference(recipeManager) to immutable)
+				return immutable
+			}
+		}
+	}
+
+	class ReloadListener : ResourceManagerReloadListener {
+		override fun onResourceManagerReload(resourceManager: ResourceManager) {
+			invalidateCache()
 		}
 	}
 
 	class Input(
 		val onBlock: BlockState,
 		val adjacentBlocks: List<BlockState>,
-		val blockBehind: BlockState
+		val blockBehind: BlockState?
 	) : RecipeInput {
 		override fun getItem(index: Int): ItemStack = ItemStack.EMPTY
 		override fun size(): Int = 0
