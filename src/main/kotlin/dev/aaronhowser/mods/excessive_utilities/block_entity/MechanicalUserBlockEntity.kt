@@ -3,10 +3,12 @@ package dev.aaronhowser.mods.excessive_utilities.block_entity
 import com.mojang.authlib.GameProfile
 import dev.aaronhowser.mods.aaron.fake_player.AttributeFakePlayer
 import dev.aaronhowser.mods.aaron.fake_player.BetterFakePlayerFactory
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isEntity
 import dev.aaronhowser.mods.excessive_utilities.block.MechanicalInteractorBlock
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.MechanicalInteractorBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMenuLang
+import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModBlockTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModEntityTypeTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.menu.mechanical_user.MechanicalUserMenu
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
@@ -141,17 +143,33 @@ class MechanicalUserBlockEntity(
 		fakePlayer.lookAt(EntityAnchorArgument.Anchor.EYES, targetPos.center)
 
 		val hitResult = BlockHitResult(targetPos.center, facing.opposite, targetPos, false)
-		when (interactionMode) {
-			InteractionMode.GENERIC_CLICK -> genericClick(level, fakePlayer, targetPos, hitResult)
-			InteractionMode.PLACE_BLOCK -> placeBlock(level, fakePlayer, targetPos, hitResult)
-			InteractionMode.USE_ITEM_ON_BLOCK -> useItemOnBlock(fakePlayer, hitResult)
-			InteractionMode.ACTIVATE_BLOCK_WITH_ITEM -> activateBlock(level, fakePlayer, targetPos, hitResult)
-			InteractionMode.USE_ITEM -> useItem(level, fakePlayer)
-			InteractionMode.ENTITY -> interactWithEntity(level, fakePlayer, targetPos)
+		try {
+			when (interactionMode) {
+				InteractionMode.GENERIC_CLICK -> genericClick(level, fakePlayer, targetPos, hitResult)
+				InteractionMode.PLACE_BLOCK -> placeBlock(level, fakePlayer, targetPos, hitResult)
+				InteractionMode.USE_ITEM_ON_BLOCK -> useItemOnBlock(level, fakePlayer, hitResult)
+				InteractionMode.ACTIVATE_BLOCK_WITH_ITEM -> activateBlock(level, fakePlayer, targetPos, hitResult)
+				InteractionMode.USE_ITEM -> useItem(level, fakePlayer)
+				InteractionMode.ENTITY -> interactWithEntity(level, fakePlayer, targetPos)
+			}
+		} finally {
+			fakePlayer.isShiftKeyDown = false
+			copyInventoryBack(fakePlayer)
 		}
+	}
 
-		copyInventoryBack(fakePlayer)
-		fakePlayer.isShiftKeyDown = false
+	private fun tryDestroyBlock(
+		level: ServerLevel,
+		fakePlayer: FakePlayer,
+		targetPos: BlockPos
+	) {
+		val targetState = level.getBlockState(targetPos)
+		if (targetState.isAir) return
+		if (!targetState.fluidState.isEmpty) return
+		if (targetState.getDestroySpeed(level, targetPos) < 0f) return
+		if (targetState.isBlock(ModBlockTagsProvider.MECHANICAL_MINER_BLACKLIST)) return
+
+		fakePlayer.gameMode.destroyBlock(targetPos)
 	}
 
 	private fun genericClick(
@@ -161,7 +179,7 @@ class MechanicalUserBlockEntity(
 		hitResult: BlockHitResult
 	) {
 		if (isLeftClick) {
-			fakePlayer.gameMode.destroyBlock(targetPos)
+			tryDestroyBlock(level, fakePlayer, targetPos)
 			return
 		}
 
@@ -179,11 +197,12 @@ class MechanicalUserBlockEntity(
 	}
 
 	private fun useItemOnBlock(
+		level: ServerLevel,
 		fakePlayer: FakePlayer,
 		hitResult: BlockHitResult
 	) {
 		if (isLeftClick) {
-			fakePlayer.gameMode.destroyBlock(hitResult.blockPos)
+			tryDestroyBlock(level, fakePlayer, hitResult.blockPos)
 			return
 		}
 
