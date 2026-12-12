@@ -47,9 +47,11 @@ class CursedEarthBlock : Block(Properties.ofFullCopy(Blocks.GRASS_BLOCK)) {
 		if (ServerConfig.CONFIG.cursedEarthBurnInDay.get()
 			&& level.isDay
 			&& level.canSeeSky(pos.above())
-			&& level.getBlockState(pos.above()).canBeReplaced()
 		) {
-			level.setBlockAndUpdate(pos.above(), Blocks.SOUL_FIRE.defaultBlockState())
+			val stateAbove = level.getBlockState(pos.above())
+			if (canReplaceWithFire(stateAbove)) {
+				level.setBlockAndUpdate(pos.above(), Blocks.SOUL_FIRE.defaultBlockState())
+			}
 		}
 
 		actuallyTick(level, pos, state, random, fastSpreading = false)
@@ -252,6 +254,8 @@ class CursedEarthBlock : Block(Properties.ofFullCopy(Blocks.GRASS_BLOCK)) {
 		var lowestDecay = MAX_DECAY
 
 		for (neighbor in neighbors) {
+			if (!level.isLoaded(neighbor)) continue
+
 			val stateThere = level.getBlockState(neighbor)
 			if (!stateThere.isBlock(this)) continue
 
@@ -269,9 +273,9 @@ class CursedEarthBlock : Block(Properties.ofFullCopy(Blocks.GRASS_BLOCK)) {
 		pos: BlockPos,
 		random: RandomSource
 	): Boolean {
-		val isFireAbove = level
-			.getBlockState(pos.above())
-			.isBlock(BlockTags.FIRE)
+		val posAbove = pos.above()
+		val stateAbove = level.getBlockState(posAbove)
+		val isFireAbove = stateAbove.isBlock(BlockTags.FIRE)
 
 		if (isFireAbove && random.oneIn(5)) {
 			level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState())
@@ -282,7 +286,11 @@ class CursedEarthBlock : Block(Properties.ofFullCopy(Blocks.GRASS_BLOCK)) {
 		if (!isFireNearby) return false
 
 		if (!isFireAbove) {
-			level.setBlockAndUpdate(pos.above(), Blocks.SOUL_FIRE.defaultBlockState())
+			if (canReplaceWithFire(stateAbove)) {
+				level.setBlockAndUpdate(posAbove, Blocks.SOUL_FIRE.defaultBlockState())
+			} else {
+				level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState())
+			}
 		}
 
 		burnNearbyCursedEarth(level, pos, random)
@@ -297,15 +305,17 @@ class CursedEarthBlock : Block(Properties.ofFullCopy(Blocks.GRASS_BLOCK)) {
 		val nearbyPositions = BlockPos.randomInCube(random, 40, pos, 4)
 
 		for (targetPos in nearbyPositions) {
+			if (!level.isLoaded(targetPos)) continue
+
 			val stateThere = level.getBlockState(targetPos)
 			if (!stateThere.isBlock(this)) continue
 
 			val posAboveThere = targetPos.above()
 			val stateAbove = level.getBlockState(posAboveThere)
-			if (stateAbove.isAir) {
+			if (canReplaceWithFire(stateAbove)) {
 				level.setBlockAndUpdate(posAboveThere, Blocks.SOUL_FIRE.defaultBlockState())
 			} else {
-				level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState())
+				level.setBlockAndUpdate(targetPos, Blocks.DIRT.defaultBlockState())
 			}
 		}
 	}
@@ -325,9 +335,13 @@ class CursedEarthBlock : Block(Properties.ofFullCopy(Blocks.GRASS_BLOCK)) {
 			level.scheduleTick(pos, block, 1)
 		}
 
+		private fun canReplaceWithFire(state: BlockState): Boolean {
+			return state.isAir || (state.canBeReplaced() && state.fluidState.isEmpty)
+		}
+
 		private fun isFireNearby(level: Level, pos: BlockPos, random: RandomSource): Boolean {
 			val randomNearby = BlockPos.randomInCube(random, 10, pos, 4)
-			return randomNearby.any { level.getBlockState(it).isBlock(BlockTags.FIRE) }
+			return randomNearby.any { level.isLoaded(it) && level.getBlockState(it).isBlock(BlockTags.FIRE) }
 		}
 	}
 
