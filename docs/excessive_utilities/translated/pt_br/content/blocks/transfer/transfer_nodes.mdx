@@ -1,0 +1,44 @@
+---
+title: Nós de Transferência
+id:
+  - excessive_utilities:item_transfer_node
+  - excessive_utilities:fluid_transfer_node
+  - excessive_utilities:energy_transfer_node
+icon: excessive_utilities:item_transfer_node
+type: block
+infobox:
+  title: Nós de Transferência
+  tabs:
+    - name: Nós de Transferência
+      display:
+        - excessive_utilities:item/item_transfer_node
+        - excessive_utilities:item/fluid_transfer_node
+        - excessive_utilities:item/energy_transfer_node
+---
+
+Os **Nós de Transferência** movem itens, fluidos e energia de um lugar para outro. Coloque o nó no bloco de onde você quer retirar os recursos e ligue-o aos destinos com uma linha de [Tubos de Transferência](@excessive_utilities:transfer_pipe).
+
+Os recursos não passam fisicamente pelos tubos. Cada Nó de Transferência trabalha em etapas.
+
+- O nó retira itens, fluidos ou energia do bloco em que foi colocado e os guarda no armazenamento interno.
+- Em seguida, procura um destino válido ao longo dos tubos conectados. O ponto onde o nó está fazendo a busca se chama Ping.
+- Se o armazenamento interno estiver vazio, o nó reinicia o Ping e aguarda o próximo tick.
+- O nó tenta transferir todo o conteúdo para os blocos ao redor do Ping.
+- Se nada for transferido, o Ping avança e o nó aguarda o próximo tick.
+- Se houver transferência, o Ping fica no mesmo lugar até o próximo tick. Assim, o nó pode continuar abastecendo o mesmo destino sem recomeçar a busca a cada operação.
+
+## Aprimoramentos
+
+Instale um [Filtro de Itens](@excessive_utilities:item_filter) ou um [Filtro de Fluidos](@excessive_utilities:fluid_filter) no Nó de Transferência correspondente para limitar o que pode entrar no armazenamento interno.
+
+Os [Aprimoramentos de Velocidade](@excessive_utilities:speed_upgrade) aumentam o número de operações que os Nós de Transferência realizam por tick.
+
+Os [Aprimoramentos de Pilha](@excessive_utilities:stack_upgrade) aumentam a quantidade que entra no armazenamento interno de cada vez.
+
+Você pode instalar [Aprimoramentos de Interação com o Mundo](@excessive_utilities:world_interaction_upgrade) nos Nós de Transferência de Itens e de Fluidos para que eles interajam diretamente com o ambiente.
+
+## Receitas
+
+<ProjectRecipe id="excessive_utilities:item_transfer_node" />
+<ProjectRecipe id="excessive_utilities:fluid_transfer_node" />
+<ProjectRecipe id="excessive_utilities:energy_transfer_node" />

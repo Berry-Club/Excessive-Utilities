@@ -1,0 +1,18 @@
+---
+title: Aprimoramento de Alternância Parcial
+id: excessive_utilities:pseudo_round_robin_upgrade
+related_items: [excessive_utilities:pseudo_round_robin_upgrade]
+type: item
+---
+
+Instale o **Aprimoramento de Alternância Parcial** nos [Nós de Transferência e de Extração](@excessive_utilities:item_transfer_node) para distribuir as transferências entre os destinos da rede de Tubos de Transferência.
+
+Normalmente, o nó mantém o Ping (sinal de busca) em um destino enquanto ele aceitar itens, fluidos ou energia. Quando o armazenamento interno fica vazio, o Ping volta ao nó.
+
+Com esse aprimoramento, o Ping segue adiante após cada transferência bem-sucedida, mesmo que o destino ainda aceite mais. Assim como no [Aprimoramento de Busca em Profundidade](@excessive_utilities:depth_first_search_upgrade), o Ping guarda a rota e volta às bifurcações anteriores quando encontra um beco sem saída.
+
+Esvaziar o armazenamento interno não reinicia a busca. Se a fonte se esgotar, o Nó de Transferência guarda o ponto onde parou e retoma a busca dali quando houver mais recursos. O Ping só volta ao nó depois de percorrer toda a rede de tubos acessível.
+
+Em cada destino, o nó ainda transfere o máximo que puder. Por isso, alguns destinos podem receber mais que outros. O aprimoramento funciona melhor com itens que não se empilham, com lotes de tamanho fixo enviados por um [Aprimoramento de Pilha](@excessive_utilities:stack_upgrade) ou em redes com destinos à mesma distância do nó.
+
+<PrefabObtaining/>

@@ -121,6 +121,7 @@ object ModBlockLang {
 			addBlock(ModBlocks.DRAGON_EGG_MILL, "Dragon Egg Mill")
 			addBlock(ModBlocks.CREATIVE_MILL, "Creative Mill")
 			addBlock(ModBlocks.TERRAFORMER, "Terraformer")
+			addBlock(ModBlocks.CLIMOGRAPH_BASE_UNIT, "Climograph Base Unit")
 			addBlock(ModBlocks.ANTENNA, "Antenna")
 			addBlock(ModBlocks.COOLER, "Cooler")
 			addBlock(ModBlocks.DEHOSTILIFIER, "Dehostilifier")

@@ -1,0 +1,30 @@
+---
+title: Gerador de Redstone Aquecida
+id: excessive_utilities:heated_redstone_generator
+related_items: [excessive_utilities:heated_redstone_generator]
+type: block
+---
+
+O **Gerador de Redstone Aquecida** queima lava e redstone juntas para gerar FE.
+
+## Configuração
+
+O Gerador de Redstone Aquecida usa receitas do tipo `excessive_utilities:item_and_fluid_fuel`. Veja um exemplo abaixo.
+
+```json
+{
+  "type": "excessive_utilities:item_and_fluid_fuel",
+  "duration": 125,
+  "fe_per_tick": 3200,
+  "fluid_ingredient": {
+    "amount": 250,
+    "tag": "c:lava"
+  },
+  "generator_type": "heated_redstone",
+  "item_ingredient": {
+    "tag": "c:dusts/redstone"
+  }
+}
+```
+
+<PrefabObtaining/>

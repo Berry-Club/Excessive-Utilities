@@ -1,0 +1,28 @@
+---
+title: Gerador da Morte
+id: excessive_utilities:death_generator
+related_items: [excessive_utilities:death_generator]
+type: block
+---
+
+O **Gerador da Morte** queima certos itens relacionados à morte para gerar FE.
+
+Enquanto está ativo, o gerador emite partículas em um raio configurável. Uma vez por segundo, ele aplica [Ruína](@excessive_utilities:doom) às criaturas e aos jogadores vulneráveis nessa área. A contagem de 60 segundos não recomeça enquanto o efeito estiver ativo. Remova o efeito antes que o tempo acabe para sobreviver.
+
+## Configuração
+
+O Gerador da Morte usa receitas do tipo `excessive_utilities:single_item_fuel`. Veja um exemplo abaixo.
+
+```json
+{
+  "type": "excessive_utilities:single_item_fuel",
+  "duration": 400,
+  "fe_per_tick": 150,
+  "generator_type": "death",
+  "ingredient": {
+    "tag": "c:storage_blocks/bone_meal"
+  }
+}
+```
+
+<PrefabObtaining/>

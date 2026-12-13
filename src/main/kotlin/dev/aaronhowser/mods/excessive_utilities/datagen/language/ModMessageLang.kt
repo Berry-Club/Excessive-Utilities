@@ -1,5 +1,7 @@
 package dev.aaronhowser.mods.excessive_utilities.datagen.language
 
+import net.minecraft.core.Direction
+
 object ModMessageLang {
 
 	const val DOOM_EFFECT_TIME = "message.excessive_utilities.doom_effect_time"
@@ -11,6 +13,19 @@ object ModMessageLang {
 	const val SET_CREATIVE_HARVEST = "message.excessive_utilities.set_creative_harvest"
 	const val NO_REMOVE_SOUL_FRAGMENT = "message.excessive_utilities.no_remove_soul_fragment"
 	const val SECOND_CHANCE_USED = "message.excessive_utilities.second_chance_used"
+
+	const val POWER_MANAGER_PRODUCERS = "message.excessive_utilities.power_manager.producers"
+	const val POWER_MANAGER_CONSUMERS = "message.excessive_utilities.power_manager.consumers"
+	const val POWER_MANAGER_EMPTY = "message.excessive_utilities.power_manager.empty"
+
+	const val RAINBOW_GENERATOR_STATUS = "message.excessive_utilities.rainbow_generator.status"
+	const val RAINBOW_GENERATOR_ACTIVE = "message.excessive_utilities.rainbow_generator.active"
+	const val RAINBOW_GENERATOR_INACTIVE = "message.excessive_utilities.rainbow_generator.inactive"
+
+	const val ENDER_QUARRY_MIN = "message.excessive_utilities.ender_quarry.min"
+	const val ENDER_QUARRY_MAX = "message.excessive_utilities.ender_quarry.max"
+	const val ENDER_QUARRY_NOT_SET = "message.excessive_utilities.ender_quarry.not_set"
+	const val ENDER_QUARRY_BUFFERED = "message.excessive_utilities.ender_quarry.buffered"
 
 	const val GRID_INVITE_SELF = "message.excessive_utilities.grid.invite.self"
 	const val GRID_ALREADY_MEMBER = "message.excessive_utilities.grid.invite.already_member"
@@ -68,6 +83,8 @@ object ModMessageLang {
 	const val LASSO_FAIL_HOSTILE_ONLY = "message.excessive_utilities.lasso_fail_hostile_only"
 	const val LASSO_FAIL_BLACKLIST = "message.excessive_utilities.lasso_fail_blacklist"
 
+	fun directionKey(direction: Direction): String = "direction.excessive_utilities.${direction.serializedName}"
+
 	fun add(provider: ModLanguageProvider) {
 		provider.apply {
 			add(DOOM_EFFECT_TIME, "The Spectre of Death will arrive in %d seconds.")
@@ -79,6 +96,19 @@ object ModMessageLang {
 			add(SET_CREATIVE_HARVEST, "Set mimic block to %s")
 			add(NO_REMOVE_SOUL_FRAGMENT, "You don't have enough health to remove any more Soul Fragments!")
 			add(SECOND_CHANCE_USED, "Your second chance has been used up!")
+
+			add(POWER_MANAGER_PRODUCERS, "Producers:")
+			add(POWER_MANAGER_CONSUMERS, "Consumers:")
+			add(POWER_MANAGER_EMPTY, "No producers or consumers found.")
+
+			add(RAINBOW_GENERATOR_STATUS, "Rainbow Generator Status:")
+			add(RAINBOW_GENERATOR_ACTIVE, "Active: %s")
+			add(RAINBOW_GENERATOR_INACTIVE, "Inactive: %s")
+
+			add(ENDER_QUARRY_MIN, "Min Position: %s")
+			add(ENDER_QUARRY_MAX, "Max Position: %s")
+			add(ENDER_QUARRY_NOT_SET, "Not Set")
+			add(ENDER_QUARRY_BUFFERED, "Output Buffer: %s item(s) waiting for inventory")
 
 			add(GRID_INVITE_SELF, "You cannot invite yourself.")
 			add(GRID_ALREADY_MEMBER, "That player is already in your grid.")
@@ -120,6 +150,11 @@ object ModMessageLang {
 			add(DIVISION_DARKNESS, "The Enchanting Table must be in darkness.")
 			add(DIVISION_READY_ONE, "The Division Sigil is ready to be activated!")
 			add(DIVISION_READY_TWO, "Kill a mob nearby the Enchanting Table.")
+
+			add(directionKey(Direction.NORTH), "north")
+			add(directionKey(Direction.SOUTH), "south")
+			add(directionKey(Direction.EAST), "east")
+			add(directionKey(Direction.WEST), "west")
 
 			add(INVERSION_END_ONLY, "You can only invert the Division Sigil in the End!")
 			add(INVERSION_MISSING_CHEST, "Yuo must have a Chest 5 blocks to the %s.")

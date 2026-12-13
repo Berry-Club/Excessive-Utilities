@@ -1,5 +1,6 @@
 package dev.aaronhowser.mods.excessive_utilities.datagen.language
 
+import dev.aaronhowser.mods.excessive_utilities.block_entity.base.EnderQuarryUpgradeType
 import dev.aaronhowser.mods.excessive_utilities.item.AngelRingItem
 import net.minecraft.tags.BiomeTags
 import net.minecraft.tags.TagKey
@@ -57,6 +58,7 @@ object ModMenuLang {
 	const val SOUL_RENDING_DESC = "attribute.name.excessive_utilities.soul_rending.desc"
 	const val WARDENS_WAKE = "tooltip.excessive_utilities.wardens_wake"
 	const val NOT_YET_IMPLEMENTED = "tooltip.excessive_utilities.not_yet_implented"
+	const val QUANTUM_QUARRY_MINED = "menu.excessive_utilities.quantum_quarry.mined"
 	const val ENDER_FREQUENCY_NAME = "menu.excessive_utilities.ender_frequency.name"
 	const val ENDER_FREQUENCY_PUBLIC = "menu.excessive_utilities.ender_frequency.public"
 	const val ENDER_FREQUENCY_PRIVATE = "menu.excessive_utilities.ender_frequency.private"
@@ -164,6 +166,7 @@ object ModMenuLang {
 			add(UNSTABLE_INGOT_CHEESED_1, "Naughty naughty!")
 			add(UNSTABLE_INGOT_CHEESED_2, "Unstable Ingots must be crafted manually, by you.")
 			add(UNSTABLE_INGOT_CHEESED_3, "If this one WAS crafted manually, try using a vanilla Crafting Table instead.")
+			add("biome.excessive_utilities.the_depths", "The Depths")
 			add(biomeTagLangKey(BiomeTags.IS_FOREST), "Forest")
 			add(biomeTagLangKey(BiomeTags.IS_HILL), "Hills")
 			add(biomeTagLangKey(BiomeTags.IS_JUNGLE), "Jungle")
@@ -186,6 +189,7 @@ object ModMenuLang {
 			add(SOUL_RENDING_DESC, "After attacking, the target loses this amount from their maximum health. Their max health is regained with time.")
 			add(WARDENS_WAKE, "Left behind by a Warden that's given up")
 			add(NOT_YET_IMPLEMENTED, "Not Yet Implemented")
+			add(QUANTUM_QUARRY_MINED, "%s mined")
 			add(ENDER_FREQUENCY_NAME, "Frequency Name")
 			add(ENDER_FREQUENCY_PUBLIC, "Public")
 			add(ENDER_FREQUENCY_PRIVATE, "Private")
@@ -207,6 +211,16 @@ object ModMenuLang {
 			add(MECHANICAL_USER_SLOT_UPPER_LEFT, "Top Left Slot")
 			add(MECHANICAL_USER_SNEAKING_ON, "Sneak")
 			add(MECHANICAL_USER_SNEAKING_OFF, "Sneakn't")
+
+			add(enderQuarryUpgradeKey(EnderQuarryUpgradeType.NONE.id), "Upgrade Base")
+			add(enderQuarryUpgradeKey(EnderQuarryUpgradeType.SILK_TOUCH.id), "Silk Touch")
+			add(enderQuarryUpgradeKey(EnderQuarryUpgradeType.FORTUNE_ONE.id), "Fortune I")
+			add(enderQuarryUpgradeKey(EnderQuarryUpgradeType.FORTUNE_TWO.id), "Fortune II")
+			add(enderQuarryUpgradeKey(EnderQuarryUpgradeType.FORTUNE_THREE.id), "Fortune III")
+			add(enderQuarryUpgradeKey(EnderQuarryUpgradeType.SPEED_ONE.id), "Speed I")
+			add(enderQuarryUpgradeKey(EnderQuarryUpgradeType.SPEED_TWO.id), "Speed II")
+			add(enderQuarryUpgradeKey(EnderQuarryUpgradeType.SPEED_THREE.id), "Speed III")
+			add(enderQuarryUpgradeKey(EnderQuarryUpgradeType.WORLD_HOLE.id), "World Hole")
 
 			add(JADE_CONFIG_ENDER_QUARRY, "Ender Quarry")
 			add(JADE_CONFIG_QUANTUM_QUARRY, "Quantum Quarry")
@@ -246,6 +260,8 @@ object ModMenuLang {
 			add(FILING_CABINET_STATUS_EMPTY, "Empty (0 / %s)")
 		}
 	}
+
+	fun enderQuarryUpgradeKey(id: String): String = "menu.excessive_utilities.ender_quarry.upgrade.${id.lowercase()}"
 
 	fun biomeTagLangKey(tag: TagKey<Biome>): String {
 		val location = tag.location

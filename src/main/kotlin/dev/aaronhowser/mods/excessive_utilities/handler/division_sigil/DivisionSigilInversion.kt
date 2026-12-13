@@ -1,7 +1,6 @@
 package dev.aaronhowser.mods.excessive_utilities.handler.division_sigil
 
 import dev.aaronhowser.mods.aaron.actor.LevelActor.Companion.addLevelActor
-import dev.aaronhowser.mods.aaron.misc.AaronExtensions.getDirectionName
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.getFirstItemStack
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isClientSide
@@ -162,7 +161,7 @@ object DivisionSigilInversion {
 			)
 
 			if (itemHandler == null) {
-				messages += ModMessageLang.INVERSION_MISSING_CHEST.toComponent(direction.getDirectionName())
+				messages += ModMessageLang.INVERSION_MISSING_CHEST.toComponent(ModMessageLang.directionKey(direction).toComponent())
 			}
 		}
 	}
@@ -251,7 +250,7 @@ object DivisionSigilInversion {
 				messages += ModMessageLang.INVERSION_MISSING_ITEMS.toComponent(
 					requiredUniqueCount,
 					itemTag.location.toString(),
-					direction.getDirectionName(),
+					ModMessageLang.directionKey(direction).toComponent(),
 					count
 				)
 			}

@@ -2,9 +2,11 @@ package dev.aaronhowser.mods.excessive_utilities.compatibility.jade
 
 import dev.aaronhowser.mods.excessive_utilities.ExcessiveUtilities
 import dev.aaronhowser.mods.excessive_utilities.block_entity.EnderQuarryBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMenuLang
 import net.minecraft.ChatFormatting
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.ComponentUtils
 import net.minecraft.resources.ResourceLocation
 import snownee.jade.api.BlockAccessor
 import snownee.jade.api.IBlockComponentProvider
@@ -84,8 +86,12 @@ object EnderQuarryProvider : IBlockComponentProvider, IServerDataProvider<BlockA
 		if (data.contains("Upgrades")) {
 			val upgrades = data.getString("Upgrades")
 			if (upgrades.isNotEmpty()) {
+				// The server sends title-cased upgrade IDs separated by commas.
+				val names = ComponentUtils.formatList(upgrades.split(", ")) { name ->
+					Component.translatableWithFallback(ModMenuLang.enderQuarryUpgradeKey(name.replace(' ', '_')), name)
+				}
 				tooltip.add(
-					Component.translatable("jade.excessive_utilities.ender_quarry.upgrades", upgrades)
+					Component.translatable(ModMenuLang.JADE_ENDER_QUARRY_UPGRADES, names)
 						.withStyle(ChatFormatting.LIGHT_PURPLE)
 				)
 			}

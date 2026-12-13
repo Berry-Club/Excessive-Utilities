@@ -1,0 +1,41 @@
+---
+title: Nós de Transferência Planos
+id:
+  - excessive_utilities:flat_transfer_node_items
+  - excessive_utilities:flat_transfer_node_fluids
+icon: excessive_utilities:flat_transfer_node_items
+type: item
+infobox:
+  title: Nós de Transferência Planos
+  tabs:
+    - name: Nós de Transferência Planos
+      display:
+        - excessive_utilities:item/flat_transfer_node_items
+        - excessive_utilities:item/flat_transfer_node_fluids
+---
+
+Há dois tipos de **Nós de Transferência Planos**, um para itens e outro para fluidos. Eles funcionam de forma parecida com os [Nós de Transferência](@excessive_utilities:item_transfer_node) comuns e fazem a transferência diretamente entre blocos vizinhos.
+
+Com o Nó de Transferência Plano na mão, clique com o botão direito em um bloco para instalar o nó. Ele retira itens ou fluidos desse bloco e os envia ao bloco vizinho para o qual está apontado.
+
+<Callout>
+Ao instalar um nó plano, lembre-se de que ele é uma entidade comum, e não uma entidade de bloco!
+	</Callout>
+
+Para abrir o menu do nó, segure um item com a marcação `#excessive_utilities:interact_with_flat_transfer_nodes` e clique com o botão direito na *face do bloco* em que o nó está instalado. No menu, você pode inserir um [Filtro de Itens](@excessive_utilities:item_filter) ou um [Filtro de Fluidos](@excessive_utilities:fluid_filter). Clique com o botão esquerdo para soltar o nó do bloco.
+
+Se o bloco de suporte quebrar, o nó também cai.
+
+## Configuração
+
+Por padrão, os seguintes itens e grupos têm essa marcação.
+
+- `#c:tools/wrench`
+- `excessive_utilities:pipe_wrench`
+- `excessive_utilities:flat_transfer_node_items`
+- `excessive_utilities:flat_transfer_node_fluids`
+
+## Receitas
+
+<ProjectRecipe id="excessive_utilities:flat_transfer_node_items" />
+<ProjectRecipe id="excessive_utilities:flat_transfer_node_fluids" />

@@ -1,0 +1,19 @@
+---
+title: Gerador Culinário
+id: excessive_utilities:culinary_generator
+related_items: [excessive_utilities:culinary_generator]
+type: block
+---
+
+O **Gerador Culinário** queima alimentos para gerar FE. Quanto melhor o alimento, mais energia ele produz.
+
+Para calcular o total de FE, multiplique o valor nutritivo pela saturação e por 8.000 (`nutrition * saturation * 8000`).
+A produção por tick equivale a oito vezes o valor nutritivo (`nutrition * 8`).
+
+Se o total passar de 64.000 FE ou a produção por tick passar de 64 FE, o gerador reduz o valor que ultrapassou o limite. Por exemplo, 80.000 FE viram 40.000 FE.
+
+## Configuração
+
+Por enquanto, o Gerador Culinário não tem opções de configuração.
+
+<PrefabObtaining/>

@@ -1,0 +1,32 @@
+# Dívida de alma
+
+O saldo de [Fragmentos de Alma](@excessive_utilities:soul_fragment) do seu personagem começa em zero e pode ficar positivo ou negativo.
+
+- Você tem um **excedente de alma** quando absorve mais fragmentos do que extrai.
+- Você tem uma **dívida de alma** quando extrai mais fragmentos do que absorve.
+
+Cada ponto desse saldo altera sua vida máxima de acordo com a opção **Vida por Fragmento de Alma** do servidor. O valor padrão é de **2 pontos de vida**, ou um coração.
+
+## Fragmentos de Alma
+
+É muito raro uma entidade deixar cair um Fragmento de Alma. A chance básica é de cerca de **1 em 43 milhões**. Ao derrotar uma entidade com a [Kikoku](@excessive_utilities:kikoku), você ganha uma segunda chance independente, de cerca de **1 em 4,3 milhões**.
+
+Ao usar um Fragmento de Alma, você o absorve e soma 1 ao saldo. Na configuração padrão, isso acrescenta um coração à sua vida máxima.
+
+A descrição do item mostra sua dívida ou seu excedente de alma e quanto isso altera sua vida máxima.
+
+## Como extrair fragmentos
+
+Use uma [Espada Etérea](@excessive_utilities:etheric_sword) para extrair um fragmento da própria alma. Se a extração der certo, você receberá um Fragmento de Alma e seu saldo diminuirá em 1.
+
+A espada não extrai o fragmento se isso reduzir sua vida máxima a zero ou menos.
+
+## O que acontece ao morrer
+
+A configuração do servidor determina o que acontece com sua dívida ou seu excedente de alma após a morte.
+
+| Opção | Efeito |
+| --- | --- |
+| `KEEP` | Mantém o saldo, seja positivo ou negativo. É a opção padrão. |
+| `RESET` | Zera o saldo ao morrer. |
+| `REMOVE_NEGATIVE` | Mantém o excedente e elimina a dívida. |

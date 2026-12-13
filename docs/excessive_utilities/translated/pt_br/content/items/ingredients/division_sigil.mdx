@@ -1,0 +1,69 @@
+---
+title: Selo da Divisão
+id: excessive_utilities:division_sigil
+related_items: [excessive_utilities:division_sigil]
+type: item
+---
+
+O **Selo da Divisão** serve para fabricar [Lingotes Instáveis](@excessive_utilities:unstable_ingot). Antes da inversão, o selo comporta até 256 cargas. O ritual de ativação repõe essas cargas. Já o ritual de inversão é bem mais trabalhoso, mas transforma o selo em um **Selo da Pseudoinversão**, com usos ilimitados.
+
+Para conferir a montagem de qualquer um dos rituais, use um selo ainda não invertido no bloco central da estrutura. Ele indica se está tudo pronto e, quando possível, mostra onde falta alguma coisa.
+
+## Ritual de ativação
+
+Escolha um bioma da Superfície. Coloque uma Mesa de Encantamentos no centro da estrutura, como mostra a imagem.
+
+<Asset location="excessive_utilities:wiki/division_sigil_activation" width={768} alt="Mesa de Encantamentos cercada por um anel de Pó de Redstone para o ritual de ativação do Selo da Divisão" />
+
+- Deixe o céu livre acima da Mesa de Encantamentos.
+- Coloque Pó de Redstone nos oito blocos ao redor da mesa, na mesma altura.
+- Logo abaixo da mesa, faça uma plataforma de 11×11 blocos sem buracos. Use blocos com a marcação `#minecraft:dirt`.
+- No espaço logo acima da mesa, a luz emitida por blocos deve ficar no nível 7 ou menos.
+- Faça o ritual por volta da meia-noite, entre os ticks 17.500 e 18.500 do dia no Minecraft.
+
+Com tudo no lugar, mate uma criatura perto da Mesa de Encantamentos. O Selo da Divisão com menos cargas no seu inventário será ativado e recarregado até atingir 256 usos. O bloco sob a mesa também se transformará em [Terra Amaldiçoada](@excessive_utilities:cursed_earth), que começará a se espalhar pela plataforma de terra na mesma hora.
+
+Só quem der o golpe final terá um selo ativado.
+
+## Ritual de inversão
+
+Escolha um bioma do End. Coloque um Sinalizador no centro e monte a estrutura de 9×9 na mesma altura. No diagrama, `◼` representa Pó de Redstone, `◻` representa Linha e `B` representa o Sinalizador. O sul fica no alto e o leste, à esquerda.
+
+<Asset location="excessive_utilities:wiki/division_sigil_inversion" width={768} alt="Estrutura completa para o ritual de inversão do Selo da Divisão, com um Sinalizador, Pó de Redstone, Linha e quatro baús" />
+
+*Estrutura pronta para o ritual de inversão. A lã colorida sob o Pó de Redstone e a Linha serve apenas para destacar o desenho.*
+
+```
+◼◻◻◻◻◻◻◻◻
+◼◻◼◼◼◼◼◼◼
+◼◻◼◻◻◻◻◻◼
+◼◻◼◻◼◼◼◻◼
+◼◻◼◻B◻◼◻◼
+◼◻◼◼◼◻◼◻◼
+◼◻◻◻◻◻◼◻◼
+◼◼◼◼◼◼◼◻◼
+◻◻◻◻◻◻◻◻◼
+```
+
+Coloque um recipiente com inventário a cinco blocos do Sinalizador em cada direção cardeal. O inventário deve ser acessível pelo lado voltado para o Sinalizador. Distribua os ingredientes da seguinte forma.
+
+- **Norte — Filhos do Fogo** — 12 itens diferentes. Por padrão, valem pedras, vidro, terracota, carvão, lingotes de metal, alimentos cozidos, tijolos, pão e corante verde.
+- **Sul — Dádivas da Terra** — 12 itens diferentes. Por padrão, valem terra, areia, cascalho, minérios da Superfície, obsidiana, blocos de grama e argila.
+- **Leste — Descendentes da Água** — 12 itens ao todo. Por padrão, valem poções. Aqui conta a quantidade total, mesmo que os itens se repitam.
+- **Oeste — Especiarias do Ar** — 12 itens diferentes. Por padrão, valem discos de música.
+
+As marcações dos pacotes de dados definem quais ingredientes valem em cada direção. Essas listas podem variar de um modpack para outro. Consulte [Marcações dos pacotes de dados]($devs/datapack_tags) para ver os identificadores.
+
+Com a estrutura pronta, leve no inventário um Selo da Divisão ainda não invertido e mate um Golem de Ferro perto do Sinalizador para começar o ritual.
+
+## Como sobreviver à inversão
+
+O ritual invoca ondas de monstros amaldiçoados perto de quem o iniciou. Eles se movem mais rápido, causam mais dano e perseguem os jogadores por perto. Na configuração padrão, é preciso matar 100 monstros invocados pelo ritual para concluí-lo.
+
+Quem iniciou o ritual precisa sobreviver e permanecer no End, dentro da ampla área do ritual. Sair da área ou morrer encerra o ritual sem inverter o selo. Quando o ritual termina, os monstros amaldiçoados que sobraram desaparecem.
+
+Se o ritual der certo, um Selo da Divisão ainda não invertido se transformará em um Selo da Pseudoinversão no inventário de cada jogador que estiver na área e tiver um selo válido.
+
+Nas configurações do servidor, é possível ajustar o intervalo entre as ondas, o número de monstros por onda, o limite de monstros do ritual vivos ao mesmo tempo e a quantidade de abates exigida.
+
+<PrefabObtaining/>

@@ -1,0 +1,10 @@
+{
+	"speed_upgrades.mdx": "Aprimoramentos de Velocidade",
+	"stack_upgrade.mdx": "Aprimoramento de Pilha",
+	"pseudo_round_robin_upgrade.mdx": "Aprimoramento de Alternância Parcial",
+	"depth_first_search_upgrade.mdx": "Aprimoramento de Busca em Profundidade",
+	"breadth_first_search_upgrade.mdx": "Aprimoramento de Busca em Largura",
+	"world_interaction_upgrade.mdx": "Aprimoramento de Interação com o Mundo",
+	"ender_transmitter_and_receiver.mdx": "Transmissor e Receptor de Ender",
+	"creative_upgrade.mdx": "Aprimoramento Criativo"
+}

@@ -1,6 +1,8 @@
 package dev.aaronhowser.mods.excessive_utilities.item
 
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.tell
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toComponent
+import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMessageLang
 import dev.aaronhowser.mods.excessive_utilities.handler.grid_power.GridPowerHandler
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
@@ -26,7 +28,7 @@ class PowerManagerItem(properties: Properties) : Item(properties) {
 
 			val producers = handler.getProducers(player.uuid)
 			if (producers.isNotEmpty()) {
-				player.tell("Producers:")
+				player.tell(ModMessageLang.POWER_MANAGER_PRODUCERS.toComponent())
 				for (producer in producers) {
 					val component = Component.literal("- ")
 						.append(producer.getDisplayName())
@@ -39,7 +41,7 @@ class PowerManagerItem(properties: Properties) : Item(properties) {
 
 			val consumers = handler.getConsumers(player.uuid)
 			if (consumers.isNotEmpty()) {
-				player.tell("Consumers:")
+				player.tell(ModMessageLang.POWER_MANAGER_CONSUMERS.toComponent())
 				for (consumer in consumers) {
 					val component = Component.literal("- ")
 						.append(consumer.getDisplayName())
@@ -51,7 +53,7 @@ class PowerManagerItem(properties: Properties) : Item(properties) {
 			}
 
 			if (producers.isEmpty() && consumers.isEmpty()) {
-				player.tell("No producers or consumers found.")
+				player.tell(ModMessageLang.POWER_MANAGER_EMPTY.toComponent())
 			}
 
 		}
