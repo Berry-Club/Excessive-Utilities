@@ -2,9 +2,14 @@ package dev.aaronhowser.mods.excessive_utilities.block
 
 import dev.aaronhowser.mods.aaron.block.SimpleContainerBlock
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.tell
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toComponent
 import dev.aaronhowser.mods.excessive_utilities.block_entity.EnderQuarryBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMenuLang
+import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMessageLang
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
 import net.minecraft.core.BlockPos
+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.ComponentUtils
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.StringRepresentable
 import net.minecraft.world.InteractionResult
@@ -61,21 +66,23 @@ class EnderQuarryBlock : SimpleContainerBlock(Properties.ofFullCopy(Blocks.OBSID
 
 		val be = level.getBlockEntity(pos)
 		if (level is ServerLevel && be is EnderQuarryBlockEntity) {
-			player.tell("Status: ${be.getStatusSummary()}")
-			player.tell("Min Position: ${be.minBoundary ?: "Not Set"}")
-			player.tell("Max Position: ${be.maxBoundary ?: "Not Set"}")
+			val notSet = ModMessageLang.ENDER_QUARRY_NOT_SET.toComponent()
+			player.tell(Component.translatable("jade.excessive_utilities.ender_quarry.status.${be.lastStatusReason.id}"))
+			player.tell(ModMessageLang.ENDER_QUARRY_MIN.toComponent(be.minBoundary?.toShortString() ?: notSet))
+			player.tell(ModMessageLang.ENDER_QUARRY_MAX.toComponent(be.maxBoundary?.toShortString() ?: notSet))
 			val target = be.targetPos
 			if (target != null) {
-				player.tell("Mining Target: ${target.x}, ${target.y}, ${target.z}")
+				player.tell(ModMenuLang.JADE_ENDER_QUARRY_TARGET.toComponent(target.x, target.y, target.z))
 			}
 
 			val upgrades = be.getUpgrades()
 			if (upgrades.isNotEmpty()) {
-				player.tell("Upgrades: ${upgrades.joinToString(", ")}")
+				val names = ComponentUtils.formatList(upgrades) { ModMenuLang.enderQuarryUpgradeKey(it.id).toComponent() }
+				player.tell(ModMenuLang.JADE_ENDER_QUARRY_UPGRADES.toComponent(names))
 			}
 			val buffered = be.getBufferedItemCount()
 			if (buffered > 0) {
-				player.tell("Output Buffer: $buffered item(s) waiting for inventory")
+				player.tell(ModMessageLang.ENDER_QUARRY_BUFFERED.toComponent(buffered))
 			}
 		}
 

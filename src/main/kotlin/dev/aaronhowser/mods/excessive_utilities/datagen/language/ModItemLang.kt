@@ -20,6 +20,9 @@ object ModItemLang {
 	const val OPINIUM_CORE_INSPIRING = "item.excessive_utilities.opinium_core.inspiring"
 	const val OPINIUM_CORE_PERFECTED = "item.excessive_utilities.opinium_core.perfected"
 
+	const val OPINIUM_CORE_TEST = "item.excessive_utilities.opinium_core.test"
+	const val OPINIUM_CORE_TEST_CENTER = "item.excessive_utilities.opinium_core.test_center"
+
 	const val MOBIUS_INGOT = "item.excessive_utilities.mobius_ingot"
 	const val PSEUDO_INVERSION_SIGIL = "item.excessive_utilities.pseudo_inversion_sigil"
 
@@ -123,6 +126,8 @@ object ModItemLang {
 			add(OPINIUM_CORE_AMAZING, "Opinium Core (Amazing)")
 			add(OPINIUM_CORE_INSPIRING, "Opinium Core (Inspiring)")
 			add(OPINIUM_CORE_PERFECTED, "Opinium Core (Perfected)")
+			add(OPINIUM_CORE_TEST, "Test Opinium Core Please Ignore")
+			add(OPINIUM_CORE_TEST_CENTER, "Haha")
 
 			fun potion(
 				potionName: String,

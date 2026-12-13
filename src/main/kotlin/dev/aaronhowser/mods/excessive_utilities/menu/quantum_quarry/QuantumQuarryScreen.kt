@@ -2,7 +2,9 @@ package dev.aaronhowser.mods.excessive_utilities.menu.quantum_quarry
 
 import dev.aaronhowser.mods.aaron.client.AaronClientUtil
 import dev.aaronhowser.mods.aaron.menu.textures.ScreenBackground
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toComponent
 import dev.aaronhowser.mods.excessive_utilities.ExcessiveUtilities
+import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMenuLang
 import dev.aaronhowser.mods.excessive_utilities.menu.ExcessiveUtilitiesScreen
 import dev.aaronhowser.mods.excessive_utilities.menu.base.components.EnergyBar
 import net.minecraft.client.gui.GuiGraphics
@@ -100,7 +102,7 @@ class QuantumQuarryScreen(
 
 		guiGraphics.drawString(
 			font,
-			Component.literal("$minedString mined"),
+			ModMenuLang.QUANTUM_QUARRY_MINED.toComponent(minedString),
 			35,
 			60,
 			4210752,

@@ -13,7 +13,6 @@ import dev.aaronhowser.mods.excessive_utilities.item.BiomeMarkerItem
 import dev.aaronhowser.mods.excessive_utilities.item.SunCrystalItem
 import dev.aaronhowser.mods.excessive_utilities.item.component.OpiniumCoreContentsComponent
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.network.chat.Component
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.CreativeModeTab
 import net.minecraft.world.item.Item
@@ -55,14 +54,14 @@ object ModCreativeModeTabs {
 						var funnyTier = OpiniumCoreContentsComponent(
 							Items.NETHERITE_BLOCK.defaultInstance,
 							Items.DIAMOND_BLOCK.defaultInstance,
-							Component.literal("Haha")
+							ModItemLang.OPINIUM_CORE_TEST_CENTER.toComponent()
 						)
 
 						for (i in 0 until 2) {
 							funnyTier = OpiniumCoreContentsComponent(
 								funnyTier.getStack(),
 								funnyTier.getStack(),
-								Component.literal("Test Opinium Core Please Ignore")
+								ModItemLang.OPINIUM_CORE_TEST.toComponent()
 							)
 						}
 

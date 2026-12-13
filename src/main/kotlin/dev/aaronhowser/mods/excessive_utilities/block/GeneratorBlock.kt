@@ -2,15 +2,18 @@ package dev.aaronhowser.mods.excessive_utilities.block
 
 import dev.aaronhowser.mods.aaron.block.SimpleContainerBlock
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.tell
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toComponent
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.generator.GeneratorBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.generator.GeneratorType
 import dev.aaronhowser.mods.excessive_utilities.block_entity.generator.ItemAndFluidInputDataDrivenGeneratorBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.generator.MagmaticGeneratorBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.generator.RainbowGeneratorBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMessageLang
 import dev.aaronhowser.mods.excessive_utilities.handler.rainbow_generator.RainbowGeneratorHandler
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.ComponentUtils
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
@@ -94,28 +97,16 @@ class GeneratorBlock(
 				if (level is ServerLevel) {
 					val handler = RainbowGeneratorHandler.get(level).getGeneratorNetwork(player)
 
-					val allTypes = GeneratorType.NON_RAINBOW
 					val activeTypes = handler.getActiveGeneratorTypes()
+					val (active, inactive) = GeneratorType.NON_RAINBOW.partition { it in activeTypes }
 
-					val yesComponent = Component.literal("Active: ")
-					val noComponent = Component.literal("Inactive: ")
-
-					var anyActive = false
-					var anyInactive = false
-
-					for (type in allTypes) {
-						if (type in activeTypes) {
-							anyActive = true
-							yesComponent.append("${type.name}, ")
-						} else {
-							anyInactive = true
-							noComponent.append("${type.name}, ")
-						}
+					fun names(types: List<GeneratorType>) = ComponentUtils.formatList(types) {
+						Component.translatable("block.excessive_utilities.${it.name.lowercase()}_generator")
 					}
 
-					player.tell(Component.literal("Rainbow Generator Status: "))
-					if (anyActive) player.tell(yesComponent)
-					if (anyInactive) player.tell(noComponent)
+					player.tell(ModMessageLang.RAINBOW_GENERATOR_STATUS.toComponent())
+					if (active.isNotEmpty()) player.tell(ModMessageLang.RAINBOW_GENERATOR_ACTIVE.toComponent(names(active)))
+					if (inactive.isNotEmpty()) player.tell(ModMessageLang.RAINBOW_GENERATOR_INACTIVE.toComponent(names(inactive)))
 				}
 
 				return InteractionResult.sidedSuccess(level.isClientSide)
