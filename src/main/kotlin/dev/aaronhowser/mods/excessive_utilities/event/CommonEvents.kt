@@ -490,6 +490,11 @@ object CommonEvents {
 	}
 
 	@SubscribeEvent
+	fun onGetProjectile(event: LivingGetProjectileEvent) {
+		CompoundBowItem.handleGetProjectile(event)
+	}
+
+	@SubscribeEvent
 	fun onItemCrafted(event: PlayerEvent.ItemCraftedEvent) {
 		UnstableIngotItem.handleCraftEvent(event)
 	}

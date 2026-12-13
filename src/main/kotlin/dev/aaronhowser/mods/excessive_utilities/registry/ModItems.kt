@@ -143,7 +143,7 @@ object ModItems : AaronItemRegistry() {
 	val LUX_SABER =
 		basic("lux_saber")
 	val COMPOUND_BOW: DeferredItem<CompoundBowItem> =
-		register("compound_bow", ::CompoundBowItem)
+		register("compound_bow", ::CompoundBowItem, CompoundBowItem.DEFAULT_PROPERTIES)
 	val MAGICAL_BOOMERANG: DeferredItem<MagicalBoomerangItem> =
 		register("magical_boomerang", ::MagicalBoomerangItem, PROPERTIES_SINGLE_STACK)
 
