@@ -13,13 +13,17 @@ class GridGroupManager(
 	private val groupUuidByPlayer: MutableMap<UUID, UUID> = mutableMapOf()
 	private val invitations: MutableMap<UUID, UUID> = mutableMapOf()
 
+	fun getGroup(playerUuid: UUID): GridGroup? {
+		val groupUuid = groupUuidByPlayer[playerUuid] ?: return null
+		return groups[groupUuid]
+	}
+
 	fun getEffectiveGridUuid(playerUuid: UUID): UUID {
 		return groupUuidByPlayer[playerUuid] ?: playerUuid
 	}
 
 	fun getMemberUuids(playerUuid: UUID): Set<UUID> {
-		val groupUuid = groupUuidByPlayer[playerUuid] ?: return setOf(playerUuid)
-		val group = groups[groupUuid] ?: return setOf(playerUuid)
+		val group = getGroup(playerUuid) ?: return setOf(playerUuid)
 		return group.memberUuids
 	}
 

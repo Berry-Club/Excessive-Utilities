@@ -10,10 +10,12 @@ import java.util.*
 
 class GridPowerHandler : SavedData() {
 
-	private val playerGridTracker = PlayerGridTracker()
+	private val playerGridTracker = PlayerGridTracker(::invalidateGridPowerCache)
 	private val gridGroupManager = GridGroupManager(::setDirty)
 	private val gridPowerByGridUuid: MutableMap<UUID, GridPowerSnapshot> = mutableMapOf()
 	private val lastGridPowerByPlayer: MutableMap<UUID, GridPowerSnapshot> = mutableMapOf()
+	private val representativePlayerByGridUuid: MutableMap<UUID, UUID> = mutableMapOf()
+	private val onlineUuids: MutableSet<UUID> = mutableSetOf()
 
 	fun getPlayerGrid(player: Player): PlayerGrid {
 		return getPlayerGrid(player.uuid)
@@ -55,14 +57,30 @@ class GridPowerHandler : SavedData() {
 		return calculatedGridPower
 	}
 
-	private fun calculateGridPower(playerUuid: UUID): GridPowerSnapshot {
+	private fun calculateGridPower(
+		playerUuid: UUID,
+		previous: GridPowerSnapshot? = null
+	): GridPowerSnapshot {
 		var capacity = 0.0
 		var usage = 0.0
 
-		for (memberUuid in gridGroupManager.getMemberUuids(playerUuid)) {
-			val grid = playerGridTracker.get(memberUuid) ?: continue
-			capacity += grid.getCapacity()
-			usage += grid.getUsage()
+		val group = gridGroupManager.getGroup(playerUuid)
+		if (group == null) {
+			val grid = playerGridTracker.get(playerUuid)
+			if (grid != null) {
+				capacity = grid.getCapacity()
+				usage = grid.getUsage()
+			}
+		} else {
+			for (memberUuid in group.memberUuids) {
+				val grid = playerGridTracker.get(memberUuid) ?: continue
+				capacity += grid.getCapacity()
+				usage += grid.getUsage()
+			}
+		}
+
+		if (previous != null && previous.capacity == capacity && previous.usage == usage) {
+			return previous
 		}
 
 		return GridPowerSnapshot(capacity, usage)
@@ -113,13 +131,13 @@ class GridPowerHandler : SavedData() {
 	fun tick(level: ServerLevel) {
 		playerGridTracker.tick()
 
-		val representativePlayerByGridUuid = mutableMapOf<UUID, UUID>()
+		representativePlayerByGridUuid.clear()
 		for (playerUuid in playerGridTracker.getOwnerUuids()) {
 			val gridUuid = gridGroupManager.getEffectiveGridUuid(playerUuid)
 			representativePlayerByGridUuid.putIfAbsent(gridUuid, playerUuid)
 		}
 
-		val onlineUuids = mutableSetOf<UUID>()
+		onlineUuids.clear()
 		for (player in level.server.playerList.players) {
 			onlineUuids.add(player.uuid)
 
@@ -129,7 +147,11 @@ class GridPowerHandler : SavedData() {
 
 		gridPowerByGridUuid.keys.retainAll(representativePlayerByGridUuid.keys)
 		for ((gridUuid, playerUuid) in representativePlayerByGridUuid) {
-			gridPowerByGridUuid[gridUuid] = calculateGridPower(playerUuid)
+			val previous = gridPowerByGridUuid[gridUuid]
+			val snapshot = calculateGridPower(playerUuid, previous)
+			if (snapshot !== previous) {
+				gridPowerByGridUuid[gridUuid] = snapshot
+			}
 		}
 
 		for (playerUuid in onlineUuids) {
@@ -139,6 +161,13 @@ class GridPowerHandler : SavedData() {
 		}
 
 		lastGridPowerByPlayer.keys.retainAll(onlineUuids)
+		representativePlayerByGridUuid.clear()
+		onlineUuids.clear()
+	}
+
+	private fun invalidateGridPowerCache(playerUuid: UUID) {
+		val gridUuid = gridGroupManager.getEffectiveGridUuid(playerUuid)
+		gridPowerByGridUuid.remove(gridUuid)
 	}
 
 	private fun clearGridPowerCacheIfSuccessful(result: GridGroupResult) {
@@ -167,6 +196,8 @@ class GridPowerHandler : SavedData() {
 	companion object {
 		const val SAVED_DATA_NAME = "eu_grid_power_handler"
 
+		private val FACTORY = Factory(::GridPowerHandler, ::load)
+
 		private fun load(tag: CompoundTag, provider: HolderLookup.Provider): GridPowerHandler {
 			val handler = GridPowerHandler()
 			handler.gridGroupManager.load(tag)
@@ -179,8 +210,7 @@ class GridPowerHandler : SavedData() {
 			}
 
 			val storage = level.dataStorage
-			val factory = Factory(::GridPowerHandler, ::load)
-			return storage.computeIfAbsent(factory, SAVED_DATA_NAME)
+			return storage.computeIfAbsent(FACTORY, SAVED_DATA_NAME)
 		}
 	}
 }

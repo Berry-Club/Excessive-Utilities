@@ -2,12 +2,16 @@ package dev.aaronhowser.mods.excessive_utilities.handler.grid_power
 
 import java.util.*
 
-class PlayerGridTracker {
+class PlayerGridTracker @JvmOverloads constructor(
+	private val onGridChanged: (UUID) -> Unit = {}
+) {
 
 	private val playerGrids: MutableMap<UUID, PlayerGrid> = mutableMapOf()
 
 	fun getOrCreate(playerUuid: UUID): PlayerGrid {
-		return playerGrids.getOrPut(playerUuid) { PlayerGrid(playerUuid) }
+		return playerGrids.getOrPut(playerUuid) {
+			PlayerGrid(playerUuid) { onGridChanged(playerUuid) }
+		}
 	}
 
 	fun get(playerUuid: UUID): PlayerGrid? {
