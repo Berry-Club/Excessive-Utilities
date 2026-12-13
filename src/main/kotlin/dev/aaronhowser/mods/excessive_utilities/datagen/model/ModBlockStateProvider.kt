@@ -2338,7 +2338,7 @@ class ModBlockStateProvider(
 					}
 
 					fb.texture(texture)
-					fb.cullface(dir)
+					if (dir == Direction.DOWN) fb.cullface(dir)
 				}
 			}
 
@@ -2350,14 +2350,13 @@ class ModBlockStateProvider(
 				allFacesExcept(
 					{ dir, fb ->
 						val texture = when (dir) {
-							Direction.UP -> "#top"
-							Direction.DOWN -> "#bottom"
+							Direction.UP, Direction.DOWN -> "#top"
 							Direction.NORTH -> "#front"
 							else -> "#side"
 						}
 
 						fb.texture(texture)
-						fb.cullface(dir)
+						if (dir == Direction.NORTH) fb.cullface(dir)
 					},
 					setOf(Direction.SOUTH)
 				)
