@@ -1,5 +1,6 @@
 package dev.aaronhowser.mods.excessive_utilities.event
 
+import dev.aaronhowser.mods.aaron.fake_player.BetterFakePlayerFactory
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.excessive_utilities.ExcessiveUtilities
 import dev.aaronhowser.mods.excessive_utilities.actor.InversionRitualActor
@@ -36,6 +37,7 @@ import dev.aaronhowser.mods.excessive_utilities.registry.*
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.item.ItemEntity
@@ -60,6 +62,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent
 import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent
 import net.neoforged.neoforge.event.level.BlockDropsEvent
 import net.neoforged.neoforge.event.level.BlockEvent
+import net.neoforged.neoforge.event.level.LevelEvent
 import net.neoforged.neoforge.event.tick.EntityTickEvent
 import net.neoforged.neoforge.event.tick.PlayerTickEvent
 import net.neoforged.neoforge.event.tick.ServerTickEvent
@@ -545,6 +548,14 @@ object CommonEvents {
 			if (!event.has(type, ModAttributes.SOUL_RENDING)) {
 				event.add(type, ModAttributes.SOUL_RENDING)
 			}
+		}
+	}
+
+	@SubscribeEvent
+	fun onLevelUnload(event: LevelEvent.Unload) {
+		val level = event.level
+		if (level is ServerLevel) {
+			BetterFakePlayerFactory.unloadLevel(level)
 		}
 	}
 
