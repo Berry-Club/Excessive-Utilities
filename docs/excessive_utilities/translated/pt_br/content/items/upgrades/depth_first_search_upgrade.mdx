@@ -1,0 +1,22 @@
+---
+title: Aprimoramento de Busca em Profundidade
+id: excessive_utilities:depth_first_search_upgrade
+related_items: [excessive_utilities:depth_first_search_upgrade]
+type: item
+---
+
+Instale o **Aprimoramento de Busca em Profundidade** nos [Nós de Transferência e de Extração](@excessive_utilities:item_transfer_node) para mudar a forma como o Ping (sinal de busca) percorre uma rede de Tubos de Transferência com ramificações.
+
+Normalmente, o Ping escolhe um caminho aleatório em cada bifurcação. Se chegar a um beco sem saída, ele volta ao nó e começa uma nova busca.
+
+Com o aprimoramento, o Ping guarda o caminho percorrido. Ao chegar a um beco sem saída, ele volta à última bifurcação e escolhe ao acaso um ramal que ainda não explorou. O processo se repete até que o Ping tenha percorrido todos os ramais acessíveis. Só então ele volta ao nó e recomeça.
+
+A busca em profundidade é útil em redes com muitas ramificações. Ela permite explorar toda a rede sem perder o progresso a cada beco sem saída.
+
+O Nó de Transferência também reinicia a busca quando seu armazenamento interno fica vazio. O [Aprimoramento de Alternância Parcial](@excessive_utilities:pseudo_round_robin_upgrade) evita esse reinício.
+
+O aprimoramento só muda a ordem de visita aos tubos. A velocidade de transferência e a quantidade transferida por operação continuam as mesmas.
+
+Cada nó aceita apenas um Aprimoramento de Busca em Profundidade. Ele é incompatível com o [Aprimoramento de Busca em Largura](@excessive_utilities:breadth_first_search_upgrade).
+
+<PrefabObtaining/>

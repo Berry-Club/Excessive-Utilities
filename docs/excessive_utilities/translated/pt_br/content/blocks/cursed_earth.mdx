@@ -1,0 +1,36 @@
+---
+title: Terra Amaldiçoada
+id: excessive_utilities:cursed_earth
+related_items: [excessive_utilities:cursed_earth]
+type: block
+---
+
+A **Terra Amaldiçoada** se espalha pela terra ao redor e gera criaturas hostis rapidamente em locais escuros. É ótima para montar uma fazenda de monstros, mas pode ficar perigosa se sair do controle.
+
+Use uma [Gota do Mal](@excessive_utilities:drop_of_evil) em um bloco de terra compatível para criar Terra Amaldiçoada. Ao ativar um [Selo da Divisão](@excessive_utilities:division_sigil), ela também aparece sob a Mesa de Encantamentos do ritual.
+
+## Propagação e iluminação
+
+Logo que surge, a Terra Amaldiçoada se espalha depressa. Depois, avança mais devagar, a cada atualização aleatória do bloco. Ela pode substituir blocos com a marcação `#excessive_utilities:cursed_earth_replaceable`, que por padrão inclui blocos de terra. O espaço acima do bloco de destino precisa estar livre. Se o nível de luz sobre ela passar de 4, a propagação normal é interrompida.
+
+Por padrão, o Fogo das Almas surge na Terra Amaldiçoada exposta ao céu durante o dia. As chamas se alastram depressa pela Terra Amaldiçoada ao redor e acabam transformando tudo de volta em Terra. Cubra a área antes de converter uma plataforma grande e mantenha o fogo comum longe dela, a menos que queira removê-la.
+
+## Criaturas amaldiçoadas
+
+Os monstros gerados diretamente pela Terra Amaldiçoada são **amaldiçoados**. Eles ficam quase pretos e soltam fumaça. Na configuração padrão, também se movem 20% mais rápido e causam 150% a mais de dano de ataque básico.
+
+<Asset location="excessive_utilities:wiki/cursed_mobs" width={768} />
+
+O [Gerador de Criaturas Perturbado](@excessive_utilities:resturbed_mob_spawner) também amaldiçoa as criaturas que gera. Operadores do servidor podem aplicar ou remover a maldição com o comando do mod para amaldiçoar entidades.
+
+A Terra Amaldiçoada segue a lista de monstros e as regras de geração do bioma local. Ela para de tentar gerar monstros quando a quantidade de monstros por perto atinge o limite configurado. Entidades com a marcação `#excessive_utilities:cursed_earth_blacklist` nunca são escolhidas.
+
+## Configuração
+
+Quem administra o servidor pode definir os seguintes ajustes.
+
+- Se a Terra Amaldiçoada pega fogo à luz do dia
+- Quantos monstros podem estar por perto antes que a geração seja interrompida
+- O raio de contagem desses monstros
+- Os bônus de dano de ataque e de velocidade de movimento das criaturas amaldiçoadas
+- Quanto mais graves ficam os sons das criaturas amaldiçoadas

@@ -1,0 +1,26 @@
+---
+title: Gerador de Criaturas Perturbado
+id: excessive_utilities:resturbed_mob_spawner
+related_items: [excessive_utilities:resturbed_mob_spawner]
+type: block
+---
+
+O **Gerador de Criaturas Perturbado** é uma versão portátil do Gerador de Criaturas comum que você pode controlar com redstone. Ele mantém o tipo de criatura e os dados de geração do bloco original. Assim, você pode levá-lo para onde quiser sem precisar reconstruir a fazenda em volta de outro gerador.
+
+## Como obter e transportar
+
+Use uma [Gota do Mal](@excessive_utilities:drop_of_evil) em um Gerador de Criaturas comum. O bloco original desaparece e deixa no lugar um Gerador de Criaturas Perturbado em forma de item. A descrição do item mostra qual criatura ele vai gerar.
+
+Depois da conversão, você pode usar uma picareta para coletar o próprio gerador. Os dados de geração ficam salvos no item e são restaurados quando você recoloca o bloco.
+
+## Geração de criaturas
+
+Sem sinal de redstone, o bloco funciona como um Gerador de Criaturas comum. É preciso haver um jogador dentro do alcance de ativação e espaço para a criatura aparecer. O gerador respeita os valores salvos de intervalo entre gerações, quantidade de criaturas por vez, limite de entidades próximas e raio de geração.
+
+Toda criatura gerada por um Gerador de Criaturas Perturbado é [amaldiçoada](@excessive_utilities:cursed_earth). Ela fica visivelmente mais escura e recebe bônus configuráveis de velocidade de movimento e dano de ataque. Consulte os valores padrão na seção **Criaturas amaldiçoadas** da página da Terra Amaldiçoada.
+
+## Controle por redstone
+
+Qualquer sinal de redstone de um bloco vizinho pausa o gerador. A criatura que aparece dentro dele para de girar, indicando que o gerador está desligado. Ao remover o sinal, a contagem para a próxima geração continua de onde parou.
+
+Uma alavanca basta para o controle manual. Com um circuito de redstone simples, você pode ligar a fazenda só quando precisar dos itens.

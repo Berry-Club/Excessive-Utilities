@@ -1,0 +1,17 @@
+# KubeJS
+
+O consumo de [GP]($players/grid_power) dos [Aprimoramentos de Velocidade](@excessive_utilities:speed_upgrade) é calculado pela fórmula abaixo.
+
+```kt
+stackSize * (122 + 4 * stackSize) / 126.0
+```
+
+Nas configurações do servidor, você pode multiplicar o resultado por um valor fixo. Se quiser reescrever a fórmula inteira, use o KubeJS.
+
+```js
+const $SpeedUpgradeItem = Java.loadClass('dev.aaronhowser.mods.excessive_utilities.item.SpeedUpgradeItem')
+
+$SpeedUpgradeItem.setGpCostCalculator(stackSize => stackSize * 10)
+```
+
+Neste exemplo, cada Aprimoramento de Velocidade na pilha custa 10 GP antes da aplicação do multiplicador do servidor.

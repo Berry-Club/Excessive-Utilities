@@ -1,0 +1,32 @@
+---
+title: Aprimoramento de Interação com o Mundo
+id: excessive_utilities:world_interaction_upgrade
+related_items: [excessive_utilities:world_interaction_upgrade]
+type: item
+---
+
+Instale o **Aprimoramento de Interação com o Mundo** nos [Nós de Transferência de Itens e de Fluidos](@excessive_utilities:item_transfer_node) para que eles interajam com os blocos e itens ao redor.
+
+## Nós de Transferência de Itens
+
+Se o nó não estiver apoiado em nenhum bloco, ele recolherá itens do chão e os guardará no armazenamento interno.
+
+Há várias receitas do tipo `excessive_utilities:world_interaction_item`. Os “ingredientes” dessas receitas são os estados dos seguintes blocos.
+
+- O bloco em que o nó está instalado
+- Os blocos ao redor dele
+- O bloco atrás dele
+
+Em um Pedregulho ao lado de fontes de Lava e de Água, o nó gera Pedregulho.
+
+Em uma Terra das Almas ao lado de Gelo Azul e de uma fonte de Lava, o nó gera Basalto.
+
+Em uma Pedra ao lado de uma fonte de Lava e com Água atrás dela, o nó gera Pedra.
+
+## Nós de Transferência de Fluidos
+
+Coloque o nó em uma fonte de Água que tenha pelo menos outras duas fontes de Água adjacentes. Ele se encherá de água continuamente.
+
+Essa é a única receita padrão do tipo `excessive_utilities:world_interaction_fluid`.
+
+<PrefabObtaining/>

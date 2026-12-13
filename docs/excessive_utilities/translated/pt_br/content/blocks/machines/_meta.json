@@ -1,0 +1,16 @@
+{
+	"machine_block.mdx": "Bloco de Máquina",
+	"crusher.mdx": "Triturador",
+	"enchanter.mdx": "Encantador",
+	"ender_flux_crystal.mdx": "Cristal de Fluxo de Ender",
+	"ender_quarry.mdx": "Pedreira de Ender",
+	"furnace.mdx": "Fornalha",
+	"mechanical_miner.mdx": "Minerador Mecânico",
+	"mechanical_user.mdx": "Usuário Mecânico",
+	"qed.mdx": "QED",
+	"quantum_quarry_actuator.mdx": "Atuador da Pedreira Quântica",
+	"quantum_quarry.mdx": "Pedreira Quântica",
+	"resonator.mdx": "Ressonador",
+	"wireless_fe_battery.mdx": "Bateria de FE sem Fio",
+	"wireless_fe_transmitter.mdx": "Transmissor de FE sem Fio"
+}

@@ -1,0 +1,83 @@
+# Energia da Rede
+
+A Energia da Rede, ou **GP**, é a capacidade de energia que cada jogador tem à disposição. Ela não passa por cabos nem fica armazenada em baterias. Cada bloco ou item pertence a um jogador. As fontes aumentam a capacidade da rede desse jogador, e os consumidores reservam parte dela enquanto estão em uso.
+
+Se o consumo de GP superar a capacidade da rede, ocorre uma sobrecarga. Os consumidores de GP param de funcionar até o consumo cair ou a geração aumentar.
+
+## Como consultar sua rede
+
+O indicador de GP mostra o consumo e a capacidade da rede lado a lado.
+
+```
+consumo / capacidade GP
+```
+
+O indicador aparece quando você segura um item que exibe GP, como o **Gerenciador de Energia**, ou olha para um bloco marcado para exibir GP. Se o indicador ficar vermelho, a rede está sobrecarregada.
+
+Use o **Gerenciador de Energia** para ver no chat as fontes e os consumidores ativos. Ele lista os blocos e itens que participam da rede e, quando possível, mostra onde estão.
+
+## Como compartilhar a rede
+
+Você pode formar uma rede compartilhada com outros jogadores. A rede soma a capacidade e o consumo de GP de todos os membros. Entrar ou sair da rede só muda quais valores entram na soma. Os blocos e itens continuam pertencendo a quem os colocou ou usou.
+
+Use `/excessive-utilities grid invite <player>` para convidar um jogador online. Se a sua rede for individual, você será o dono da rede compartilhada assim que alguém aceitar um dos seus convites. Só o dono pode convidar ou remover membros.
+
+| Comando | Efeito |
+| --- | --- |
+| `/excessive-utilities grid invite <player>` | Convida um jogador online para a sua rede. |
+| `/excessive-utilities grid accept` | Aceita o convite atual para entrar em uma rede. |
+| `/excessive-utilities grid decline` | Recusa o convite atual. |
+| `/excessive-utilities grid leave` | Sai da rede compartilhada atual. |
+| `/excessive-utilities grid kick <player>` | Remove um membro, mesmo que ele esteja offline. |
+| `/excessive-utilities grid members` | Lista todos os jogadores que compartilham GP com você. |
+
+Qualquer membro pode sair mesmo que o dono esteja offline. Se o dono sair, outro membro assume a rede. Quando resta apenas um jogador, o grupo se desfaz e esse jogador volta a ter uma rede individual. Mesmo se você sair ou for removido, tudo que colocou continua sendo seu.
+
+Os grupos ficam salvos no mundo. Os convites são temporários e expiram quando o servidor reinicia.
+
+## Fontes de energia
+
+Os geradores de GP pertencem a quem os colocou. A tabela mostra a geração padrão de cada fonte.
+
+| Fonte | GP por padrão | Condições de funcionamento |
+| --- | ---: | --- |
+| [Moinho Manual](@excessive_utilities:manual_mill) | 15 por jogador | Gera energia enquanto os jogadores giram a manivela. |
+| [Painel Solar](@excessive_utilities:solar_panel) | 1 | Funciona de dia, a céu aberto. A chuva reduz a geração em 5%. |
+| [Painel Lunar](@excessive_utilities:lunar_panel) | 1 | Funciona à noite, a céu aberto. A chuva reduz a geração em 5%. |
+| [Moinho de Lava](@excessive_utilities:lava_mill) | 2 | Precisa de lava em um dos lados, na mesma altura. |
+| [Moinho de Fogo](@excessive_utilities:fire_mill) | 4 | Precisa de fogo logo abaixo. |
+| [Moinho de Água](@excessive_utilities:water_mill) | 4 por lado | Só conta a água corrente nas laterais, na mesma altura. Fontes de água não contam. |
+| [Moinho de Vento](@excessive_utilities:wind_mill) | Variável | Os lados norte e sul devem estar livres. A geração varia ao longo do tempo e aumenta em dias de chuva. |
+| [Moinho de Ovo do Dragão](@excessive_utilities:dragon_egg_mill) | 500 | Precisa de um Ovo do Dragão em cima. |
+| [Moinho Criativo](@excessive_utilities:creative_mill) | 10.000 | Disponível apenas no modo Criativo. |
+
+## Consumidores
+
+Os consumidores só reservam GP enquanto estão em atividade. Veja os custos padrão de alguns deles.
+
+| Consumidor | Custo padrão em GP | Quando consome energia |
+| --- | ---: | --- |
+| Anel de Asas de Galinha | 1 | Ao desacelerar a queda com a tecla de pulo pressionada. |
+| Anel da Lula Voadora | 16 | Ao ganhar altura com a tecla de pulo pressionada. |
+| Anel de Anjo | 64 | Durante o voo. Voar no modo Criativo não custa GP. |
+| Carvão Vermelho | 4 | Enquanto queima na fornalha com o bônus ativo. |
+| Transmissor de FE sem Fio | 1 por conexão | Para cada destino que recebeu FE no último tick. |
+| Ressonador | Custo da receita mais o dos Aprimoramentos de Velocidade | Enquanto houver uma receita válida e espaço na saída. |
+
+Outras máquinas e nós de transferência que usam GP também reservam energia enquanto estão ativos. A maneira mais fácil de conferir o consumo exato no jogo é usar o Gerenciador de Energia.
+
+## Efeitos da sobrecarga
+
+Para detectar uma sobrecarga, o jogo compara o consumo total com a capacidade total da sua rede, seja ela individual ou compartilhada.
+
+- O **Anel de Anjo** deixa de permitir o voo do modo Criativo durante a sobrecarga.
+- O **Ressonador** interrompe o processamento até a sobrecarga passar.
+- Os blocos que usam GP e verificam a sobrecarga param de funcionar até haver energia suficiente.
+
+Para resolver a sobrecarga, aumente a geração ou espere os consumidores temporários terminarem. Outra opção é desativar ou remover alguns consumidores.
+
+## Primeiros passos
+
+Comece com um **Moinho Manual** ou com moinhos que aproveitem os recursos do ambiente. Deixe uma pequena folga na capacidade da rede. O Anel de Asas de Galinha e o Anel da Lula Voadora só consomem GP quando você os usa ativamente. Já o Anel de Anjo consome GP durante todo o voo.
+
+Ao instalar máquinas, reserve um pouco mais de capacidade do que a receita ou a máquina exige. Os Aprimoramentos de Velocidade aumentam tanto a produção quanto o consumo de GP. Por isso, uma máquina que funcionava bem pode sobrecarregar a rede depois de receber aprimoramentos.

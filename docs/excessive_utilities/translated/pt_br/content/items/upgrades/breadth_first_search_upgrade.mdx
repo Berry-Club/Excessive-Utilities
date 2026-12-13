@@ -1,0 +1,22 @@
+---
+title: Aprimoramento de Busca em Largura
+id: excessive_utilities:breadth_first_search_upgrade
+related_items: [excessive_utilities:breadth_first_search_upgrade]
+type: item
+---
+
+Instale o **Aprimoramento de Busca em Largura** nos [Nós de Transferência e de Extração](@excessive_utilities:item_transfer_node) para que o Ping (sinal de busca) percorra a rede de Tubos de Transferência do ponto mais próximo ao mais distante.
+
+Em cada bifurcação, o Ping avança um tubo por ramal antes de avançar para o segundo tubo de qualquer um deles. A busca continua assim, um passo de cada vez, explorando todos os ramais em paralelo.
+
+Desse modo, o primeiro destino válido encontrado é sempre o mais próximo, seja um inventário, um tanque ou um dispositivo de armazenamento de energia. Em caso de empate na distância até o nó, a ordem de busca é aleatória.
+
+Cada tubo visitado ainda custa uma operação. Em redes com muitas ramificações, a busca pode demorar bem mais. A busca em largura é ideal para redes com muitos ramais curtos, como uma fileira de tubos ao lado de uma fileira de baús.
+
+O nó só volta a examinar um ramal já percorrido quando a busca recomeça. Em geral, o Nó de Transferência reinicia a busca quando seu armazenamento interno fica vazio. O [Aprimoramento de Alternância Parcial](@excessive_utilities:pseudo_round_robin_upgrade) evita esse reinício.
+
+O aprimoramento só muda a ordem da busca. A velocidade de transferência e a quantidade transferida por operação continuam as mesmas.
+
+Cada nó aceita apenas um Aprimoramento de Busca em Largura. Ele é incompatível com o [Aprimoramento de Busca em Profundidade](@excessive_utilities:depth_first_search_upgrade).
+
+<PrefabObtaining/>

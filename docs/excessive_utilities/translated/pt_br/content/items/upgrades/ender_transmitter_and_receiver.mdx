@@ -1,0 +1,33 @@
+---
+title: Transmissor e Receptor de Ender
+id:
+  - excessive_utilities:ender_transmitter
+  - excessive_utilities:ender_receiver
+icon: excessive_utilities:ender_transmitter
+type: item
+infobox:
+  title: Transmissor e Receptor de Ender
+  tabs:
+    - name: Transmissor e Receptor de Ender
+      display:
+        - excessive_utilities:item/ender_transmitter
+        - excessive_utilities:item/ender_receiver
+---
+
+Com o **Transmissor de Ender** e o **Receptor de Ender**, os Nós de Transferência podem enviar itens, fluidos ou energia sem fio, até mesmo entre dimensões.
+
+Instale o transmissor em um Nó de Transferência e o receptor em um Nó de Extração. Os dois nós precisam ser do mesmo tipo. Um transmissor de itens só se conecta a receptores de itens, e a mesma regra vale para fluidos e energia.
+
+## Frequências
+
+Segure um dos aprimoramentos e use-o para configurar a frequência.
+
+As frequências públicas são compartilhadas por todos os jogadores. Qualquer transmissor e receptor que usem o mesmo nome de frequência pública podem se conectar.
+
+As frequências privadas pertencem a quem as configurou. Para se conectar por uma frequência privada, os dois aprimoramentos precisam ter o mesmo dono e usar o mesmo nome de frequência. Assim, outro jogador não consegue entrar na rede só de digitar o mesmo nome.
+
+## Transferência
+
+O transmissor se reveza entre os receptores carregados na frequência escolhida. Se um receptor estiver cheio ou recusar o recurso, o transmissor passa ao próximo. Os receptores de itens e de fluidos respeitam os filtros configurados.
+
+A transferência sem fio não carrega chunks. Um receptor só fica disponível enquanto o chunk dele estiver carregado. Se nenhum receptor aceitar o recurso, o Nó de Transferência ainda poderá usar normalmente a rede de Tubos de Transferência à qual está conectado.

@@ -1,0 +1,51 @@
+---
+title: Aprimoramentos de Velocidade
+id:
+  - excessive_utilities:speed_upgrade
+  - excessive_utilities:speed_upgrade_magical
+  - excessive_utilities:speed_upgrade_ultimate
+icon: excessive_utilities:speed_upgrade
+type: item
+infobox:
+  title: Aprimoramentos de Velocidade
+  tabs:
+    - name: Aprimoramentos de Velocidade
+      display:
+        - excessive_utilities:item/speed_upgrade
+        - excessive_utilities:item/speed_upgrade_magical
+        - excessive_utilities:item/speed_upgrade_ultimate
+---
+
+Os **Aprimoramentos de Velocidade** aceleram certas máquinas. Para cada aprimoramento na pilha, a máquina executa uma operação a mais por tick.
+
+## Limite por pilha
+
+- **Aprimoramento de Velocidade** — até 4
+- **Aprimoramento de Velocidade (Mágico)** — até 16
+- **Aprimoramento de Velocidade (Supremo)** — até 64
+
+Os aprimoramentos precisam de [Energia da Rede]($players/grid_power) para funcionar. O custo em GP varia conforme o tamanho da pilha.
+
+## Fórmula padrão
+
+```kt
+stackSize * (122 + 4 * stackSize) / 126.0
+```
+
+## Custo de uma pilha completa
+
+- 4 aprimoramentos comuns — 4,38 GP
+- 16 aprimoramentos mágicos — 23,62 GP
+- 64 aprimoramentos supremos — 192 GP
+
+## Configuração
+
+A opção `speedUpgradeGpCostMultiplier` do servidor multiplica o custo em GP dos Aprimoramentos de Velocidade. Defina o valor como 0 para usá-los sem gastar GP.
+
+Você também pode alterar a própria fórmula com o [KubeJS]($devs/kubejs).
+
+## Receitas
+
+<ProjectRecipe id="excessive_utilities:speed_upgrade" />
+<ProjectRecipe id="excessive_utilities:speed_upgrade_magical" />
+<ProjectRecipe id="excessive_utilities:speed_upgrade_ultimate" />

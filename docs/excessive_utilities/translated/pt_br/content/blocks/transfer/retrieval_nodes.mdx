@@ -1,0 +1,29 @@
+---
+title: Nós de Extração
+id:
+  - excessive_utilities:item_retrieval_node
+  - excessive_utilities:fluid_retrieval_node
+  - excessive_utilities:energy_retrieval_node
+icon: excessive_utilities:item_retrieval_node
+type: block
+infobox:
+  title: Nós de Extração
+  tabs:
+    - name: Nós de Extração
+      display:
+        - excessive_utilities:item/item_retrieval_node
+        - excessive_utilities:item/fluid_retrieval_node
+        - excessive_utilities:item/energy_retrieval_node
+---
+
+Os **Nós de Extração** fazem o caminho inverso dos [Nós de Transferência](@excessive_utilities:item_transfer_node). Eles puxam os recursos da rede para o bloco em que estão instalados.
+
+Cada nó percorre os [Tubos de Transferência](@excessive_utilities:transfer_pipe) em busca de recursos. Ele guarda o que encontra no armazenamento interno e depois envia tudo para o bloco em que foi colocado.
+
+## Aprimoramentos
+
+Instale um [Filtro de Itens](@excessive_utilities:item_filter) ou um [Filtro de Fluidos](@excessive_utilities:fluid_filter) no Nó de Extração correspondente para limitar o que pode entrar no armazenamento interno.
+
+Os [Aprimoramentos de Velocidade](@excessive_utilities:speed_upgrade) aumentam o número de operações que os Nós de Extração realizam por tick.
+
+Os [Aprimoramentos de Pilha](@excessive_utilities:stack_upgrade) aumentam a quantidade que entra no armazenamento interno de cada vez.

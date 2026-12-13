@@ -1,0 +1,88 @@
+# Marcações dos pacotes de dados
+
+## Acúmulo ilimitado de encantamentos
+
+Na bigorna, os itens com a marcação `#excessive_utilities:infinite_enchant_stacking` aceitam qualquer encantamento de um Livro Encantado, mesmo que ele normalmente seja incompatível com o item ou com os encantamentos que o item já tem.
+
+Enquanto o nível do encantamento no item estiver abaixo do máximo normal, valem as regras da bigorna do Minecraft. Dois níveis iguais resultam no nível seguinte. Se forem diferentes, prevalece o mais alto. Quando o encantamento no item atinge o máximo normal, o nível do livro passa a ser somado diretamente ao do item, sem limite.
+
+### Exemplos com livros de Afiação
+
+- Afiação IV + Afiação III resulta em Afiação IV
+- Afiação IV + Afiação IV resulta em Afiação V
+- Afiação IV + Afiação V resulta em Afiação V
+- Afiação V + Afiação III resulta em Afiação VIII
+
+### Itens com essa marcação por padrão
+
+- [Kikoku](@excessive_utilities:kikoku)
+- [Arco Composto](@excessive_utilities:compound_bow)
+- [Machado de Fogo](@excessive_utilities:fire_axe)
+
+## Marcações de itens
+
+### Interação com Nós de Transferência Planos
+
+Itens com a marcação `#excessive_utilities:interact_with_flat_transfer_nodes` permitem abrir o menu dos Nós de Transferência Planos e removê-los. Por padrão, a lista inclui a Chave de Grifo, as duas variantes de Nó de Transferência Plano e `#c:tools/wrench`.
+
+### Ingredientes para a inversão do Selo da Divisão
+
+O ritual de inversão do Selo da Divisão exige quatro inventários ao redor do Sinalizador. Cada um deve conter 12 itens diferentes da marcação correspondente. A exceção é o inventário dos Descendentes da Água, em que contam todos os itens válidos das pilhas, mesmo os repetidos.
+
+- Ao norte, vale `#excessive_utilities:children_of_fire`. Por padrão, inclui pedras, blocos de vidro, terracota, carvão, lingotes de ferro e de ouro, alimentos cozidos, tijolos, pão e corante verde.
+- Ao sul, vale `#excessive_utilities:gifts_of_earth`. Por padrão, inclui terra, areia, cascalho, vários minérios da Superfície, obsidiana, blocos de grama e argila.
+- A leste, vale `#excessive_utilities:descendants_of_water`. Por padrão, inclui poções.
+- A oeste, vale `#excessive_utilities:spices_of_air`. Por padrão, inclui `#c:music_discs`.
+
+## Marcações de blocos
+
+### Blocos afetados por ferramentas
+
+- `#excessive_utilities:mineable/fire_axe` define quais blocos conectados o Machado de Fogo pode derrubar. Por padrão, inclui `#minecraft:logs`.
+- `#excessive_utilities:mineable/glass_cutter` define quais blocos o Cortador de Vidro pode quebrar rapidamente. Por padrão, inclui `#c:glass_blocks` e `#c:glass_panes`.
+- `#excessive_utilities:destruction_pickaxe_target` define os blocos de preenchimento que a Picareta da Destruição destrói. Por padrão, inclui `#c:stones` e `#c:netherracks`.
+- `#excessive_utilities:erosion_shovel_target` define os blocos de preenchimento que a Pá da Erosão destrói. Por padrão, inclui terra, areia, cascalho e Areia das Almas.
+- `#excessive_utilities:collectable_by_boomereaperang` define quais blocos o encantamento Ceifarangue permite quebrar e recolher. Por padrão, inclui flores, grama e samambaias.
+
+### Conversão em Terra Amaldiçoada
+
+A marcação `#excessive_utilities:cursed_earth_replaceable` define quais blocos a Gota do Mal ou o ritual de ativação do Selo da Divisão podem transformar em Terra Amaldiçoada. Por padrão, inclui `#minecraft:dirt`, exceto a própria Terra Amaldiçoada.
+
+### Blocos excluídos do funcionamento das máquinas
+
+- `#excessive_utilities:creative_harvest_blacklist` impede a Colheita Criativa de imitar os blocos da lista. Por padrão, inclui a própria Colheita Criativa.
+- `#excessive_utilities:ender_quarry_blacklist` impede a Pedreira de Ender de minerar os blocos da lista. Por padrão, inclui blocos de preenchimento comuns, fluidos, plantas, troncos, areia e Rocha Matriz.
+- `#excessive_utilities:ender_quarry_world_hole_blacklist` impede o Aprimoramento de Buraco no Mundo para Pedreira de Ender de remover os blocos da lista, mesmo quando ele está configurado para ignorar as exclusões normais da pedreira. Por padrão, inclui Rocha Matriz.
+- `#excessive_utilities:ender_porcupine_blacklist` impede o Porco-Espinho de Ender de interagir com os blocos da lista. Por padrão, inclui o próprio Porco-Espinho de Ender.
+- `#excessive_utilities:fe_transmitter_blacklist` impede o Transmissor de FE sem Fio de enviar energia aos blocos da lista. Por padrão, inclui Baterias de FE sem Fio e Transmissores de FE sem Fio.
+
+### Blocos que o Pincel não pode pintar
+
+O Pincel não pode mudar a cor de blocos com a marcação `#excessive_utilities:paintbrush_blacklist`. Por padrão, a lista está vazia.
+
+### Fontes de energia do Moinho de Ovo do Dragão
+
+Um bloco com a marcação `#excessive_utilities:valid_for_dragon_egg_mill` permite que um Moinho de Ovo do Dragão logo abaixo dele gere Energia da Rede. Por padrão, a lista inclui o Ovo do Dragão.
+
+## Marcações de tipos de entidade
+
+### Entidades excluídas da Terra Amaldiçoada
+
+A Terra Amaldiçoada não gera criaturas extras dos tipos com a marcação `#excessive_utilities:cursed_earth_blacklist`. Por padrão, a lista está vazia.
+
+### Entidades do ritual de inversão do Selo da Divisão
+
+- `#excessive_utilities:inversion_ritual_sacrifice` define os sacrifícios válidos para o ritual de inversão. Por padrão, inclui Golens de Ferro.
+- `#excessive_utilities:inversion_ritual_despawn_on_start` define quais entidades desaparecem no início do ritual de inversão. Por padrão, inclui Endermen.
+
+## Marcações de efeitos
+
+### Efeitos imunes à Purificação
+
+A Purificação não remove efeitos com a marcação `#excessive_utilities:purging_blacklist`. Por padrão, a lista inclui a própria Purificação.
+
+## Marcações de biomas
+
+### Biomas sem marcador
+
+Biomas com a marcação `#excessive_utilities:biome_marker_blacklist` não recebem uma variante do Marcador de Bioma. Por padrão, a lista está vazia.
