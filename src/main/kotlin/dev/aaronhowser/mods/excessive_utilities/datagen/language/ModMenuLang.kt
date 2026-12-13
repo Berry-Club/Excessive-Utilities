@@ -84,6 +84,7 @@ object ModMenuLang {
 	const val JADE_CONFIG_GENERATOR = "config.jade.plugin_excessive_utilities.generator"
 	const val JADE_CONFIG_RESONATOR = "config.jade.plugin_excessive_utilities.resonator"
 	const val JADE_CONFIG_GP_SOURCE = "config.jade.plugin_excessive_utilities.gp_source"
+	const val JADE_CONFIG_GP_DRAIN = "config.jade.plugin_excessive_utilities.gp_drain"
 	const val JADE_CONFIG_FILING_CABINET = "config.jade.plugin_excessive_utilities.filing_cabinet"
 	const val JADE_CONFIG_DRUM = "config.jade.plugin_excessive_utilities.drum"
 	const val JADE_ENDER_QUARRY_STATUS_ACTIVE = "jade.excessive_utilities.ender_quarry.status.active"
@@ -213,6 +214,7 @@ object ModMenuLang {
 			add(JADE_CONFIG_GENERATOR, "Generators")
 			add(JADE_CONFIG_RESONATOR, "Resonator")
 			add(JADE_CONFIG_GP_SOURCE, "Grid Power Sources")
+			add(JADE_CONFIG_GP_DRAIN, "Grid Power Drains")
 			add(JADE_CONFIG_FILING_CABINET, "Filing Cabinets")
 			add(JADE_CONFIG_DRUM, "Drums")
 			add(JADE_ENDER_QUARRY_STATUS_ACTIVE, "Status: Active")
