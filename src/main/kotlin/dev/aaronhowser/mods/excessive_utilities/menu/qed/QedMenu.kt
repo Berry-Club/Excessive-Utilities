@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerData
 import net.minecraft.world.inventory.SimpleContainerData
+import net.minecraft.world.item.ItemStack
 
 class QedMenu(
 	containerId: Int,
@@ -22,7 +23,11 @@ class QedMenu(
 			this(
 				containerId,
 				playerInventory,
-				SimpleContainer(QedBlockEntity.CONTAINER_SIZE),
+				object : SimpleContainer(QedBlockEntity.CONTAINER_SIZE) {
+					override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
+						return slot != QedBlockEntity.OUTPUT_SLOT
+					}
+				},
 				SimpleContainerData(QedBlockEntity.CONTAINER_DATA_SIZE)
 			)
 

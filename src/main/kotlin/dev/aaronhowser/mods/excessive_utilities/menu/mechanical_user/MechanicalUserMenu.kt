@@ -1,9 +1,11 @@
 package dev.aaronhowser.mods.excessive_utilities.menu.mechanical_user
 
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.nextEnum
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.prevEnum
 import dev.aaronhowser.mods.excessive_utilities.block_entity.MechanicalUserBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.MechanicalInteractorBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.menu.base.BaseMechanicalInteractorMenu
 import dev.aaronhowser.mods.excessive_utilities.registry.ModMenuTypes
 import net.minecraft.world.Container
@@ -11,6 +13,7 @@ import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.ContainerData
 import net.minecraft.world.inventory.SimpleContainerData
+import net.minecraft.world.item.ItemStack
 
 class MechanicalUserMenu(
 	containerId: Int,
@@ -29,7 +32,15 @@ class MechanicalUserMenu(
 			this(
 				containerId,
 				playerInventory,
-				SimpleContainer(MechanicalInteractorBlockEntity.BASE_CONTAINER_SIZE),
+				object : SimpleContainer(MechanicalInteractorBlockEntity.BASE_CONTAINER_SIZE) {
+					override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
+						return if (slot == MechanicalInteractorBlockEntity.UPGRADE_SLOT) {
+							stack.isItem(ModItemTagsProvider.SPEED_UPGRADES)
+						} else {
+							true
+						}
+					}
+				},
 				SimpleContainerData(MechanicalUserBlockEntity.MENU_DATA_SIZE)
 			)
 
