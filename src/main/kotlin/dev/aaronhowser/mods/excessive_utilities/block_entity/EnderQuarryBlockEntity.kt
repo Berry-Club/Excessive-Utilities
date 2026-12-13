@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.FenceBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.storage.loot.LootParams
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.common.util.FakePlayer
 import net.neoforged.neoforge.common.util.FakePlayerFactory
@@ -205,15 +206,34 @@ class EnderQuarryBlockEntity(
 		}
 	}
 
+	private var adjacentItemHandlerCaches: List<BlockCapabilityCache<IItemHandler, Direction?>>? = null
+
+	private fun getAdjacentItemHandlerCaches(level: ServerLevel): List<BlockCapabilityCache<IItemHandler, Direction?>> {
+		val existing = adjacentItemHandlerCaches
+		if (existing != null) return existing
+
+		val caches = Direction.entries.map { direction ->
+			BlockCapabilityCache.create(
+				Capabilities.ItemHandler.BLOCK,
+				level,
+				blockPos.relative(direction),
+				direction.opposite
+			)
+		}
+
+		adjacentItemHandlerCaches = caches
+		return caches
+	}
+
 	override fun collectReceivingItemHandlers(level: ServerLevel): Collection<IItemHandler> {
-		return Direction.entries
-			.mapNotNull {
-				level.getCapability(
-					Capabilities.ItemHandler.BLOCK,
-					blockPos.relative(it),
-					it.opposite
-				)
-			}
+		val adjacentItemHandlers = mutableSetOf<IItemHandler>()
+
+		for (cache in getAdjacentItemHandlerCaches(level)) {
+			val itemHandler = cache.capability
+			if (itemHandler != null) adjacentItemHandlers.add(itemHandler)
+		}
+
+		return adjacentItemHandlers
 	}
 
 	private var progressThroughBlock = 0.0
@@ -709,6 +729,11 @@ class EnderQuarryBlockEntity(
 
 		this.fakePlayer = WeakReference(fakePlayer)
 		setChanged()
+	}
+
+	override fun setRemoved() {
+		adjacentItemHandlerCaches = null
+		super.setRemoved()
 	}
 
 	override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
