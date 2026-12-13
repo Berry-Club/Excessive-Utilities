@@ -11,6 +11,7 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.Mth
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.PotionItem
 import net.minecraft.world.item.alchemy.Potion
 import net.minecraft.world.item.alchemy.Potions
 import net.minecraft.world.level.Level
@@ -24,11 +25,15 @@ class PotionGeneratorBlockEntity(
 
 	override val generatorType: GeneratorType = GeneratorType.POTION
 
+	override fun isValidInput(itemStack: ItemStack): Boolean {
+		return itemStack.item is PotionItem && itemStack.get(DataComponents.POTION_CONTENTS)?.potion?.isPresent == true
+	}
+
 	override fun tryStartBurning(level: ServerLevel): Boolean {
 		if (burnTimeRemaining > 0) return false
 
 		val inputStack = container.getItem(GeneratorContainer.INPUT_SLOT)
-		if (inputStack.isEmpty) return false
+		if (inputStack.isEmpty || inputStack.item !is PotionItem) return false
 
 		val potion = inputStack.get(DataComponents.POTION_CONTENTS)
 			?.potion
@@ -56,6 +61,8 @@ class PotionGeneratorBlockEntity(
 	companion object {
 
 		fun getPowerFromPotion(level: Level, itemStack: ItemStack): Int {
+			if (itemStack.item !is PotionItem) return -1
+
 			val potion = itemStack.get(DataComponents.POTION_CONTENTS)
 				?.potion
 				?.getOrNull()
@@ -73,6 +80,8 @@ class PotionGeneratorBlockEntity(
 		}
 
 		fun getBrewingSteps(level: Level, itemStack: ItemStack): Int {
+			if (itemStack.item !is PotionItem) return -1
+
 			val potion = itemStack.get(DataComponents.POTION_CONTENTS)
 				?.potion
 				?.getOrNull()
