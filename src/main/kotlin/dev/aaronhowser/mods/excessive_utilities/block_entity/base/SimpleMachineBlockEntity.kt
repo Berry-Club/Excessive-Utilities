@@ -268,6 +268,8 @@ abstract class SimpleMachineBlockEntity<T : Recipe<SingleRecipeInput>>(
 
 	private inner class SimpleMachineContainer : ImprovedSimpleContainer(this, CONTAINER_SIZE) {
 
+		override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(this@SimpleMachineBlockEntity, player)
+
 		override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
 			val level = level ?: return false
 

@@ -27,7 +27,9 @@ class CreativeChestBlockEntity(
 	blockState: BlockState
 ) : BlockEntity(ModBlockEntityTypes.CREATIVE_CHEST.get(), pos, blockState), MenuProvider, ContainerContainer {
 
-	private val container: ImprovedSimpleContainer = ImprovedSimpleContainer(this, 1)
+	private val container: ImprovedSimpleContainer = object : ImprovedSimpleContainer(this, 1) {
+		override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(this@CreativeChestBlockEntity, player)
+	}
 	private val itemHandler: ExtractOnlyInvWrapper =
 		object : ExtractOnlyInvWrapper(container) {
 			override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {

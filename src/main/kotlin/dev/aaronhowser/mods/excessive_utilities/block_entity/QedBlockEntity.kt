@@ -235,6 +235,8 @@ class QedBlockEntity(
 
 	private inner class QedContainer : ImprovedSimpleContainer(this, CONTAINER_SIZE) {
 
+		override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(this@QedBlockEntity, player)
+
 		override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
 			return slot != OUTPUT_SLOT
 		}

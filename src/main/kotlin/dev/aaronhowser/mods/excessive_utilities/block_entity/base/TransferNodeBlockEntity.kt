@@ -24,6 +24,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.Container
 import net.minecraft.world.MenuProvider
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerData
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.ChunkPos
@@ -378,6 +379,8 @@ abstract class TransferNodeBlockEntity(
 	}
 
 	private inner class TransferNodeUpgradeContainer : ImprovedSimpleContainer(this, UPGRADE_CONTAINER_SIZE) {
+
+		override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(this@TransferNodeBlockEntity, player)
 
 		override fun canAddItem(stack: ItemStack): Boolean {
 			if (!super.canAddItem(stack)) return false

@@ -196,6 +196,8 @@ class ResonatorBlockEntity(
 
 	private inner class ResonatorContainer : ImprovedSimpleContainer(this, CONTAINER_SIZE) {
 
+		override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(this@ResonatorBlockEntity, player)
+
 		override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
 			return when (slot) {
 				INPUT_SLOT -> true
