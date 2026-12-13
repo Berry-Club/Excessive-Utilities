@@ -95,7 +95,8 @@ class EnderQuarryUpgradeBlock(
 			val stateThere = level.getBlockState(posThere)
 			if (stateThere.isBlock(ModBlockTagsProvider.ENDER_QUARRY_PART)) {
 				be.parentBlock = posThere
-				break
+				if (be.getQuarryPos() != null) break
+				be.parentBlock = null
 			}
 		}
 
