@@ -714,8 +714,8 @@ class EnderQuarryBlockEntity(
 
 	override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.saveAdditional(tag, registries)
-		tag.putDouble("BlockProgress", minOf(progressThroughBlock, 1.0))
-		tag.putDouble("EnergyRemainder", feProgress)
+		tag.putDouble(BLOCK_PROGRESS_NBT, minOf(progressThroughBlock, 1.0))
+		tag.putDouble(ENERGY_REMAINDER_NBT, feProgress)
 
 		ContainerHelper.saveAllItems(tag, bufferContainer.items, registries)
 
@@ -746,8 +746,8 @@ class EnderQuarryBlockEntity(
 
 	override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.loadAdditional(tag, registries)
-		progressThroughBlock = tag.getDouble("BlockProgress").takeIf { it in 0.0..1.0 } ?: 0.0
-		feProgress = tag.getDouble("EnergyRemainder").takeIf { it >= 0.0 && it < 1.0 } ?: 0.0
+		progressThroughBlock = tag.getDouble(BLOCK_PROGRESS_NBT).takeIf { it in 0.0..1.0 } ?: 0.0
+		feProgress = tag.getDouble(ENERGY_REMAINDER_NBT).takeIf { it >= 0.0 && it < 1.0 } ?: 0.0
 
 		ContainerHelper.loadAllItems(tag, bufferContainer.items, registries)
 
@@ -784,6 +784,8 @@ class EnderQuarryBlockEntity(
 		const val MIN_BOUNDARY_NBT = "MinBoundary"
 		const val MAX_BOUNDARY_NBT = "MaxBoundary"
 		const val TARGET_POS_NBT = "TargetPos"
+		const val BLOCK_PROGRESS_NBT = "BlockProgress"
+		const val ENERGY_REMAINDER_NBT = "EnergyRemainder"
 		const val STORED_ENERGY_NBT = "StoredEnergy"
 		const val BOUNDARY_TYPE_NBT = "BoundaryType"
 		const val UPGRADE_POSITIONS_NBT = "UpgradePositions"
