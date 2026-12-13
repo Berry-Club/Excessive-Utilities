@@ -389,7 +389,7 @@ abstract class TransferNodeBlockEntity(
 		}
 
 		override fun getMaxStackSize(stack: ItemStack): Int {
-			if (isSearchUpgrade(stack)) return 1
+			if (isSearchUpgrade(stack) || stack.item is EnderFrequencyItem) return 1
 			return super.getMaxStackSize(stack)
 		}
 
