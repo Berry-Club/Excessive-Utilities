@@ -29,6 +29,14 @@ class MagmaticFuelRecipe(
 	override fun getType(): RecipeType<*> = ModRecipeTypes.SINGLE_FLUID_FUEL.get()
 
 	companion object {
+		fun isValidFluid(
+			fluidStack: FluidStack,
+			recipeManager: RecipeManager
+		): Boolean {
+			return getAllRecipes(recipeManager)
+				.any { it.value.fluidIngredient.ingredient().test(fluidStack) }
+		}
+
 		fun getRecipe(
 			level: Level,
 			fluidStack: FluidStack

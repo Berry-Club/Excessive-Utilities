@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import net.neoforged.neoforge.fluids.FluidStack
@@ -33,8 +34,7 @@ class MagmaticGeneratorBlockEntity(
 		object : FluidTank(1_000_000) {
 			override fun isFluidValid(stack: FluidStack): Boolean {
 				val level = level ?: return false
-				val recipe = MagmaticFuelRecipe.getRecipe(level, stack)
-				return recipe != null
+				return MagmaticFuelRecipe.isValidFluid(stack, level.recipeManager)
 			}
 
 			override fun onContentsChanged() {
@@ -45,6 +45,8 @@ class MagmaticGeneratorBlockEntity(
 				}
 			}
 		}
+
+	override fun isValidInput(itemStack: ItemStack): Boolean = false
 
 	override fun clearContent() {
 		super.clearContent()
