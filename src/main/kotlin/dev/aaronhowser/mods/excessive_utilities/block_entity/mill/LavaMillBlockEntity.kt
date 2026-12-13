@@ -5,7 +5,6 @@ import dev.aaronhowser.mods.excessive_utilities.block_entity.base.GpSourceBlockE
 import dev.aaronhowser.mods.excessive_utilities.config.ServerConfig
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
 import net.minecraft.core.BlockPos
-import net.minecraft.core.Direction
 import net.minecraft.tags.FluidTags
 import net.minecraft.world.level.block.state.BlockState
 
@@ -14,21 +13,23 @@ class LavaMillBlockEntity(
 	blockState: BlockState
 ) : GpSourceBlockEntity(ModBlockEntityTypes.LAVA_MILL.get(), pos, blockState) {
 
+	private val horizontalNeighbors: Array<BlockPos> = arrayOf(
+		worldPosition.north(),
+		worldPosition.east(),
+		worldPosition.south(),
+		worldPosition.west()
+	)
+
 	override fun getGpGeneration(): Double {
 		val level = level ?: return 0.0
 
-		val touchingLava = Direction.Plane.HORIZONTAL
-			.stream()
-			.anyMatch { dir ->
-				val fluidStateThere = level.getFluidState(worldPosition.relative(dir))
-				fluidStateThere.isFluid(FluidTags.LAVA)
+		for (neighborPos in horizontalNeighbors) {
+			if (level.getFluidState(neighborPos).isFluid(FluidTags.LAVA)) {
+				return ServerConfig.CONFIG.lavaMillGeneration.get()
 			}
-
-		return if (touchingLava) {
-			ServerConfig.CONFIG.lavaMillGeneration.get()
-		} else {
-			0.0
 		}
+
+		return 0.0
 	}
 
 }
