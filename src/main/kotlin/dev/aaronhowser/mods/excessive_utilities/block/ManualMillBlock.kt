@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
+import net.neoforged.neoforge.common.util.FakePlayer
 
 class ManualMillBlock : GpSourceBlock(Properties.ofFullCopy(Blocks.STONE).noOcclusion()) {
 
@@ -28,9 +29,15 @@ class ManualMillBlock : GpSourceBlock(Properties.ofFullCopy(Blocks.STONE).noOccl
 	}
 
 	override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
+		if (player is FakePlayer || player.isFakePlayer || player.isSpectator) {
+			return InteractionResult.FAIL
+		}
+
 		val blockEntity = level.getBlockEntity(pos)
 		if (blockEntity is ManualMillBlockEntity) {
-			blockEntity.startCranking(player)
+			if (!level.isClientSide) {
+				blockEntity.startCranking(player)
+			}
 			return InteractionResult.sidedSuccess(level.isClientSide)
 		}
 
