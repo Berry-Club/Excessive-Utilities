@@ -2,9 +2,11 @@ package dev.aaronhowser.mods.excessive_utilities.menu.single_fluid_generator
 
 import dev.aaronhowser.mods.aaron.menu.MenuWithInventory
 import dev.aaronhowser.mods.aaron.menu.components.ContainerSlot
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.generator.GeneratorBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.generator.GeneratorContainer
 import dev.aaronhowser.mods.excessive_utilities.block_entity.generator.MagmaticGeneratorBlockEntity
+import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.registry.ModMenuTypes
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.world.Container
@@ -13,6 +15,7 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerData
 import net.minecraft.world.inventory.SimpleContainerData
+import net.minecraft.world.item.ItemStack
 
 class SingleFluidGeneratorMenu(
 	containerId: Int,
@@ -58,7 +61,12 @@ class SingleFluidGeneratorMenu(
 			return SingleFluidGeneratorMenu(
 				containerId,
 				playerInventory,
-				SimpleContainer(CONTAINER_SIZE),
+				object : SimpleContainer(CONTAINER_SIZE) {
+					override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
+						return slot == GeneratorContainer.UPGRADE_SLOT
+								&& stack.isItem(ModItemTagsProvider.SPEED_UPGRADES)
+					}
+				},
 				SimpleContainerData(GeneratorBlockEntity.DEFAULT_GENERATOR_CONTAINER_DATA_SIZE),
 				be
 			)
