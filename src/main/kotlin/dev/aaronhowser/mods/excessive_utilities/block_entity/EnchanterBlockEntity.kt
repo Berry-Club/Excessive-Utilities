@@ -59,8 +59,11 @@ class EnchanterBlockEntity(
 	fun getItemHandler(direction: Direction?): IItemHandler = itemHandler
 
 	override fun getGpUsage(): Double {
-		val isCrafting = recipeCache != null
-		if (!isCrafting) return 0.0
+		val level = level ?: return 0.0
+		val recipe = getRecipe()?.value ?: return 0.0
+		if (!canOutputFit(level, recipe)) return 0.0
+		if (energyStorage.energyStored < recipe.fePerTick) return 0.0
+		if (currentEnchantingPower < recipe.enchantingPower) return 0.0
 
 		val amountUpgrades = container.getItem(UPGRADE_SLOT).count
 		return SpeedUpgradeItem.getGpCost(amountUpgrades)
@@ -71,6 +74,16 @@ class EnchanterBlockEntity(
 
 	private var currentEnchantingPower: Float = 0f
 
+	override fun onLoad() {
+		super.onLoad()
+
+		val level = level
+		if (level != null) {
+			currentEnchantingPower = getCurrentEnchantingLevel(level)
+			if (!level.isClientSide) getRecipe()
+		}
+	}
+
 	override fun clientTick(level: Level) {
 		if (level.gameTime % 20 == 0L) {
 			currentEnchantingPower = getCurrentEnchantingLevel(level)
@@ -78,14 +91,14 @@ class EnchanterBlockEntity(
 	}
 
 	override fun serverTick(level: ServerLevel) {
+		if (level.gameTime % 20 == 0L) {
+			currentEnchantingPower = getCurrentEnchantingLevel(level)
+		}
+
 		super.serverTick(level)
 		if (isOverloaded()) {
 			updateBlockState(isCrafting = false)
 			return
-		}
-
-		if (level.gameTime % 20 == 0L) {
-			currentEnchantingPower = getCurrentEnchantingLevel(level)
 		}
 
 		val recipe = getRecipe()?.value
@@ -191,22 +204,23 @@ class EnchanterBlockEntity(
 		val cache = recipeCache
 		if (cache != null) {
 			if (cache.value.matches(EnchanterRecipe.Input(leftStack, rightStack), level)) {
-				return if (canOutputFit(level, cache.value)) cache else null
-			} else {
-				recipeCache = null
+				maxProgress = cache.value.ticks.coerceAtLeast(1)
+				return cache
 			}
 		}
 
 		val recipe = EnchanterRecipe.getRecipe(level, leftStack, rightStack)
-		if (recipe == null || !canOutputFit(level, recipe.value)) {
+		if (recipe == null) {
 			recipeCache = null
 			return null
 		}
 
-		if (recipe.id != recipeCache?.id) {
-			recipeCache = recipe
+		val previousRecipe = recipeCache
+		recipeCache = recipe
+		maxProgress = recipe.value.ticks.coerceAtLeast(1)
+
+		if (previousRecipe != null && recipe.id != previousRecipe.id) {
 			progress = 0
-			maxProgress = recipe.value.ticks
 			setChanged()
 		}
 
