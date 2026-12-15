@@ -12,6 +12,7 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.loadEnergy
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.loadItems
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.saveEnergy
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.saveItems
+import dev.aaronhowser.mods.excessive_utilities.block_entity.base.MachineEnergyPort
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.MachineWithBuffer
 import dev.aaronhowser.mods.excessive_utilities.config.ServerConfig
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModBiomeTagsProvider
@@ -67,7 +68,8 @@ class QuantumQuarryBlockEntity(
 ) : BlockEntity(ModBlockEntityTypes.QUANTUM_QUARRY.get(), pos, state), ContainerContainer, MachineWithBuffer, MenuProvider {
 
 	private val energyStorage = EnergyStorage(1_000_000)
-	fun getEnergyCapability(direction: Direction?): IEnergyStorage = energyStorage
+	private val energyPort = MachineEnergyPort(this, energyStorage)
+	fun getEnergyCapability(direction: Direction?): IEnergyStorage = energyPort
 
 	private val bufferContainer: ImprovedSimpleContainer = ImprovedSimpleContainer(this, 27)
 	private val bufferItemHandler: ExtractOnlyInvWrapper = ExtractOnlyInvWrapper(bufferContainer)
