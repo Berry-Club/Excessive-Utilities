@@ -1,9 +1,11 @@
 package dev.aaronhowser.mods.excessive_utilities.item
 
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isServerSide
 import dev.aaronhowser.mods.excessive_utilities.item.component.FluidFilterComponent
 import dev.aaronhowser.mods.excessive_utilities.menu.fluid_filter_menu.FluidFilterMenu
 import dev.aaronhowser.mods.excessive_utilities.registry.ModDataComponents
+import dev.aaronhowser.mods.excessive_utilities.registry.ModItems
 import net.minecraft.ChatFormatting
 import net.minecraft.core.NonNullList
 import net.minecraft.network.chat.Component
@@ -55,24 +57,30 @@ class FluidFilterItem(properties: Properties) : Item(properties) {
 		val filterStacks = filterComponent.getItems()
 
 		for (y in 0 until 4) {
-			val stacks = mutableListOf<FluidStack>()
+			val names = mutableListOf<Component>()
 
 			for (x in 0 until 4) {
 				val slot = y * 4 + x
 				val ghostStack = filterStacks.getOrNull(slot) ?: continue
-				val fluidStack = FluidUtil.getFluidContained(ghostStack).orElse(FluidStack.EMPTY)
-				if (!fluidStack.isEmpty) {
-					stacks.add(fluidStack)
+				if (ghostStack.isEmpty) continue
+
+				if (ghostStack.isItem(ModItems.FLUID_FILTER)) {
+					names.add(ghostStack.hoverName)
+				} else {
+					val fluidStack = FluidUtil.getFluidContained(ghostStack).orElse(FluidStack.EMPTY)
+					if (!fluidStack.isEmpty) {
+						names.add(fluidStack.hoverName)
+					}
 				}
 			}
 
-			if (stacks.isEmpty()) continue
+			if (names.isEmpty()) continue
 
 			val component = Component.empty()
-			for ((i, stack) in stacks.withIndex()) {
-				component.append(stack.hoverName)
+			for ((i, name) in names.withIndex()) {
+				component.append(name)
 
-				if (i < stacks.size - 1) {
+				if (i < names.size - 1) {
 					component.append(Component.literal(", "))
 				}
 			}
@@ -107,9 +115,11 @@ class FluidFilterItem(properties: Properties) : Item(properties) {
 			return component.getItems()
 		}
 
-		fun passesFilter(filterStack: ItemStack, checkedStack: FluidStack): Boolean {
+		@JvmOverloads
+		fun passesFilter(filterStack: ItemStack, checkedStack: FluidStack, depth: Int = 0): Boolean {
+			if (depth >= FluidFilterComponent.MAX_NESTING_DEPTH) return false
 			val component = getFilterComponent(filterStack)
-			return component.passesFilter(checkedStack)
+			return component.passesFilter(checkedStack, depth)
 		}
 	}
 

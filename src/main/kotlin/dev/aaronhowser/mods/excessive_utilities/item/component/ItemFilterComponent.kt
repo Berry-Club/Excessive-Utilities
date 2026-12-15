@@ -24,6 +24,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.ItemContainerContents
 import java.util.*
+import java.util.concurrent.atomic.AtomicLong
 
 data class ItemFilterComponent(
 	val itemContents: ItemContainerContents,
@@ -34,6 +35,9 @@ data class ItemFilterComponent(
 	val useTags: Boolean = Flag.USE_TAGS in flags
 	val ignoreDamage: Boolean = Flag.IGNORE_DAMAGE in flags
 	val ignoreAllComponents: Boolean = Flag.IGNORE_ALL_COMPONENTS in flags
+	private val hasNestedFilter: Boolean = (0 until itemContents.slots).any {
+		itemContents.getStackInSlot(it).item is ItemFilterItem
+	}
 
 	constructor() : this(ItemContainerContents.EMPTY, emptyList())
 
@@ -61,21 +65,68 @@ data class ItemFilterComponent(
 		return copy(itemContents = ItemContainerContents.fromItems(newList))
 	}
 
-	private val cache: MutableMap<CacheKey, Boolean> = mutableMapOf()
+	private var lastTagVersion: Long = tagVersion.get()
+	private val cache: MutableMap<CacheKey, Boolean> =
+		object : LinkedHashMap<CacheKey, Boolean>(64, 0.75f, true) {
+			override fun removeEldestEntry(eldest: MutableMap.MutableEntry<CacheKey, Boolean>?): Boolean {
+				return size > MAX_CACHE_SIZE
+			}
+		}
 
-	fun passesFilter(checkedStack: ItemStack): Boolean {
+	@JvmOverloads
+	fun passesFilter(checkedStack: ItemStack, depth: Int = 0): Boolean {
+		if (depth >= MAX_NESTING_DEPTH) return false
 		if (checkedStack.isEmpty) return isInverted
 
-		val cacheKey = CacheKey(checkedStack)
-		val cachedResult = cache[cacheKey]
-		if (cachedResult != null) return cachedResult
+		if (depth != 0) return checkPassesFilter(checkedStack, depth)
+		val currentTagVersion = if (useTags || hasNestedFilter) tagVersion.get() else 0L
+		val cacheKey = createCacheKey(checkedStack, currentTagVersion)
 
-		val result = checkPassesFilter(checkedStack)
-		cache[cacheKey] = result
+		synchronized(cache) {
+			if (currentTagVersion != 0L && lastTagVersion != currentTagVersion) {
+				cache.clear()
+				lastTagVersion = currentTagVersion
+			}
+
+			val cachedResult = cache[cacheKey]
+			if (cachedResult != null) return cachedResult
+		}
+
+		val result = checkPassesFilter(checkedStack, depth)
+
+		synchronized(cache) {
+			if (currentTagVersion == 0L || currentTagVersion == tagVersion.get()) {
+				if (currentTagVersion != 0L && lastTagVersion != currentTagVersion) {
+					cache.clear()
+					lastTagVersion = currentTagVersion
+				}
+
+				cache[cacheKey] = result
+			}
+		}
+
 		return result
 	}
 
-	private fun checkPassesFilter(checkedStack: ItemStack): Boolean {
+	private fun createCacheKey(stack: ItemStack, currentTagVersion: Long): CacheKey {
+		val components = when {
+			ignoreAllComponents && !hasNestedFilter -> DataComponentPatch.EMPTY
+			ignoreDamage && !hasNestedFilter -> {
+				val patch = stack.componentsPatch
+				if (patch.get(DataComponents.DAMAGE) == null) {
+					patch
+				} else {
+					patch.forget { it === DataComponents.DAMAGE }
+				}
+			}
+
+			else -> stack.componentsPatch
+		}
+
+		return CacheKey(stack.item, components, currentTagVersion)
+	}
+
+	private fun checkPassesFilter(checkedStack: ItemStack, depth: Int): Boolean {
 		for (slot in 0 until itemContents.slots) {
 			val stackInFilter = itemContents.getStackInSlot(slot)
 			if (stackInFilter.isEmpty) continue
@@ -83,7 +134,7 @@ data class ItemFilterComponent(
 			// Allow for nested Item Filters
 			// If it passes the nested Filter, return true (unless the outer Filter is inverted)
 			if (stackInFilter.isItem(ModItems.ITEM_FILTER)) {
-				val passesNestedFilter = ItemFilterItem.passesFilter(stackInFilter, checkedStack)
+				val passesNestedFilter = ItemFilterItem.passesFilter(stackInFilter, checkedStack, depth + 1)
 				if (passesNestedFilter) return !isInverted
 				continue
 			}
@@ -125,6 +176,14 @@ data class ItemFilterComponent(
 
 	companion object {
 		const val CONTAINER_SIZE = 16
+		const val MAX_NESTING_DEPTH = 16
+		const val MAX_CACHE_SIZE = 512
+
+		private val tagVersion = AtomicLong(1L)
+
+		fun invalidateTagCache() {
+			tagVersion.incrementAndGet()
+		}
 
 		val CODEC: Codec<ItemFilterComponent> =
 			RecordCodecBuilder.create { instance ->
@@ -165,7 +224,11 @@ data class ItemFilterComponent(
 		}
 	}
 
-	data class CacheKey(val item: Item, val components: DataComponentPatch) {
+	data class CacheKey(
+		val item: Item,
+		val components: DataComponentPatch,
+		val tagVersion: Long = 0L
+	) {
 		constructor(stack: ItemStack) : this(stack.item, stack.componentsPatch)
 	}
 

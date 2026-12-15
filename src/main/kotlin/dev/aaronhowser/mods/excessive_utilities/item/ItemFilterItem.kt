@@ -111,9 +111,11 @@ class ItemFilterItem(properties: Properties) : Item(properties) {
 			return items.filter { passesFilter(filterStack, it) }
 		}
 
-		fun passesFilter(filterStack: ItemStack, checkedStack: ItemStack): Boolean {
+		@JvmOverloads
+		fun passesFilter(filterStack: ItemStack, checkedStack: ItemStack, depth: Int = 0): Boolean {
+			if (depth >= ItemFilterComponent.MAX_NESTING_DEPTH) return false
 			val filterComponent = getFilterComponent(filterStack)
-			return filterComponent.passesFilter(checkedStack)
+			return filterComponent.passesFilter(checkedStack, depth)
 		}
 
 
