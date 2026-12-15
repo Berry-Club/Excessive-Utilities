@@ -1,6 +1,5 @@
 package dev.aaronhowser.mods.excessive_utilities.handler.ender_frequency
 
-import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isTrue
 import dev.aaronhowser.mods.excessive_utilities.block.TransferNodeBlock
 import dev.aaronhowser.mods.excessive_utilities.block_entity.base.TransferNodeBlockEntity
 import dev.aaronhowser.mods.excessive_utilities.item.component.EnderFrequencyComponent
@@ -40,6 +39,12 @@ class EnderFrequencyNetwork : SavedData() {
 		if (endpoints.isEmpty()) {
 			receivers.remove(key)
 			roundRobinCursors.remove(key)
+		} else {
+			roundRobinCursors[key]?.let { cursor ->
+				if (cursor !in endpoints.indices) {
+					roundRobinCursors[key] = cursor.mod(endpoints.size)
+				}
+			}
 		}
 	}
 
@@ -51,7 +56,11 @@ class EnderFrequencyNetwork : SavedData() {
 	): Boolean {
 		val key = NetworkKey(frequency, nodeType)
 		val endpoints = receivers[key] ?: return false
-		if (endpoints.isEmpty()) return false
+		if (endpoints.isEmpty()) {
+			receivers.remove(key)
+			roundRobinCursors.remove(key)
+			return false
+		}
 
 		val snapshot = endpoints.toList()
 		val start = (roundRobinCursors[key] ?: 0).mod(snapshot.size)
@@ -62,12 +71,14 @@ class EnderFrequencyNetwork : SavedData() {
 			val endpoint = snapshot[index]
 			val level = server.getLevel(endpoint.dimension)
 
-			val node = if (level?.isLoaded(endpoint.pos).isTrue()) {
-				level.getBlockEntity(endpoint.pos) as? TransferNodeBlockEntity
-			} else {
-				null
+			if (level == null) {
+				endpoints.remove(endpoint)
+				continue
 			}
 
+			if (!level.isLoaded(endpoint.pos)) continue
+
+			val node = level.getBlockEntity(endpoint.pos) as? TransferNodeBlockEntity
 			if (node == null || !node.isReceiverFor(frequency, nodeType)) {
 				endpoints.remove(endpoint)
 				continue
@@ -76,6 +87,17 @@ class EnderFrequencyNetwork : SavedData() {
 			if (visitor(node)) {
 				roundRobinCursors[key] = (index + 1) % snapshot.size
 				didTransfer = true
+			}
+		}
+
+		if (endpoints.isEmpty()) {
+			receivers.remove(key)
+			roundRobinCursors.remove(key)
+		} else {
+			roundRobinCursors[key]?.let { cursor ->
+				if (cursor !in endpoints.indices) {
+					roundRobinCursors[key] = cursor.mod(endpoints.size)
+				}
 			}
 		}
 

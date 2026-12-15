@@ -28,8 +28,12 @@ class ConfigureEnderFrequencyPacket(
 		val stack = player.getItemInHand(hand)
 		if (stack.item !is EnderFrequencyItem) return
 
-		val frequency = EnderFrequencyComponent.create(name, isPrivate, player.uuid) ?: return
-		stack.set(ModDataComponents.ENDER_FREQUENCY, frequency)
+		val frequency = EnderFrequencyComponent.create(name, isPrivate, player.uuid)
+		if (frequency == null) {
+			stack.remove(ModDataComponents.ENDER_FREQUENCY.get())
+		} else {
+			stack.set(ModDataComponents.ENDER_FREQUENCY, frequency)
+		}
 	}
 
 	override fun type(): CustomPacketPayload.Type<out CustomPacketPayload?> = TYPE
