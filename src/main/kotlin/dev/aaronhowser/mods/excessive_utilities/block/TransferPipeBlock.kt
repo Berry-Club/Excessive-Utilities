@@ -4,6 +4,8 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isServerSide
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.util.RandomSource
 import net.minecraft.util.StringRepresentable
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.ItemInteractionResult
@@ -59,6 +61,11 @@ class TransferPipeBlock : Block(Properties.of().strength(0.5f).noOcclusion()) {
 		}
 
 		return state
+	}
+
+	override fun tick(state: BlockState, level: ServerLevel, pos: BlockPos, random: RandomSource) {
+		val refreshed = updateConnections(level, pos, state)
+		if (refreshed != state) level.setBlockAndUpdate(pos, refreshed)
 	}
 
 	override fun useItemOn(
@@ -144,7 +151,16 @@ class TransferPipeBlock : Block(Properties.of().strength(0.5f).noOcclusion()) {
 
 			for (dir in Direction.entries) {
 				val property = CONNECTIONS[dir.ordinal]
-				val canConnect = canConnectTo(level, pos, dir)
+				// An unloaded neighbor is unknown. Keep the arm (including a wrench
+				// block) until a loaded update can determine the connection.
+				val neighborPos = pos.relative(dir)
+				if (!level.isLoaded(neighborPos)) {
+					if (level is ServerLevel && level.isLoaded(pos) && level.isInWorldBounds(neighborPos)) {
+						level.scheduleTick(pos, oldState.block, 20)
+					}
+					continue
+				}
+				val canConnect = canConnectTo(level, neighborPos, dir)
 				val isBlocked = state.getValue(property) == ConnectionType.BLOCKED
 
 				state = when {
@@ -157,10 +173,9 @@ class TransferPipeBlock : Block(Properties.of().strength(0.5f).noOcclusion()) {
 			return state
 		}
 
-		private fun canConnectTo(level: Level, pipePos: BlockPos, direction: Direction): Boolean {
-			val neighborPos = pipePos.relative(direction)
-
-			val neighborBlock = level.getBlockState(neighborPos).block
+		private fun canConnectTo(level: Level, neighborPos: BlockPos, direction: Direction): Boolean {
+			val neighborState = level.getBlockState(neighborPos)
+			val neighborBlock = neighborState.block
 			if (neighborBlock is TransferPipeBlock) return true
 			if (neighborBlock is TransferNodeBlock) return true
 
@@ -191,6 +206,7 @@ class TransferPipeBlock : Block(Properties.of().strength(0.5f).noOcclusion()) {
 			level.setBlockAndUpdate(pipePos, newState)
 
 			val neighborPos = pipePos.relative(direction)
+			if (!level.isLoaded(neighborPos)) return
 			val neighborState = level.getBlockState(neighborPos)
 			if (neighborState.block is TransferPipeBlock) {
 				val oppositeProperty = CONNECTIONS[direction.opposite.ordinal]
