@@ -106,33 +106,39 @@ class CursedEarthBlock : Block(Properties.ofFullCopy(Blocks.GRASS_BLOCK)) {
 		random: RandomSource
 	) {
 		val searchArea = AABB(pos).inflate(ServerConfig.CONFIG.cursedEarthCheckRadius.get())
-		val nearbyMonsters = level.getEntitiesOfClass(LivingEntity::class.java, searchArea)
-			.count { it.type.category == MobCategory.MONSTER }
+		val nearbyMonsters = level
+			.getEntitiesOfClass(LivingEntity::class.java, searchArea) { it.type.category == MobCategory.MONSTER }
+			.size
 
 		if (nearbyMonsters >= ServerConfig.CONFIG.cursedEarthMaxSpawnedMobs.get()) return
 
-		val mob = getMob(level, pos, random) ?: return
-		mob.setPos(pos.x + 0.5, pos.y + 1.1, pos.z + 0.5)
-		if (mob.checkSpawnObstruction(level)) {
-			level.addFreshEntity(mob)
+		val spawnPos = pos.above()
+		val mob = getMob(level, spawnPos, random) ?: return
+		if (level.noCollision(mob) && mob.checkSpawnObstruction(level)) {
+			level.addFreshEntityWithPassengers(mob)
 			CurseHandler.setCursed(mob, true)
+			for (passenger in mob.indirectPassengers) {
+				if (passenger is LivingEntity) {
+					CurseHandler.setCursed(passenger, true)
+				}
+			}
 		}
 	}
 
 	// https://github.com/Tfarcenim/CursedEarth/blob/master/src/main/java/com/tfar/cursedearth/CursedEarthBlock.java#L136
 	private fun getMob(
 		level: ServerLevel,
-		pos: BlockPos,
+		spawnPos: BlockPos,
 		random: RandomSource
 	): Mob? {
 		val spawnOptions = level
 			.chunkSource
 			.generator
 			.getMobsAt(
-				level.getBiome(pos),
+				level.getBiome(spawnPos),
 				level.structureManager(),
 				MobCategory.MONSTER,
-				pos
+				spawnPos
 			)
 
 		val spawnData = spawnOptions
@@ -148,18 +154,25 @@ class CursedEarthBlock : Block(Properties.ofFullCopy(Blocks.GRASS_BLOCK)) {
 			type,
 			level,
 			MobSpawnType.NATURAL,
-			pos,
+			spawnPos,
 			random
 		)
 
 		if (!canSpawn) return null
 
 		val mob = type.create(level) as? Mob ?: return null
+		mob.moveTo(
+			spawnPos.x + 0.5,
+			spawnPos.y.toDouble(),
+			spawnPos.z + 0.5,
+			random.nextFloat() * 360f,
+			0f
+		)
 
 		EventHooks.finalizeMobSpawn(
 			mob,
 			level,
-			level.getCurrentDifficultyAt(pos),
+			level.getCurrentDifficultyAt(spawnPos),
 			MobSpawnType.NATURAL,
 			null
 		)
