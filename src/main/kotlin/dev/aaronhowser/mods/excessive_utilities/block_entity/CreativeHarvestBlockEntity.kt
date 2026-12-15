@@ -2,7 +2,6 @@ package dev.aaronhowser.mods.excessive_utilities.block_entity
 
 import dev.aaronhowser.mods.aaron.block_entity.SyncingBlockEntity
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isBlock
-import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isTrue
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModBlockTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.registry.ModBlockEntityTypes
 import net.minecraft.core.BlockPos
@@ -11,6 +10,7 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtUtils
+import net.minecraft.nbt.Tag
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.LevelAccessor
@@ -60,7 +60,7 @@ class CreativeHarvestBlockEntity(
 			return true
 		}
 
-		return level?.isClientSide.isTrue()
+		return false
 	}
 
 	override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
@@ -76,9 +76,11 @@ class CreativeHarvestBlockEntity(
 	override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.loadAdditional(tag, registries)
 
-		val blockStateTag = tag.getCompound(MIMIC_BLOCK_NBT)
-		val readBLockState = NbtUtils.readBlockState(registries.lookupOrThrow(Registries.BLOCK), blockStateTag)
-		mimicBlockState = readBLockState
+		if (tag.contains(MIMIC_BLOCK_NBT, Tag.TAG_COMPOUND.toInt())) {
+			val blockStateTag = tag.getCompound(MIMIC_BLOCK_NBT)
+			val readBlockState = NbtUtils.readBlockState(registries.lookupOrThrow(Registries.BLOCK), blockStateTag)
+			mimicBlockState = readBlockState
+		}
 
 		val stackTag = tag.getCompound(MIMIC_STACK_NBT)
 		mimicStack = ItemStack.parseOptional(registries, stackTag)
