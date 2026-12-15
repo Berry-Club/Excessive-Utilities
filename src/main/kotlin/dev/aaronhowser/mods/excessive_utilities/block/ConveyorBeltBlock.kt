@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.DirectionProperty
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
-import kotlin.math.abs
 
 class ConveyorBeltBlock : Block(Properties.ofFullCopy(Blocks.IRON_BLOCK)) {
 
@@ -44,7 +43,7 @@ class ConveyorBeltBlock : Block(Properties.ofFullCopy(Blocks.IRON_BLOCK)) {
 	override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity) {
 		if (entity.isCrouching) return
 
-		moveEntityUp(state, pos, entity)
+		moveEntityUp(state, entity)
 		moveEntityForward(state, entity)
 
 	}
@@ -53,7 +52,7 @@ class ConveyorBeltBlock : Block(Properties.ofFullCopy(Blocks.IRON_BLOCK)) {
 		val FACING: DirectionProperty = BlockStateProperties.HORIZONTAL_FACING
 		val SHAPE: VoxelShape = box(0.1, 0.1, 0.1, 15.9, 15.9, 15.9)
 
-		private fun moveEntityUp(state: BlockState, pos: BlockPos, entity: Entity) {
+		private fun moveEntityUp(state: BlockState, entity: Entity) {
 			if (!entity.onGround() || !entity.horizontalCollision) return
 
 			val direction = state.getValue(FACING)
@@ -61,7 +60,12 @@ class ConveyorBeltBlock : Block(Properties.ofFullCopy(Blocks.IRON_BLOCK)) {
 			val blockInFront = entityPos.relative(direction)
 
 			if (entity.level().getBlockState(blockInFront).isBlock(ModBlocks.CONVEYOR_BELT)) {
-				entity.setPos(entity.x, pos.y + 1.2, entity.z)
+				val targetY = blockInFront.y + 1.0
+				if (!entity.level().noCollision(entity, entity.boundingBox.move(0.0, targetY - entity.y, 0.0))) return
+
+				entity.setPos(entity.x, targetY, entity.z)
+				val currentVelocity = entity.deltaMovement
+				entity.setDeltaMovement(currentVelocity.x, maxOf(currentVelocity.y, 0.0), currentVelocity.z)
 			}
 		}
 
@@ -69,11 +73,8 @@ class ConveyorBeltBlock : Block(Properties.ofFullCopy(Blocks.IRON_BLOCK)) {
 			val movementDirection = state.getValue(FACING)
 
 			val currentVelocity = entity.deltaMovement
-			val movementInDirection = if (movementDirection.axis == Direction.Axis.Z) {
-				abs(currentVelocity.z)
-			} else {
-				abs(currentVelocity.x)
-			}
+			val movementInDirection =
+				currentVelocity.x * movementDirection.stepX + currentVelocity.z * movementDirection.stepZ
 
 			val requiredSpeed = ServerConfig.CONFIG.conveyorBeltSpeed.get()
 			if (movementInDirection < requiredSpeed) {
