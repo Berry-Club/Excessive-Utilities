@@ -7,17 +7,18 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isClientSide
 import dev.aaronhowser.mods.excessive_utilities.registry.ModDataComponents
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-import net.minecraft.sounds.SoundSource
-import net.minecraft.world.InteractionHand
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.ai.attributes.Attributes
-import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.LevelEvent
 import net.minecraft.world.phys.BlockHitResult
-import net.neoforged.neoforge.event.EventHooks
+import net.minecraft.world.phys.HitResult
 import net.neoforged.neoforge.event.level.BlockEvent
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 class DestructionWandItem(properties: Properties) : Item(properties) {
 
@@ -28,13 +29,12 @@ class DestructionWandItem(properties: Properties) : Item(properties) {
 				.component(ModDataComponents.AMOUNT_BLOCKS, volume)
 		}
 
-		private var isWandActive = false
+		private val activePlayers: MutableSet<UUID> = ConcurrentHashMap.newKeySet()
 
 		fun handleBreakBlockEvent(event: BlockEvent.BreakEvent) {
-			if (isWandActive) return
-
 			val player = event.player
-			if (player.isClientSide) return
+			if (player.isClientSide || player !is ServerPlayer) return
+			if (player.uuid in activePlayers) return
 
 			val brokenState = event.state
 			val usedStack = player.mainHandItem
@@ -54,6 +54,7 @@ class DestructionWandItem(properties: Properties) : Item(properties) {
 			if (wandStack.isEmpty) return
 
 			val amount = wandStack.get(ModDataComponents.AMOUNT_BLOCKS) ?: return
+			if (amount <= 0) return
 
 			val hitResult = player.pick(
 				player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE),
@@ -61,74 +62,48 @@ class DestructionWandItem(properties: Properties) : Item(properties) {
 				false
 			)
 
-			if (hitResult !is BlockHitResult) return
+			val blockPos = event.pos
+			if (hitResult !is BlockHitResult || hitResult.type != HitResult.Type.BLOCK || hitResult.blockPos != blockPos) {
+				return
+			}
 
 			val level = player.level()
-			val blockPos = event.pos
 			val face = if (player.isSecondaryUseActive) null else hitResult.direction
 
 			val positions = getPositions(level, blockPos, brokenState.block, face, amount)
+				.filter { it != blockPos }
 			if (positions.isEmpty()) return
 
-			breakBlocks(usedStack, positions, level, player)
+			breakBlocks(positions, level, player)
 		}
 
-		/**
-		 * @see net.minecraft.server.level.ServerPlayerGameMode.destroyBlock
-		 */
-		private fun breakBlocks(usedStack: ItemStack, positions: List<BlockPos>, level: Level, player: Player) {
-			isWandActive = true
-			val stackBeforeBreaking = usedStack.copy()
+		private fun breakBlocks(positions: List<BlockPos>, level: Level, player: ServerPlayer) {
+			activePlayers.add(player.uuid)
+			try {
+				val initialTool = player.mainHandItem
+				val hadToolBefore = !initialTool.isEmpty
 
-			for (pos in positions) {
-				if (!level.mayInteract(player, pos)) continue
+				for (pos in positions) {
+					if (!level.mayInteract(player, pos)) continue
+					if (level.getBlockEntity(pos) != null) continue
 
-				val blockEntityThere = level.getBlockEntity(pos)
-				if (blockEntityThere != null) continue
+					val stateThere = level.getBlockState(pos)
+					if (stateThere.isAir) continue
+					if (stateThere.getDestroySpeed(level, pos) < 0f && !player.isCreative) continue
 
-				val stateThere = level.getBlockState(pos)
-
-				val soundType = stateThere.getSoundType(level, pos, player)
-				fun playSound() {
-					level.playSound(
-						null,
-						pos,
-						soundType.breakSound,
-						SoundSource.BLOCKS,
-						(soundType.volume + 1f) / 2f,
-						soundType.pitch * 0.8f
-					)
-				}
-
-				if (player.isCreative) {
-					val shouldRemove = stateThere.onDestroyedByPlayer(level, pos, player, false, level.getFluidState(pos))
-					if (shouldRemove) {
-						stateThere.block.destroy(level, pos, stateThere)
-						playSound()
+					if (!player.hasInfiniteMaterials()) {
+						val currentTool = player.mainHandItem
+						if (hadToolBefore && currentTool.isEmpty) break
+						if (stateThere.requiresCorrectToolForDrops() && !currentTool.isCorrectToolForDrops(stateThere)) break
 					}
 
-					continue
+					if (player.gameMode.destroyBlock(pos)) {
+						level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(stateThere))
+					}
 				}
-
-				usedStack.mineBlock(level, stateThere, pos, player)
-
-				val canHarvest = stateThere.canHarvestBlock(level, pos, player)
-				val shouldRemove = stateThere.onDestroyedByPlayer(level, pos, player, canHarvest, level.getFluidState(pos))
-				if (shouldRemove) {
-					stateThere.block.destroy(level, pos, stateThere)
-					playSound()
-				}
-
-				if (canHarvest && shouldRemove) {
-					stateThere.block.playerDestroy(level, player, pos, stateThere, null, usedStack)
-				}
-
-				if (usedStack.isEmpty && !stackBeforeBreaking.isEmpty) {
-					EventHooks.onPlayerDestroyItem(player, stackBeforeBreaking, InteractionHand.MAIN_HAND)
-				}
+			} finally {
+				activePlayers.remove(player.uuid)
 			}
-
-			isWandActive = false
 		}
 
 		fun getPositions(
@@ -138,6 +113,7 @@ class DestructionWandItem(properties: Properties) : Item(properties) {
 			face: Direction?,
 			maxCount: Int
 		): List<BlockPos> {
+			if (maxCount <= 0) return emptyList()
 
 			val searchDirections =
 				if (face == null) {
@@ -155,7 +131,7 @@ class DestructionWandItem(properties: Properties) : Item(properties) {
 				.searchOffsets(searchDirections)
 				.startPos(startPos)
 				.filter { _, _, state -> state.isBlock(originalBlock) }
-				.maxTotalBlocks(maxCount * 2)
+				.maxTotalBlocks(maxCount.coerceAtMost(Int.MAX_VALUE / 2) * 2)
 				.build()
 
 			val positions = walker
