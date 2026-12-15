@@ -132,6 +132,11 @@ class QuantumQuarryBlockEntity(
 			removeLegacyForcedTarget(quarryLevel)
 		}
 
+		if (biomeFilterChanged) {
+			biomeFilterChanged = false
+			discardTarget(quarryLevel)
+		}
+
 		if (!hasActuators()) return
 
 		if (fakePlayer?.get() == null) {
@@ -142,11 +147,6 @@ class QuantumQuarryBlockEntity(
 		if (!bufferContainer.isEmpty) return
 
 		if (isRedstonePaused()) return
-
-		if (biomeFilterChanged) {
-			biomeFilterChanged = false
-			discardTarget(quarryLevel)
-		}
 
 		if (targetChunk == null || targetBlockPos == null || targetDimension == null || targetBiomeKey == null) {
 			targetNewChunk(quarryLevel)
@@ -516,7 +516,11 @@ class QuantumQuarryBlockEntity(
 		releaseTargetTicket(quarryLevel)
 
 		val biomeRegistry = quarryLevel.registryAccess().registryOrThrow(Registries.BIOME)
-		val biome = biomeRegistry.getHolder(biomeKey).orElse(null) ?: return null
+		val biome = biomeRegistry.getHolder(biomeKey).orElse(null)
+		if (biome == null) {
+			discardTarget(quarryLevel)
+			return null
+		}
 		if (!QuantumQuarryBiomeSource.claim(dimension, chunkPos, fakePlayerUuid, biome)) {
 			discardTarget(quarryLevel)
 			return null
@@ -643,6 +647,7 @@ class QuantumQuarryBlockEntity(
 		tag.putInt(AMOUNT_BLOCKS_BROKEN_NBT, amountBlocksBroken)
 		tag.putUUID(FAKE_PLAYER_UUID_NBT, fakePlayerUuid)
 		tag.putBoolean(TARGET_USES_REGION_TICKET_NBT, !hasLegacyForcedTarget)
+		if (biomeFilterChanged) tag.putBoolean("BiomeFilterChanged", true)
 	}
 
 	override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
@@ -657,6 +662,10 @@ class QuantumQuarryBlockEntity(
 		val upgradesTag = tag.getCompound(UPGRADE_CONTAINER_NBT)
 		upgradesTag.loadItems(upgradesContainer, registries)
 
+		targetChunk = null
+		targetBlockPos = null
+		targetDimension = null
+		targetBiomeKey = null
 		if (tag.contains(TARGET_CHUNK_POS_NBT)) {
 			val chunkPosLong = tag.getLong(TARGET_CHUNK_POS_NBT)
 			targetChunk = ChunkPos(chunkPosLong)
@@ -687,7 +696,9 @@ class QuantumQuarryBlockEntity(
 		hasLegacyForcedTarget = targetChunk != null && !tag.getBoolean(TARGET_USES_REGION_TICKET_NBT)
 		activeTicketChunk = null
 		activeTicketDimension = null
-		biomeFilterChanged = false
+		// Older saves may already contain a new marker and the previous target.
+		val marker = getBiomeFilter().get(ModDataComponents.BIOME)?.key
+		biomeFilterChanged = tag.getBoolean("BiomeFilterChanged") || (marker != null && marker != targetBiomeKey)
 		cachedToolsNeedRefresh = true
 		loadingAdditionalData = false
 	}
@@ -768,10 +779,10 @@ class QuantumQuarryBlockEntity(
 		private fun getTargetBiomeId(): Int {
 			val level = level
 			val biomeKey = targetBiomeKey
-			if (biomeKey == null || level !is ServerLevel) return 0
+			if (biomeKey == null || level !is ServerLevel) return -1
 
 			val registry = level.registryAccess().registryOrThrow(Registries.BIOME)
-			val biome = registry.get(biomeKey) ?: return 0
+			val biome = registry.get(biomeKey) ?: return -1
 			return registry.getId(biome)
 		}
 
@@ -779,6 +790,22 @@ class QuantumQuarryBlockEntity(
 
 	private inner class QuantumQuarryUpgradeContainer : ImprovedSimpleContainer(this, UPGRADE_CONTAINER_SIZE) {
 		override fun stillValid(player: Player): Boolean = Container.stillValidBlockEntity(this@QuantumQuarryBlockEntity, player)
+
+		private fun markBiomeFilterChangedIfNeeded(
+			previousBiome: Holder<Biome>?,
+			notifyBlockEntity: Boolean = true
+		) {
+			if (loadingAdditionalData) return
+
+			val currentBiome = getItem(BIOME_FILTER_SLOT_INDEX).get(ModDataComponents.BIOME)
+			if (previousBiome != currentBiome) {
+				biomeFilterChanged = true
+				if (notifyBlockEntity) {
+					setChanged()
+				}
+			}
+		}
+
 
 		override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
 			return when (slot) {
@@ -803,13 +830,47 @@ class QuantumQuarryBlockEntity(
 
 			super.setItem(index, stack)
 
-			if (index != BIOME_FILTER_SLOT_INDEX || loadingAdditionalData) return
-
-			val currentBiome = stack.get(ModDataComponents.BIOME)
-			if (previousBiome != currentBiome) {
-				biomeFilterChanged = true
-				setChanged()
+			if (index == BIOME_FILTER_SLOT_INDEX) {
+				markBiomeFilterChangedIfNeeded(previousBiome)
 			}
+		}
+
+		override fun removeItem(index: Int, count: Int): ItemStack {
+			val previousBiome = if (index == BIOME_FILTER_SLOT_INDEX) {
+				getItem(index).get(ModDataComponents.BIOME)
+			} else {
+				null
+			}
+
+			val removed = super.removeItem(index, count)
+
+			if (index == BIOME_FILTER_SLOT_INDEX) {
+				markBiomeFilterChangedIfNeeded(previousBiome)
+			}
+
+			return removed
+		}
+
+		override fun removeItemNoUpdate(index: Int): ItemStack {
+			val previousBiome = if (index == BIOME_FILTER_SLOT_INDEX) {
+				getItem(index).get(ModDataComponents.BIOME)
+			} else {
+				null
+			}
+
+			val removed = super.removeItemNoUpdate(index)
+
+			if (index == BIOME_FILTER_SLOT_INDEX) {
+				markBiomeFilterChangedIfNeeded(previousBiome, notifyBlockEntity = false)
+			}
+
+			return removed
+		}
+
+		override fun clearContent() {
+			val previousBiome = getItem(BIOME_FILTER_SLOT_INDEX).get(ModDataComponents.BIOME)
+			super.clearContent()
+			markBiomeFilterChangedIfNeeded(previousBiome)
 		}
 
 	}
