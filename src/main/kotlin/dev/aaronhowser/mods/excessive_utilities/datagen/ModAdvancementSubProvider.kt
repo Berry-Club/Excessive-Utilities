@@ -258,7 +258,7 @@ class ModAdvancementSubProvider(
 				ModAdvancementLang.ACTIVATE_SIGIL_TITLE.toComponent(),
 				ModAdvancementLang.ACTIVATE_SIGIL_DESC.toComponent(),
 			)
-			.addImpossibleCriterion()
+			.addCriterion("activate_sigil", playerAction(ACTIVATE_SIGIL))
 			.save(ACTIVATE_SIGIL)
 
 		val invertSigil = advancement()
@@ -268,7 +268,7 @@ class ModAdvancementSubProvider(
 				ModAdvancementLang.INVERT_SIGIL_TITLE.toComponent(),
 				ModAdvancementLang.INVERT_SIGIL_DESC.toComponent(),
 			)
-			.addImpossibleCriterion()
+			.addCriterion("invert_sigil", playerAction(INVERT_SIGIL))
 			.save(INVERT_SIGIL)
 
 		val angelRing = advancement()

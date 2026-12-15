@@ -6,7 +6,9 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isClientSide
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isHolder
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toComponent
+import dev.aaronhowser.mods.aaron.registry.actual.AaronCriterionTriggers
 import dev.aaronhowser.mods.excessive_utilities.block.CursedEarthBlock
+import dev.aaronhowser.mods.excessive_utilities.datagen.ModAdvancementSubProvider
 import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMessageLang
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModBlockTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.item.DivisionSigilItem
@@ -15,6 +17,7 @@ import dev.aaronhowser.mods.excessive_utilities.registry.ModItems
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
@@ -49,6 +52,10 @@ object DivisionSigilActivation {
 
 		sigil.set(ModDataComponents.REMAINING_USES, DivisionSigilItem.USES_AFTER_ACTIVATION)
 
+		if (killer is ServerPlayer) {
+			AaronCriterionTriggers.PLAYER_ACTION.get().trigger(killer, ModAdvancementSubProvider.ACTIVATE_SIGIL)
+		}
+
 		val posBelow = enchantingTablePos.below()
 		val stateBelow = level.getBlockState(posBelow)
 		if (stateBelow.isBlock(ModBlockTagsProvider.CURSED_EARTH_REPLACEABLE)) {
@@ -64,6 +71,7 @@ object DivisionSigilActivation {
 
 		for (stack in allStacks) {
 			if (!stack.isItem(ModItems.DIVISION_SIGIL)) continue
+			if (DivisionSigilItem.isInverted(stack)) continue
 
 			val charges = stack.getOrDefault(ModDataComponents.REMAINING_USES, 0)
 			if (charges in 0 until lowestCharges) {
@@ -180,6 +188,7 @@ object DivisionSigilActivation {
 						ModMessageLang.DIVISION_REDSTONE.toComponent(),
 						ModMessageLang.DIVISION_REDSTONE_AT.toComponent(checkPos.x, checkPos.y, checkPos.z)
 					)
+					return
 				}
 			}
 		}
@@ -202,6 +211,7 @@ object DivisionSigilActivation {
 					ModMessageLang.DIVISION_DIRT.toComponent(),
 					ModMessageLang.DIVISION_DIRT_AT.toComponent(checkPos.x, checkPos.y, checkPos.z)
 				)
+				return
 			}
 		}
 	}

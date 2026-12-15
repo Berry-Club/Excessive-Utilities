@@ -23,19 +23,27 @@ import net.minecraft.world.level.block.Blocks
 class DivisionSigilItem(properties: Properties) : Item(properties) {
 
 	override fun useOn(context: UseOnContext): InteractionResult {
-		val level = context.level
-		if (level.isClientSide) return InteractionResult.PASS
-
-		val player = context.player ?: return InteractionResult.SUCCESS
-		val pos = context.clickedPos
 		val stack = context.itemInHand
-
 		if (isInverted(stack)) return InteractionResult.PASS
 
-		if (checkActivationReady(player, pos)) return InteractionResult.SUCCESS
-		if (checkInversionReady(player, pos)) return InteractionResult.SUCCESS
+		val level = context.level
+		val pos = context.clickedPos
+		val state = level.getBlockState(pos)
 
-		return InteractionResult.PASS
+		val isTable = state.isBlock(Blocks.ENCHANTING_TABLE)
+		val isBeacon = state.isBlock(Blocks.BEACON)
+		if (!isTable && !isBeacon) return InteractionResult.PASS
+
+		val player = context.player
+		if (!level.isClientSide && player != null) {
+			if (isTable) {
+				checkActivationReady(player, pos)
+			} else {
+				checkInversionReady(player, pos)
+			}
+		}
+
+		return InteractionResult.sidedSuccess(level.isClientSide)
 	}
 
 	override fun getName(stack: ItemStack): Component {

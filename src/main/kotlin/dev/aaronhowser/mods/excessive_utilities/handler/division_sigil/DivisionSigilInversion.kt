@@ -9,7 +9,9 @@ import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isEntity
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isHolder
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toComponent
+import dev.aaronhowser.mods.aaron.registry.actual.AaronCriterionTriggers
 import dev.aaronhowser.mods.excessive_utilities.actor.InversionRitualActor
+import dev.aaronhowser.mods.excessive_utilities.datagen.ModAdvancementSubProvider
 import dev.aaronhowser.mods.excessive_utilities.datagen.language.ModMessageLang
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModEntityTypeTagsProvider
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
@@ -20,6 +22,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
@@ -58,6 +61,7 @@ object DivisionSigilInversion {
 		if (!hasSigil) return
 
 		val beaconPos = findValidBeacon(level, victim.blockPosition()) ?: return
+		if (InversionRitualActor.isRitualActive(level, beaconPos)) return
 
 		val actor = InversionRitualActor(killer, beaconPos)
 		level.addLevelActor(actor)
@@ -66,6 +70,10 @@ object DivisionSigilInversion {
 	fun invertSigil(player: Player) {
 		val sigil = findFirstUninvertedSigil(player) ?: return
 		sigil.remove(ModDataComponents.REMAINING_USES)
+
+		if (player is ServerPlayer) {
+			AaronCriterionTriggers.PLAYER_ACTION.get().trigger(player, ModAdvancementSubProvider.INVERT_SIGIL)
+		}
 	}
 
 	private fun findFirstUninvertedSigil(player: Player): ItemStack? {
