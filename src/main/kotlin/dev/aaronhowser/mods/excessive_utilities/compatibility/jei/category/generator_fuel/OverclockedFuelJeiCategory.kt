@@ -56,7 +56,7 @@ class OverclockedFuelJeiCategory(
 			val fePerBurnTick = ServerConfig.CONFIG.overclockedGeneratorFePerBurnTick.get()
 
 			for ((burnTicks, stacks) in fuels) {
-				val recipe = Recipe(stacks, burnTicks * fePerBurnTick)
+				val recipe = Recipe(stacks, burnTicks.toLong() * fePerBurnTick)
 				recipes += recipe
 			}
 
@@ -64,6 +64,6 @@ class OverclockedFuelJeiCategory(
 		}
 	}
 
-	data class Recipe(val stacks: List<ItemStack>, val totalFe: Int)
+	data class Recipe(val stacks: List<ItemStack>, val totalFe: Long)
 
 }

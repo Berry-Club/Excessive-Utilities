@@ -176,7 +176,7 @@ class DynamicItemFuelJeiCategory(
 	}
 
 	data class Recipe(val stacks: List<ItemStack>, val fePerTick: Int, val duration: Int) {
-		val feTotal = fePerTick * duration
+		val feTotal = fePerTick.toLong() * duration
 	}
 
 }

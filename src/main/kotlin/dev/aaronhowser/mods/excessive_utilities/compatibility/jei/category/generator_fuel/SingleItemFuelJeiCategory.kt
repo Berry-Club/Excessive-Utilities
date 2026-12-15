@@ -45,7 +45,7 @@ class SingleItemFuelJeiCategory(
 
 		val fePerTick = recipe.fePerTick
 		val duration = recipe.duration
-		val totalFe = fePerTick * duration
+		val totalFe = fePerTick.toLong() * duration
 
 		val formattedFePerTick = "%,d".format(fePerTick)
 		val formattedDuration = "%,d".format(duration)
