@@ -536,10 +536,13 @@ object CommonEvents {
 	fun afterPlayerTick(event: PlayerTickEvent.Post) {
 		val player = event.entity
 
-		if (player is ServerPlayer && player.level().dimension() == DepthsDimConstants.LEVEL_KEY) {
-			DepthsHandler.handleGrue(player)
-		}
+		if (player is ServerPlayer) {
+			UnstableIngotItem.handlePlayerTick(player)
 
+			if (player.level().dimension() == DepthsDimConstants.LEVEL_KEY) {
+				DepthsHandler.handleGrue(player)
+			}
+		}
 	}
 
 	@SubscribeEvent

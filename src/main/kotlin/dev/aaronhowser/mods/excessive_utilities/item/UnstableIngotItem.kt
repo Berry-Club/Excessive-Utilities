@@ -22,6 +22,7 @@ import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent
 import net.neoforged.neoforge.event.entity.player.PlayerEvent
+import java.util.Locale
 
 class UnstableIngotItem(properties: Properties) : Item(properties) {
 
@@ -33,23 +34,14 @@ class UnstableIngotItem(properties: Properties) : Item(properties) {
 		isSelected: Boolean
 	) {
 		if (level.isClientSide) return
-
-		val countdown = stack.get(ModDataComponents.COUNTDOWN) ?: return
 		if (entity !is Player) return
 
-		val currentMenuId = getCurrentMenuId(entity)
+		tickInPlayer(stack, level, entity)
+	}
 
-		if (!stack.has(ModDataComponents.CRAFTED_IN_MENU) && currentMenuId == VANILLA_CRAFTING_MENU_ID) {
-			stack.set(ModDataComponents.CRAFTED_IN_MENU, currentMenuId)
-		}
-
-		val requiredMenu = stack.get(ModDataComponents.CRAFTED_IN_MENU) ?: return
-
-		val shouldExplode = countdown <= 0 || currentMenuId != requiredMenu
-		if (shouldExplode) {
-			explode(level, entity, stack)
-		} else {
-			stack.set(ModDataComponents.COUNTDOWN, countdown - 1)
+	override fun onCraftedBy(stack: ItemStack, level: Level, player: Player) {
+		if (!level.isClientSide) {
+			setCraftedMenu(stack, player)
 		}
 	}
 
@@ -81,7 +73,7 @@ class UnstableIngotItem(properties: Properties) : Item(properties) {
 		val countdown = stack.get(ModDataComponents.COUNTDOWN)
 		if (countdown != null) {
 			val seconds = countdown / 20f
-			val formattedSeconds = "%.1f".format(seconds)
+			val formattedSeconds = String.format(Locale.ROOT, "%.1f", seconds)
 			tooltipComponents += ModMenuLang.SECONDS_UNTIL_EXPLOSION.toComponent(formattedSeconds).withStyle(ChatFormatting.RED)
 		}
 	}
@@ -137,22 +129,45 @@ class UnstableIngotItem(properties: Properties) : Item(properties) {
 			return countdown > 0 && stack.has(ModDataComponents.CRAFTED_IN_MENU)
 		}
 
+		fun handlePlayerTick(player: Player) {
+			val level = player.level()
+			if (level.isClientSide) return
+
+			val carried = player.containerMenu.carried
+			if (carried.isItem(ModItems.UNSTABLE_INGOT)) {
+				tickInPlayer(carried, level, player)
+				if (carried.isEmpty) {
+					player.containerMenu.setCarried(ItemStack.EMPTY)
+				}
+			}
+		}
+
+		private fun tickInPlayer(stack: ItemStack, level: Level, player: Player) {
+			val countdown = stack.get(ModDataComponents.COUNTDOWN) ?: return
+			val requiredMenu = stack.get(ModDataComponents.CRAFTED_IN_MENU) ?: return
+
+			val currentMenuId = getCurrentMenuId(player)
+			val shouldExplode = countdown <= 0 || currentMenuId != requiredMenu
+			if (shouldExplode) {
+				explode(level, player, stack)
+			} else {
+				stack.set(ModDataComponents.COUNTDOWN, countdown - 1)
+			}
+		}
+
+		private fun setCraftedMenu(stack: ItemStack, player: Player) {
+			if (player.isFakePlayer) return
+			if (stack.has(ModDataComponents.CRAFTED_IN_MENU)) return
+
+			val currentMenuId = getCurrentMenuId(player) ?: return
+			stack.set(ModDataComponents.CRAFTED_IN_MENU, currentMenuId)
+		}
+
 		fun handleCraftEvent(event: PlayerEvent.ItemCraftedEvent) {
 			val stack = event.crafting
 			if (!stack.isItem(ModItems.UNSTABLE_INGOT)) return
 
-			val player = event.entity
-			val currentMenu = try {
-				player.containerMenu.type
-			} catch (e: UnsupportedOperationException) {
-				null
-			}
-
-			val currentMenuId = if (currentMenu != null) BuiltInRegistries.MENU.getKey(currentMenu) else null
-
-			if (currentMenuId != null) {
-				stack.set(ModDataComponents.CRAFTED_IN_MENU, currentMenuId)
-			}
+			setCraftedMenu(stack, event.entity)
 		}
 
 		fun handleTooltip(event: ItemTooltipEvent) {
