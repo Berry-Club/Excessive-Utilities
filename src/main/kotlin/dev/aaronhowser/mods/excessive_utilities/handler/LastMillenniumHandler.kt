@@ -16,6 +16,8 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.npc.Villager
+import net.minecraft.world.item.Items
 import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
@@ -208,10 +210,30 @@ class LastMillenniumHandler : SavedData() {
 		const val FROM_DIM = "from_dimension"
 		const val FROM_POS = "from_pos"
 
+		private const val LAST_VILLAGER_TAG = "excessive_utilities.last_villager"
+		private const val LAST_VILLAGER_EMERALD_TICKS = "eu_last_villager_emerald_ticks"
+		private const val EMERALD_DROP_INTERVAL_TICKS = 6000
+
 		val STRUCTURE = ExcessiveUtilities.modResource("the_last_millennium")
 
 		val LEVEL_KEY: ResourceKey<Level> =
 			ResourceKey.create(Registries.DIMENSION, ExcessiveUtilities.modResource("the_last_millennium"))
+
+		fun tickLastVillager(villager: Villager) {
+			val level = villager.level() as? ServerLevel ?: return
+			if (level.dimension() != LEVEL_KEY || !villager.isAlive) return
+
+			if (LAST_VILLAGER_TAG !in villager.tags) return
+
+			val data = villager.persistentData
+			val ticks = data.getInt(LAST_VILLAGER_EMERALD_TICKS) + 1
+			if (ticks >= EMERALD_DROP_INTERVAL_TICKS) {
+				data.putInt(LAST_VILLAGER_EMERALD_TICKS, 0)
+				villager.spawnAtLocation(Items.EMERALD)
+			} else {
+				data.putInt(LAST_VILLAGER_EMERALD_TICKS, ticks)
+			}
+		}
 
 		private fun load(tag: CompoundTag, provider: HolderLookup.Provider): LastMillenniumHandler {
 			val data = LastMillenniumHandler()
