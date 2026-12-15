@@ -1,5 +1,7 @@
 package dev.aaronhowser.mods.excessive_utilities.block_entity.base.generator
 
+import dev.aaronhowser.mods.excessive_utilities.block_entity.generator.FurnaceFuelGeneratorBlockEntity
+import net.minecraft.world.item.Items
 import dev.aaronhowser.mods.aaron.container.ImprovedSimpleContainer
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.isItem
 import dev.aaronhowser.mods.excessive_utilities.datagen.tag.ModItemTagsProvider
@@ -38,7 +40,11 @@ open class GeneratorContainer(
 
 	open val itemHandler: InvWrapper =
 		object : InvWrapper(this) {
-			override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack = ItemStack.EMPTY
+			override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
+				if (blockEntity !is FurnaceFuelGeneratorBlockEntity || slot != INPUT_SLOT || amount <= 0) return ItemStack.EMPTY
+				if (!getItem(INPUT_SLOT).isItem(Items.BUCKET)) return ItemStack.EMPTY
+				return super.extractItem(slot, amount, simulate)
+			}
 		}
 
 	companion object {
