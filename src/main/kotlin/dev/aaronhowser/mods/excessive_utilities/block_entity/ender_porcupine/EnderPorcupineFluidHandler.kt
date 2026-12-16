@@ -9,28 +9,32 @@ class EnderPorcupineFluidHandler(
 	private val direction: Direction?
 ) : IFluidHandler {
 
-	private fun getTarget(): IFluidHandler? = porcupine.findTargetFluidHandler(direction)
+	override fun getTanks(): Int {
+		return porcupine.withTargetFluidHandler(direction, 0) { it.tanks }
+	}
 
-	override fun getTanks(): Int = getTarget()?.tanks ?: 0
+	override fun getFluidInTank(tank: Int): FluidStack {
+		return porcupine.withTargetFluidHandler(direction, FluidStack.EMPTY) { it.getFluidInTank(tank) }
+	}
 
-	override fun getFluidInTank(tank: Int): FluidStack = getTarget()?.getFluidInTank(tank) ?: FluidStack.EMPTY
-
-	override fun getTankCapacity(tank: Int): Int = getTarget()?.getTankCapacity(tank) ?: 0
+	override fun getTankCapacity(tank: Int): Int {
+		return porcupine.withTargetFluidHandler(direction, 0) { it.getTankCapacity(tank) }
+	}
 
 	override fun isFluidValid(tank: Int, stack: FluidStack): Boolean {
-		return getTarget()?.isFluidValid(tank, stack) ?: false
+		return porcupine.withTargetFluidHandler(direction, false) { it.isFluidValid(tank, stack) }
 	}
 
 	override fun fill(resource: FluidStack, action: IFluidHandler.FluidAction): Int {
-		return getTarget()?.fill(resource, action) ?: 0
+		return porcupine.withTargetFluidHandler(direction, 0) { it.fill(resource, action) }
 	}
 
 	override fun drain(resource: FluidStack, action: IFluidHandler.FluidAction): FluidStack {
-		return getTarget()?.drain(resource, action) ?: FluidStack.EMPTY
+		return porcupine.withTargetFluidHandler(direction, FluidStack.EMPTY) { it.drain(resource, action) }
 	}
 
 	override fun drain(maxDrain: Int, action: IFluidHandler.FluidAction): FluidStack {
-		return getTarget()?.drain(maxDrain, action) ?: FluidStack.EMPTY
+		return porcupine.withTargetFluidHandler(direction, FluidStack.EMPTY) { it.drain(maxDrain, action) }
 	}
 
 }
