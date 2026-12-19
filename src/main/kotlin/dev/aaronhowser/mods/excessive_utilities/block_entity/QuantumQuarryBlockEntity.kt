@@ -46,6 +46,7 @@ import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.biome.Biomes
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.chunk.LevelChunk
@@ -166,7 +167,13 @@ class QuantumQuarryBlockEntity(
 			return
 		}
 
-		progressMine(miningDimensionLevel, miningChunk)
+		val oldProgress = progressThroughBlock
+		val oldCount = amountBlocksBroken
+		progressMine(quarryLevel, miningDimensionLevel, miningChunk)
+		// A scan or filtered drop can change the cursor without changing the inventory.
+		if (target != targetBlockPos || oldCount != amountBlocksBroken || oldProgress != progressThroughBlock) {
+			setChanged()
+		}
 	}
 
 	private fun hasActuators(): Boolean {
@@ -251,27 +258,39 @@ class QuantumQuarryBlockEntity(
 		cachedToolsNeedRefresh = false
 	}
 
-	private fun progressMine(miningDimensionLevel: ServerLevel, miningChunk: LevelChunk) {
+	private fun progressMine(
+		quarryLevel: ServerLevel,
+		miningDimensionLevel: ServerLevel,
+		miningChunk: LevelChunk
+	) {
 		val fePerBlock = ServerConfig.CONFIG.quantumQuarryFePerBlock.get()
 		if (energyStorage.energyStored < fePerBlock) return
 
 		updateCachedToolsIfNeeded(miningDimensionLevel)
 
-		val blocksPerTick = ServerConfig.CONFIG.quantumQuarryBlocksPerTick.get()
-		progressThroughBlock += blocksPerTick
-
-		if (cachedEfficiencyLevel > 0) {
-			progressThroughBlock *= 1.0 + (cachedEfficiencyLevel * 0.25)
-		}
+		val speed = 1.0 + cachedEfficiencyLevel.coerceAtLeast(0) * 0.25
+		val blocksPerTick = ServerConfig.CONFIG.quantumQuarryBlocksPerTick.get() * speed
+		// Scale only new work. Never accrue a burst of unpaid work while stalled.
+		progressThroughBlock = (progressThroughBlock % 1.0) + blocksPerTick
 
 		targetScansRemainingThisTick = 4096
 
 		while (progressThroughBlock >= 1.0) {
-			val target = getMineableTarget(miningDimensionLevel, miningChunk) ?: return
+			if (energyStorage.energyStored < fePerBlock) break
+
+			if (!bufferContainer.isEmpty) {
+				pushOutItems(quarryLevel, bufferContainer, bufferItemHandler)
+				if (!bufferContainer.isEmpty) return
+			}
+
+			val target = getMineableTarget(miningDimensionLevel, miningChunk) ?: break
 
 			val drops = gatherDrops(miningDimensionLevel, miningChunk, target)
 			for (drop in drops) {
-				bufferContainer.addItem(drop)
+				val remainder = bufferContainer.addItem(drop)
+				if (!remainder.isEmpty) {
+					Block.popResource(quarryLevel, blockPos, remainder)
+				}
 			}
 
 			progressThroughBlock -= 1.0
@@ -284,8 +303,10 @@ class QuantumQuarryBlockEntity(
 				feProgress -= feToExtract
 			}
 
-			if (!advanceTarget(miningDimensionLevel, miningChunk)) return
+			if (!advanceTarget(miningDimensionLevel, miningChunk)) break
 		}
+
+		pushOutItems(quarryLevel, bufferContainer, bufferItemHandler)
 	}
 
 	private fun gatherDrops(
@@ -609,6 +630,8 @@ class QuantumQuarryBlockEntity(
 
 	override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.saveAdditional(tag, registries)
+		tag.putDouble("BlockProgress", progressThroughBlock % 1.0)
+		tag.putDouble("EnergyRemainder", feProgress)
 
 		tag.saveEnergy(STORED_ENERGY_NBT, energyStorage, registries)
 
@@ -647,6 +670,8 @@ class QuantumQuarryBlockEntity(
 
 	override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
 		super.loadAdditional(tag, registries)
+		progressThroughBlock = tag.getDouble("BlockProgress").takeIf { it in 0.0..1.0 } ?: 0.0
+		feProgress = tag.getDouble("EnergyRemainder").takeIf { it >= 0.0 && it < 1.0 } ?: 0.0
 		loadingAdditionalData = true
 
 		tag.loadEnergy(STORED_ENERGY_NBT, energyStorage, registries)
